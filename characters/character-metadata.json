@@ -1,0 +1,16 @@
+[
+    {
+      "id": "varosa-laeknir",
+      "chapter": 0,
+      "name": "Varosa Laeknir",
+      "job": "Doctora",
+      "image": "character-image/DraVarosaLaeknir.png"
+    },
+    {
+      "id": "magnus-vespa",
+      "chapter": 1,
+      "name": "Magnus Vespa",
+      "job": "Pro Hunter jubilado",
+      "image": "character-image/TioMagnusVespa.png"
+    }
+  ]

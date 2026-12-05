@@ -1,0 +1,16 @@
+[
+  {
+    "id": "intro",
+    "chapter": 0,
+    "name": "Intro",
+    "game": "./chapters/Prologo/RBWgame.html",
+    "image": "game-image/intro.png"
+  },
+  {
+    "id": "memoria",
+    "chapter": 1,
+    "name": "Memoria con Voldy",
+    "game": "./chapters/Cap1/Memoria.html",
+    "image": "game-image/memoria.png"
+  }
+]

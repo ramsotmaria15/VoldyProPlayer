@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sobre Voldy Pro Player - Web Novel</title>
+  <!-- Retro Arcade Font & Readable Body Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #fff6d6;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Top Status Bar */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #0d0d0d;
+      border-bottom: 2px solid #333;
+      padding: 14px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      font-family: "Press Start 2P", monospace;
+      font-size: 11px;
+      z-index: 10;
+      gap: 12px;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      line-height: 1.5;
+      justify-self: start;
+    }
+
+    .stat-highlight {
+      color: #ff9d2e;
+    }
+
+    .back-btn {
+      grid-column: 2;
+      justify-self: center;
+      background: #1a1a1a;
+      color: #ffe28a;
+      border: 2px solid #ffe28a;
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .back-btn:hover {
+      background: #c9510c;
+      color: #fff;
+    }
+
+    @media (max-width: 720px) {
+      .top-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+
+      .stats-group {
+        justify-content: center;
+        gap: 12px;
+        font-size: 9px;
+      }
+    }
+
+    /* Main Container */
+    .main-container {
+      width: 100%;
+      max-width: 680px;
+      padding: 96px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .logo {
+      max-width: 280px;
+      width: 75%;
+      height: auto;
+      margin-bottom: 36px;
+      image-rendering: pixelated;
+    }
+
+    .about-sections {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .about-block {
+      background: #0b0b0b;
+      border: 2px solid #2b2b2b;
+      border-radius: 6px;
+      padding: 20px 22px;
+    }
+
+    .arcade-subtitle {
+      font-family: "Press Start 2P", monospace;
+      font-size: 12px;
+      color: #ff9d2e;
+      text-shadow: 2px 2px 0 #3d1200;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .readable-text {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #fff6d6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="stats-group">
+      <span>Player: <span id="displayUser" class="stat-highlight">Player1</span></span>
+      <span>Role: <span id="displayRole" class="stat-highlight">Lector</span></span>
+      <span>EXP: <span id="displayExp" class="stat-highlight">0</span></span>
+    </div>
+    <button id="btnBackHub" class="back-btn">◀ INICIO</button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+    <img src="../icons/VoldyProPlayer.png" alt="Voldy Pro Player" class="logo" />
+
+    <section class="about-sections">
+      <article class="about-block">
+        <h2 class="arcade-subtitle">Sobre VoldyProPlayer</h2>
+        <p class="readable-text">Un cuento interactivo que nace de un username para RP, de leer demasiados webcómics, de crecer en una familia de informáticos, de heredar el amor por escribir, de querer hacer reír a los amigos... Ah, y del Vértice.</p>
+      </article>
+
+      <article class="about-block">
+        <h2 class="arcade-subtitle">Sobre la autora</h2>
+        <p class="readable-text">Antares ama la ciencia, la literatura, el color amarillo, los girasoles y hacer referencias en todos sus chistes.</p>
+      </article>
+
+      <article class="about-block">
+        <h2 class="arcade-subtitle">Sobre los personajes</h2>
+        <p class="readable-text">Pensados con amor, escritos con amor.</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "voldy_pro_player_save";
+    const HUB_ROUTE = "../index.html";
+
+    function encodeBase64User(username) {
+      return btoa(unescape(encodeURIComponent(String(username || "Player1"))));
+    }
+
+    function decodeBase64User(rawParam) {
+      if (!rawParam || !rawParam.trim()) return null;
+      const trimmed = rawParam.trim();
+      try {
+        const decoded = decodeURIComponent(escape(atob(trimmed))).trim();
+        return decoded || null;
+      } catch (e) {
+        return trimmed;
+      }
+    }
+
+    function getSaveData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function navigateWithUser(targetUrl, username) {
+      const url = new URL(targetUrl, window.location.href);
+      url.searchParams.set("u", encodeBase64User(username));
+      window.location.href = url.toString();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hasUParam = urlParams.has("u") && urlParams.get("u") !== null && urlParams.get("u").trim() !== "";
+      const urlUser = hasUParam ? decodeBase64User(urlParams.get("u")) : null;
+      const saved = getSaveData();
+
+      const username = urlUser || (saved && saved.username && saved.username.trim()) || "Player1";
+      const role = (saved && saved.role) || "Lector";
+      const exp = (saved && typeof saved.exp === "number") ? saved.exp : 0;
+
+      document.getElementById("displayUser").textContent = username;
+      document.getElementById("displayRole").textContent = role;
+      document.getElementById("displayExp").textContent = exp;
+
+      document.getElementById("btnBackHub").addEventListener("click", () => {
+        navigateWithUser(HUB_ROUTE, username);
+      });
+    });
+  </script>
+</body>
+</html>

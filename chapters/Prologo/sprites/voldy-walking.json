@@ -1,0 +1,99 @@
+
+{
+    "frames": {
+      "voldy_walk_0": {
+        "frame": {
+          "x": 54,
+          "y": 226,
+          "w": 351,
+          "h": 490
+        },
+        "rotated": false,
+        "trimmed": true,
+        "spriteSourceSize": {
+          "x": 0,
+          "y": 0,
+          "w": 351,
+          "h": 490
+        },
+        "sourceSize": {
+          "w": 351,
+          "h": 490
+        },
+        "duration": 120
+      },
+      "voldy_walk_1": {
+        "frame": {
+          "x": 578,
+          "y": 211,
+          "w": 219,
+          "h": 506
+        },
+        "rotated": false,
+        "trimmed": true,
+        "spriteSourceSize": {
+          "x": 0,
+          "y": 0,
+          "w": 219,
+          "h": 506
+        },
+        "sourceSize": {
+          "w": 219,
+          "h": 506
+        },
+        "duration": 120
+      },
+      "voldy_walk_2": {
+        "frame": {
+          "x": 960,
+          "y": 213,
+          "w": 357,
+          "h": 504
+        },
+        "rotated": false,
+        "trimmed": true,
+        "spriteSourceSize": {
+          "x": 0,
+          "y": 0,
+          "w": 357,
+          "h": 504
+        },
+        "sourceSize": {
+          "w": 357,
+          "h": 504
+        },
+        "duration": 120
+      },
+      "voldy_walk_3": {
+        "frame": {
+          "x": 1494,
+          "y": 206,
+          "w": 181,
+          "h": 512
+        },
+        "rotated": false,
+        "trimmed": true,
+        "spriteSourceSize": {
+          "x": 0,
+          "y": 0,
+          "w": 181,
+          "h": 512
+        },
+        "sourceSize": {
+          "w": 181,
+          "h": 512
+        },
+        "duration": 120
+      }
+    },
+    "meta": {
+      "image": "voldy-walking.png",
+      "format": "RGBA8888",
+      "size": {
+        "w": 1774,
+        "h": 887
+      },
+      "scale": "1"
+    }
+  }
+  

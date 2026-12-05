@@ -1,0 +1,59 @@
+
+{
+    "frames": {
+      "voldy_wakeup_0": {
+        "frame": {
+          "x": 40,
+          "y": 525,
+          "w": 475,
+          "h": 176
+        },
+        "rotated": false,
+        "trimmed": true,
+        "duration": 150
+      },
+      "voldy_wakeup_1": {
+        "frame": {
+          "x": 570,
+          "y": 414,
+          "w": 407,
+          "h": 286
+        },
+        "rotated": false,
+        "trimmed": true,
+        "duration": 150
+      },
+      "voldy_wakeup_2": {
+        "frame": {
+          "x": 1072,
+          "y": 363,
+          "w": 269,
+          "h": 345
+        },
+        "rotated": false,
+        "trimmed": true,
+        "duration": 150
+      },
+      "voldy_wakeup_3": {
+        "frame": {
+          "x": 1523,
+          "y": 248,
+          "w": 184,
+          "h": 466
+        },
+        "rotated": false,
+        "trimmed": true,
+        "duration": 150
+      }
+    },
+    "meta": {
+      "image": "voldy-wakingup.png",
+      "format": "RGB888",
+      "size": {
+        "w": 1774,
+        "h": 887
+      },
+      "scale": "1"
+    }
+  }
+  

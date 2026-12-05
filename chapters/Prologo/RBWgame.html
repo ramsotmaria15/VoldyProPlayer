@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ready Bookworm One? &amp; Dialogue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@700&family=Press+Start+2P&family=Tangerine:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      background: #090a0f;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Cormorant Garamond", "Cinzel", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    }
+
+    .game-stage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 1024px;
+      height: 576px;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Intro Black Screen & Video Overlay */
+    .intro-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      opacity: 1;
+      transition: opacity 1500ms ease;
+    }
+
+    .intro-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-prompt {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      transition: opacity 500ms ease;
+    }
+
+    .intro-prompt.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-title {
+      font-family: "Cinzel", "Cormorant Garamond", serif;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 3px;
+      color: #fff0c2;
+      text-align: center;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 175, 65, 0.45);
+      user-select: none;
+    }
+
+    .intro-yes-button {
+      min-width: 96px;
+      height: 42px;
+      padding: 0 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 206, 122, 0.65);
+      background: rgba(16, 12, 10, 0.88);
+      color: #ffe9b8;
+      font-family: "Cormorant Garamond", "Cinzel", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 12px rgba(255, 165, 60, 0.25);
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .intro-yes-button:hover {
+      transform: translateY(-1px);
+      background: rgba(34, 22, 14, 0.95);
+      border-color: rgba(255, 222, 156, 0.95);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), 0 0 16px rgba(255, 180, 75, 0.45);
+    }
+
+    .intro-yes-button:active {
+      transform: translateY(1px);
+    }
+
+    .intro-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 600ms ease;
+    }
+
+    .intro-video.playing {
+      opacity: 1;
+    }
+
+    /* Outro Sequence: Black Screen, Rotated Breath.mp4, and Final Screen */
+    .outro-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1000ms ease;
+    }
+
+    .outro-stage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .outro-video {
+      position: absolute;
+      top: 50%;
+      left: 42%;
+      /* Swap dimensions to fit 1024x576 stage cleanly after 90-degree rotation */
+      width: 576px;
+      height: 1024px;
+      background: #000000;
+      object-fit: cover;
+      transform: translate(-50%, -50%) rotate(90deg);
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1200ms ease;
+    }
+
+    .outro-video.visible {
+      opacity: 1;
+    }
+
+    .final-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1200ms ease;
+    }
+
+    .final-screen.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .final-character {
+      max-width: 72%;
+      max-height: 76%;
+      object-fit: contain;
+      margin-bottom: 34px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Video-Game Arcade Button */
+    .game-start-button {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      padding: 14px 28px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff6d6;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%);
+      border: 3px solid #ffe28a;
+      border-radius: 6px;
+      box-shadow:
+        0 6px 0 #4d1600,
+        0 10px 20px rgba(0, 0, 0, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 2px 2px 0 #3d1200;
+      cursor: pointer;
+      transition: transform 80ms ease, box-shadow 80ms ease, filter 140ms ease;
+      animation: arcadePulse 1.8s infinite ease-in-out;
+    }
+
+    .game-start-button:hover {
+      filter: brightness(1.12);
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow:
+        0 8px 0 #4d1600,
+        0 12px 24px rgba(255, 165, 50, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .game-start-button:active {
+      transform: translateX(-50%) translateY(4px);
+      box-shadow:
+        0 2px 0 #4d1600,
+        0 4px 10px rgba(0, 0, 0, 0.8),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    @keyframes arcadePulse {
+      0%, 100% {
+        border-color: #ffe28a;
+      }
+      50% {
+        border-color: #ffffff;
+      }
+    }
+
+    .game-background {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+    }
+
+    .mist-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 2;
+
+      mix-blend-mode: normal;
+      filter: url(#remove-black-keep-mist) blur(2.5px);
+      transition: opacity 600ms ease;
+
+      -webkit-mask-image: radial-gradient(
+        ellipse 46% 42% at 50% 50%,
+        rgba(0, 0, 0, 0.85) 18%,
+        rgba(0, 0, 0, 0.5) 48%,
+        rgba(0, 0, 0, 0.15) 72%,
+        transparent 92%
+      );
+      mask-image: radial-gradient(
+        ellipse 46% 42% at 50% 50%,
+        rgba(0, 0, 0, 0.85) 18%,
+        rgba(0, 0, 0, 0.5) 48%,
+        rgba(0, 0, 0, 0.15) 72%,
+        transparent 92%
+      );
+    }
+
+    .voldy-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 2;
+
+      background-repeat: no-repeat;
+      mix-blend-mode: normal;
+      filter: url(#remove-black-keep-solid) drop-shadow(0 0 10px rgba(140, 180, 220, 0.35));
+
+      -webkit-mask-image: radial-gradient(
+        ellipse 92% 92% at 50% 50%,
+        #000 72%,
+        rgba(0, 0, 0, 0.55) 88%,
+        transparent 100%
+      );
+      mask-image: radial-gradient(
+        ellipse 92% 92% at 50% 50%,
+        #000 72%,
+        rgba(0, 0, 0, 0.55) 88%,
+        transparent 100%
+      );
+    }
+
+    .mist-cover-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 3;
+
+      mix-blend-mode: normal;
+      filter: url(#remove-black-keep-mist) blur(2px);
+      transition: opacity 600ms ease;
+
+      -webkit-mask-image: radial-gradient(
+        ellipse 56% 52% at 50% 50%,
+        rgba(0, 0, 0, 1) 28%,
+        rgba(0, 0, 0, 0.82) 58%,
+        rgba(0, 0, 0, 0.36) 80%,
+        transparent 96%
+      );
+      mask-image: radial-gradient(
+        ellipse 56% 52% at 50% 50%,
+        rgba(0, 0, 0, 1) 28%,
+        rgba(0, 0, 0, 0.82) 58%,
+        rgba(0, 0, 0, 0.36) 80%,
+        transparent 96%
+      );
+    }
+
+    .mist-square-under-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 2;
+      object-fit: cover;
+
+      mix-blend-mode: normal;
+      filter: url(#remove-black-keep-mist) blur(2px);
+      transition: opacity 500ms ease;
+
+      -webkit-mask-image: linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(0, 0, 0, 0.85) 18%,
+          #000 50%,
+          rgba(0, 0, 0, 0.85) 82%,
+          transparent 100%
+        ),
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(0, 0, 0, 0.85) 16%,
+          #000 55%,
+          rgba(0, 0, 0, 0.85) 88%,
+          transparent 100%
+        );
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(0, 0, 0, 0.85) 18%,
+          #000 50%,
+          rgba(0, 0, 0, 0.85) 82%,
+          transparent 100%
+        ),
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(0, 0, 0, 0.85) 16%,
+          #000 55%,
+          rgba(0, 0, 0, 0.85) 88%,
+          transparent 100%
+        );
+      mask-composite: intersect;
+    }
+
+    .mist-square-feet-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 3;
+      object-fit: cover;
+
+      mix-blend-mode: normal;
+      filter: url(#remove-black-keep-mist) blur(2.2px);
+      transition: opacity 500ms ease;
+
+      -webkit-mask-image: linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(0, 0, 0, 0.82) 18%,
+          #000 50%,
+          rgba(0, 0, 0, 0.82) 82%,
+          transparent 100%
+        ),
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(0, 0, 0, 0.82) 16%,
+          #000 55%,
+          rgba(0, 0, 0, 0.82) 88%,
+          transparent 100%
+        );
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(0, 0, 0, 0.82) 18%,
+          #000 50%,
+          rgba(0, 0, 0, 0.82) 82%,
+          transparent 100%
+        ),
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(0, 0, 0, 0.82) 16%,
+          #000 55%,
+          rgba(0, 0, 0, 0.82) 88%,
+          transparent 100%
+        );
+      mask-composite: intersect;
+    }
+
+    .pedestal-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 3;
+
+      mix-blend-mode: normal;
+      filter: url(#remove-black-keep-solid);
+
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 84%,
+        rgba(0, 0, 0, 0.4) 94%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 84%,
+        rgba(0, 0, 0, 0.4) 94%,
+        transparent 100%
+      );
+    }
+
+    .phoenix-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 4;
+
+      background-repeat: no-repeat;
+      mix-blend-mode: normal;
+      filter: url(#remove-black-keep-solid) drop-shadow(0 0 12px rgba(255, 145, 45, 0.45));
+
+      -webkit-mask-image: radial-gradient(
+        ellipse 10% 10% at 50% 50%,
+        #000 76%,
+        rgba(0, 0, 0, 0.65) 90%,
+        transparent 100%
+      );
+      mask-image: radial-gradient(
+        ellipse 92% 94% at 50% 50%,
+        #000 76%,
+        rgba(0, 0, 0, 0.65) 90%,
+        transparent 100%
+      );
+    }
+
+    .breath-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+
+      mix-blend-mode: normal;
+      filter: url(#remove-black-keep-breath) blur(1.2px);
+
+      -webkit-mask-image: radial-gradient(
+        ellipse 72% 62% at 54% 50%,
+        #000 38%,
+        rgba(0, 0, 0, 0.76) 68%,
+        rgba(0, 0, 0, 0.28) 86%,
+        transparent 99%
+      );
+      mask-image: radial-gradient(
+        ellipse 72% 62% at 54% 50%,
+        #000 38%,
+        rgba(0, 0, 0, 0.76) 68%,
+        rgba(0, 0, 0, 0.28) 86%,
+        transparent 99%
+      );
+    }
+
+    .dialogue-text {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 6;
+      pointer-events: none;
+      font-family: "Cormorant Garamond", "Cinzel", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 1.5px;
+      color: #fff0c2;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 12px rgba(255, 175, 65, 0.65);
+      opacity: 0;
+      white-space: pre-line;
+      text-align: center;
+    }
+
+    .parchment-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
+      width: 340px;
+      height: 430px;
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      display: grid;
+      place-items: center;
+      transition: opacity 700ms ease, transform 700ms ease;
+    }
+
+    .parchment-container.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .parchment-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: url(#remove-black-keep-solid) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.85));
+    }
+
+    .parchment-text {
+      position: relative;
+      z-index: 2;
+      font-family: "Tangerine", "Brush Script MT", "Apple Chancery", cursive;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #2b1608;
+      text-shadow: 0 1px 1px rgba(255, 236, 195, 0.65), 0 0 1px rgba(43, 22, 8, 0.35);
+      text-align: center;
+      padding: 0 28px;
+      transform: rotate(-3deg);
+      user-select: none;
+    }
+
+    .choice-button {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      min-width: 52px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 206, 122, 0.65);
+      background: rgba(16, 12, 10, 0.82);
+      color: #ffe9b8;
+      font-family: "Cormorant Garamond", "Cinzel", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 10px rgba(255, 165, 60, 0.2);
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, opacity 300ms ease;
+    }
+
+    .choice-button:hover:not(:disabled) {
+      transform: translateX(-50%) translateY(-1px);
+      background: rgba(34, 22, 14, 0.92);
+      border-color: rgba(255, 222, 156, 0.95);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), 0 0 14px rgba(255, 180, 75, 0.4);
+    }
+
+    .choice-button:active:not(:disabled) {
+      transform: translateX(-50%) translateY(1px);
+    }
+
+    .choice-button.hidden-during-delay {
+      transition: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .choice-button:disabled {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #debug-status {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.75);
+      color: #ffb4b4;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="remove-black-keep-mist" color-interpolation-filters="sRGB">
+        <feColorMatrix
+          type="matrix"
+          values="
+            1.15 0    0    0  0.04
+            0    1.15 0    0  0.04
+            0    0    1.15 0  0.04
+            1.4  1.4  1.4  0 -0.26
+          "
+        />
+      </filter>
+
+      <filter id="remove-black-keep-breath" color-interpolation-filters="sRGB">
+        <feColorMatrix
+          type="matrix"
+          values="
+            1.2  0    0    0  0.04
+            0    1.2  0    0  0.04
+            0    0    1.2  0  0.04
+            3.2  3.2  3.2  0 -0.08
+          "
+        />
+      </filter>
+
+      <filter id="remove-black-keep-solid" color-interpolation-filters="sRGB">
+        <feColorMatrix
+          type="matrix"
+          values="
+            1.05 0    0    0  0
+            0    1.05 0    0  0
+            0    0    1.05 0  0
+            10   10   10   0 -0.85
+          "
+        />
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="stage" class="game-stage">
+    <!-- Background Audio Tracks -->
+    <audio id="fantasy-music" src="music/fantasy.mp3" loop preload="auto"></audio>
+    <audio id="videogame-music" src="music/videogame-music.mp3" loop preload="auto"></audio>
+
+    <!-- Initial Black Intro Screen & Video -->
+    <div id="intro-overlay" class="intro-overlay">
+      <div id="intro-prompt" class="intro-prompt">
+        <div class="intro-title">Ready<br>Bookworm<br>One?</div>
+        <button id="intro-yes-button" class="intro-yes-button" type="button">Yes</button>
+      </div>
+      <video id="intro-video" class="intro-video" src="background/TwoSouls.mp4" playsinline preload="auto"></video>
+    </div>
+
+    <!-- Outro Video & Final VoldyProPlayer Screen -->
+    <div id="outro-stage" class="outro-stage">
+      <video id="outro-video" class="outro-video" src="background/Breath.mp4" playsinline preload="auto"></video>
+      <div id="final-screen" class="final-screen">
+        <img id="final-character" class="final-character" src="background/VoldyProPlayer.png" alt="Voldy Pro Player" />
+        <button id="start-reading-button" class="game-start-button" type="button">Comenzar lectura</button>
+      </div>
+    </div>
+
+    <img id="background" class="game-background" alt="Cave Arena Background" />
+    <img id="mist" class="mist-layer" alt="Mist Effect" />
+    <img id="mist-square-under" class="mist-square-under-layer" alt="Mist Vertical Under Voldy" />
+    <div id="voldy" class="voldy-layer" role="img" aria-label="Voldy Character"></div>
+    <img id="mist-cover" class="mist-cover-layer" alt="Mist Cover Over Voldy" />
+    <img id="mist-square-feet" class="mist-square-feet-layer" alt="Mist Vertical Over Voldy" />
+    <img id="pedestal" class="pedestal-layer" alt="Ancient Pedestal" />
+    <div id="phoenix" class="phoenix-layer" role="img" aria-label="Phoenix Character"></div>
+    <img id="breath" class="breath-layer" alt="Phoenix Breath Effect" />
+    <span id="dialogue-text" class="dialogue-text" aria-live="polite"></span>
+
+    <div id="parchment-container" class="parchment-container" aria-hidden="true">
+      <img id="parchment-image" class="parchment-image" src="background/parchment.jpg" alt="Ancient Parchment" />
+      <span id="parchment-text" class="parchment-text">La gran aventura de Voldy<br>el elfo y sus amigos</span>
+    </div>
+
+    <button id="choice-button" class="choice-button" type="button" aria-label="Respond to Phoenix">?</button>
+    <div id="debug-status"></div>
+  </div>
+
+  <script>
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    function decodeBase64Utf8(base64Str) {
+      const normalized = base64Str.trim().replace(/-/g, "+").replace(/_/g, "/");
+      const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+      const binaryStr = atob(padded);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i += 1) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function getUsernameFromUrlParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rawU = params.get("u");
+        if (!rawU) return "amigo";
+        const decoded = decodeBase64Utf8(rawU).trim();
+        return decoded || "amigo";
+      } catch (err) {
+        return "amigo";
+      }
+    }
+
+    const RESOLVED_USERNAME = getUsernameFromUrlParam();
+
+    const DIALOGUE_SEQUENCE = [
+      { button: "?", phoenix: "Llegas temprano                        " },
+      { button: "??", phoenix: "¿Me reconoces?                    " },
+      { button: "No", phoenix: "No importa,\nyo sí te conozco    " },
+      { button: "?!", phoenix: "Ten cuidado                " },
+      { button: "¿Por qué?", phoenix: "Vienen tiempos    \nmuy oscuros    " },
+      { button: "¿De qué hablas?", phoenix: "Revisa el\npergamino" },
+      { button: "¿Cuál pergamino?", phoenix: "Este pergamino                  ", showParchment: true }
+    ];
+    const FINAL_BUTTON_LABEL = "¿Voldy?";
+
+    const POST_VOLDY_SEQUENCE = [
+      { button: "¿Qué fue eso?", phoenix: "Sigue dormido                     " },
+      { button: "Hmmm.", phoenix: "Tendrás que ayudarme               \na cuidar de él        " },
+      { button: "¿Tengo cara de niñera?", phoenix: "Jajaja" },
+      { button: "jajajaja", phoenix: "Vete,\nyo me quedo aquí...                               " },
+      { button: "Vale", phoenix: "La próxima vez                    ,\nme verás más moderno                    " },
+      { button: "¿Ok?", phoenix: `Adiós, ${RESOLVED_USERNAME}                            ` },
+      { button: "????", phoenix: "Ah..." }
+    ];
+
+    const FINAL_PHOENIX_LINE = "Te doy la bienvenida                    \na Nyx                    ";
+
+    // Variable start X based on character count (shifted slightly right so lines don't hug the far left)
+    const DIALOGUE_BASE_OFFSET_X = -55;
+    const DIALOGUE_PER_CHAR_OFFSET_X = -2.4;
+    const DIALOGUE_MIN_OFFSET_X = -155;
+    const DIALOGUE_MAX_OFFSET_X = -65;
+
+    const DIALOGUE_OFFSET_Y = 40;
+    const DIALOGUE_FADE_IN_DURATION_MS = 1400;
+    const DIALOGUE_FADE_OUT_DISTANCE_PX = 160;
+    const BREATH_TRIGGER_RATIO_X = 0.72;
+    const PARCHMENT_DELAY_AFTER_LINE_MS = 5000;
+    const PARCHMENT_DISPLAY_DURATION_MS = 3000;
+    const MIST_DISAPPEAR_DELAY_AFTER_STEP1_MS = 1000;
+    const MIST_FADE_DURATION_MS = 600;
+    const VOLDY_WAKE_DURATION_SCALE = 2.2;
+    const VOLDY_WALK_DURATION_SCALE = 0.55;
+    const VOLDY_MARCH_SPEED_PX_PER_SEC = 95;
+    const FANTASY_MUSIC_FADE_OUT_MS = 4500;
+
+    // Vertical rectangular mist layers (below + above Voldy)
+    const MIST_RECT_WIDTH_PX = 84;
+    const MIST_RECT_HEIGHT_PX = 165;
+    const MIST_RECT_OFFSET_Y = -142;
+    const MIST_UNDER_LAYER_OPACITY = 0.95;
+    const MIST_OVER_LAYER_OPACITY = 0.38;
+
+    function getDialogueStartOffsetX(lineText) {
+      const charCount = lineText.replace(/\n/g, "").length;
+      const computed = DIALOGUE_BASE_OFFSET_X + charCount * DIALOGUE_PER_CHAR_OFFSET_X;
+      return Math.max(DIALOGUE_MIN_OFFSET_X, Math.min(DIALOGUE_MAX_OFFSET_X, computed));
+    }
+
+    let fantasyFadeAnimationFrame = null;
+    function fadeOutFantasyMusic(durationMs = FANTASY_MUSIC_FADE_OUT_MS) {
+      const fantasyMusic = document.getElementById("fantasy-music");
+      if (!fantasyMusic || fantasyFadeAnimationFrame !== null) return;
+
+      const startVolume = fantasyMusic.volume;
+      if (fantasyMusic.paused || startVolume <= 0) {
+        fantasyMusic.pause();
+        fantasyMusic.currentTime = 0;
+        return;
+      }
+
+      const startTime = performance.now();
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        fantasyMusic.volume = Math.max(0, startVolume * (1 - progress));
+
+        if (progress < 1 && !fantasyMusic.paused) {
+          fantasyFadeAnimationFrame = requestAnimationFrame(step);
+        } else {
+          fantasyMusic.pause();
+          fantasyMusic.currentTime = 0;
+          fantasyFadeAnimationFrame = null;
+        }
+      }
+
+      fantasyFadeAnimationFrame = requestAnimationFrame(step);
+    }
+
+    const DEFAULT_PHOENIX_ATLAS = {
+      meta: {
+        image: "phoenix.png",
+        format: "RGBA8888",
+        size: { w: 2048, h: 768 },
+        scale: "1"
+      },
+      frames: {
+        idle: { frame: { x: 0, y: 0, w: 512, h: 768 }, duration: 150 },
+        lookup: { frame: { x: 512, y: 0, w: 512, h: 768 }, duration: 150 },
+        openwings: { frame: { x: 1024, y: 0, w: 512, h: 768 }, duration: 150 },
+        rest: { frame: { x: 1536, y: 0, w: 512, h: 768 }, duration: 150 }
+      }
+    };
+
+    const DEFAULT_VOLDY_WAKINGUP_ATLAS = {
+      frames: {
+        voldy_wakeup_0: { frame: { x: 40, y: 525, w: 475, h: 176 }, duration: 150 },
+        voldy_wakeup_1: { frame: { x: 570, y: 414, w: 407, h: 286 }, duration: 150 },
+        voldy_wakeup_2: { frame: { x: 1072, y: 363, w: 269, h: 345 }, duration: 150 },
+        voldy_wakeup_3: { frame: { x: 1523, y: 248, w: 184, h: 466 }, duration: 150 }
+      },
+      meta: {
+        image: "voldy-wakingup.png",
+        format: "RGB888",
+        size: { w: 1774, h: 887 },
+        scale: "1"
+      }
+    };
+
+    const DEFAULT_VOLDY_WALKING_ATLAS = {
+      frames: {
+        voldy_walk_0: { frame: { x: 54, y: 226, w: 351, h: 490 }, duration: 120 },
+        voldy_walk_1: { frame: { x: 578, y: 211, w: 219, h: 506 }, duration: 120 },
+        voldy_walk_2: { frame: { x: 960, y: 213, w: 357, h: 504 }, duration: 120 },
+        voldy_walk_3: { frame: { x: 1494, y: 206, w: 181, h: 512 }, duration: 120 }
+      },
+      meta: {
+        image: "voldy-walking.png",
+        format: "RGBA8888",
+        size: { w: 1774, h: 887 },
+        scale: "1"
+      }
+    };
+
+    const DEFAULT_CONFIG = {
+      stage: {
+        width: 1024,
+        height: 576,
+        backgroundImage: "background/background.jpg"
+      },
+      mist: {
+        image: "background/mist.jpg",
+        x: -50,
+        y: 300,
+        width: 410,
+        height: 210,
+        opacity: 0.85,
+        driftSpeedPxPerSec: 8
+      },
+      pedestal: {
+        image: "background/pedestal.jpg",
+        x: 520,
+        y: 290,
+        width: 200,
+        height: 150,
+        opacity: 1
+      },
+      phoenix: {
+        atlas: "sprites/phoenix.json",
+        image: "sprites/phoenix.png",
+        width: 90,
+        height: 145,
+        offsetX: 15,
+        offsetY: -80,
+        opacity: 1
+      },
+      voldy: {
+        wakeupAtlas: "sprites/voldy-wakingup.json",
+        wakeupImage: "sprites/voldy-wakingup.png",
+        walkAtlas: "sprites/voldy-walking.json",
+        walkImage: "sprites/voldy-walking.png",
+        scale: 0.22,
+        offsetX: 188,
+        offsetY: 116,
+        opacity: 1
+      },
+      breath: {
+        image: "background/phoenix_breathe.jpg",
+        width: 360,
+        height: 180,
+        startOffsetX: -320,
+        offsetY: -35,
+        durationMs: 6500,
+        fadeInMs: 2200,
+        maxOpacity: 0.92
+      }
+    };
+
+    const debugEl = document.getElementById("debug-status");
+    function showError(msg) {
+      debugEl.style.display = "block";
+      debugEl.textContent = msg;
+    }
+
+    function updateStageScale(stageEl, baseWidth, baseHeight) {
+      const vw = window.innerWidth || document.documentElement.clientWidth;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const scale = Math.min(vw / baseWidth, vh / baseHeight);
+      stageEl.style.setProperty("--stage-scale", String(scale));
+    }
+
+    function initIntroSequence() {
+      const introOverlay = document.getElementById("intro-overlay");
+      const introPrompt = document.getElementById("intro-prompt");
+      const introYesBtn = document.getElementById("intro-yes-button");
+      const introVideo = document.getElementById("intro-video");
+      const fantasyMusic = document.getElementById("fantasy-music");
+
+      fantasyMusic.addEventListener("error", () => {
+        showError('Failed to load audio: "music/fantasy.mp3"');
+      });
+
+      let fadedOut = false;
+      function revealMainScene() {
+        if (fadedOut) return;
+        fadedOut = true;
+        introOverlay.classList.add("fade-out");
+        setTimeout(() => {
+          introVideo.pause();
+          introOverlay.style.display = "none";
+        }, 1550);
+      }
+
+      introVideo.addEventListener("ended", revealMainScene);
+      introVideo.addEventListener("error", () => {
+        showError('Failed to load video: "background/TwoSouls.mp4"');
+        revealMainScene();
+      });
+
+      introYesBtn.addEventListener("click", () => {
+        introYesBtn.disabled = true;
+        introPrompt.classList.add("hidden");
+        introVideo.classList.add("playing");
+
+        // Start fantasy music immediately on button click (loops via HTML loop attribute)
+        fantasyMusic.volume = 1;
+        fantasyMusic.loop = true;
+        const musicPromise = fantasyMusic.play();
+        if (musicPromise !== undefined) {
+          musicPromise.catch((err) => {
+            showError(`Unable to play audio "music/fantasy.mp3": ${err.message}`);
+          });
+        }
+
+        const playPromise = introVideo.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            showError(`Unable to play video: ${err.message}`);
+            revealMainScene();
+          });
+        }
+      });
+    }
+
+    function playOutroSequence() {
+      const outroStage = document.getElementById("outro-stage");
+      const outroVideo = document.getElementById("outro-video");
+      const finalScreen = document.getElementById("final-screen");
+      const startReadingBtn = document.getElementById("start-reading-button");
+      const fantasyMusic = document.getElementById("fantasy-music");
+      const videogameMusic = document.getElementById("videogame-music");
+
+      if (!outroStage || !outroVideo || !finalScreen) return;
+
+      videogameMusic.addEventListener("error", () => {
+        showError('Failed to load audio: "music/videogame-music.mp3"');
+      });
+
+      let finishedVideo = false;
+      let videogameMusicStarted = false;
+
+      function startVideogameMusic() {
+        if (videogameMusicStarted) return;
+        videogameMusicStarted = true;
+
+        if (fantasyFadeAnimationFrame !== null) {
+          cancelAnimationFrame(fantasyFadeAnimationFrame);
+          fantasyFadeAnimationFrame = null;
+        }
+        if (fantasyMusic) {
+          fantasyMusic.pause();
+          fantasyMusic.currentTime = 0;
+        }
+
+        videogameMusic.loop = true;
+        const vgPromise = videogameMusic.play();
+        if (vgPromise !== undefined) {
+          vgPromise.catch((err) => {
+            showError(`Unable to play audio "music/videogame-music.mp3": ${err.message}`);
+          });
+        }
+      }
+
+      function showFinalScreen() {
+        if (finishedVideo) return;
+        finishedVideo = true;
+        finalScreen.classList.add("visible");
+        outroVideo.classList.remove("visible");
+        setTimeout(() => {
+          outroVideo.pause();
+          outroVideo.style.display = "none";
+        }, 1250);
+      }
+
+      outroVideo.addEventListener("timeupdate", () => {
+        if (
+          !finishedVideo &&
+          outroVideo.duration &&
+          outroVideo.duration - outroVideo.currentTime <= 1.2
+        ) {
+          showFinalScreen();
+        }
+      });
+
+      outroVideo.addEventListener("ended", () => {
+        startVideogameMusic();
+        showFinalScreen();
+      });
+
+      outroVideo.addEventListener("error", () => {
+        showError('Failed to load video: "background/Breath.mp4"');
+        startVideogameMusic();
+        showFinalScreen();
+      });
+
+      startReadingBtn.addEventListener("click", () => {
+        playerWins();
+        window.dispatchEvent(new CustomEvent("comenzar-lectura"));
+      });
+
+      outroStage.classList.add("active");
+
+      requestAnimationFrame(() => {
+        outroVideo.classList.add("visible");
+        const playPromise = outroVideo.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            showError(`Unable to play outro video "background/Breath.mp4": ${err.message}`);
+            startVideogameMusic();
+            showFinalScreen();
+          });
+        }
+      });
+    }
+
+    async function loadJsonWithFallback(url, fallback) {
+      if (!url) return fallback;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        if (url.endsWith("scene.json")) {
+          showError(
+            `Using fallback config (${err.message}). Run via a local server if editing scene.json.`
+          );
+        }
+        return fallback;
+      }
+    }
+
+    function createVerticalMistCropUrl(imageUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const natW = img.naturalWidth || img.width;
+            const natH = img.naturalHeight || img.height;
+            const cropH = natH;
+            const cropW = Math.max(1, Math.round(natH * (MIST_RECT_WIDTH_PX / MIST_RECT_HEIGHT_PX)));
+            const sx = Math.max(0, Math.round((natW - cropW) / 2));
+            const sy = 0;
+            const sw = Math.min(natW, cropW);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = sw;
+            canvas.height = cropH;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, sx, sy, sw, cropH, 0, 0, sw, cropH);
+            resolve(canvas.toDataURL("image/png"));
+          } catch (err) {
+            resolve(imageUrl);
+          }
+        };
+        img.onerror = () => resolve(imageUrl);
+        img.src = imageUrl;
+      });
+    }
+
+    function createBlackKeyedSpriteUrl(imageUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              const maxChannel = Math.max(r, g, b);
+
+              if (maxChannel <= 20) {
+                data[i + 3] = 0;
+              } else if (maxChannel < 52) {
+                const alphaFactor = (maxChannel - 20) / 32;
+                data[i + 3] = Math.round(data[i + 3] * alphaFactor);
+              }
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            resolve(canvas.toDataURL("image/png"));
+          } catch (err) {
+            resolve(imageUrl);
+          }
+        };
+        img.onerror = () => reject(new Error(`Failed to load image: "${imageUrl}"`));
+        img.src = imageUrl;
+      });
+    }
+
+    function parseHashFrames(atlasData, fallbackAtlas, defaultImagePath, durationScale = 1) {
+      const sourceFrames =
+        atlasData && atlasData.frames && typeof atlasData.frames === "object"
+          ? atlasData.frames
+          : fallbackAtlas.frames;
+
+      const parsed = Object.entries(sourceFrames)
+        .filter(([, entry]) => entry && entry.frame)
+        .map(([name, entry]) => ({
+          name,
+          x: Number(entry.frame.x) || 0,
+          y: Number(entry.frame.y) || 0,
+          w: Number(entry.frame.w) || 100,
+          h: Number(entry.frame.h) || 100,
+          duration: Math.max(16, Math.round((Number(entry.duration) || 140) * durationScale))
+        }));
+
+      const meta = (atlasData && atlasData.meta) || fallbackAtlas.meta || {};
+      const sheetW = Number(meta.size?.w) || 1774;
+      const sheetH = Number(meta.size?.h) || 887;
+      const imageName = meta.image ? `sprites/${meta.image}` : defaultImagePath;
+
+      return {
+        frames: parsed,
+        sheetW,
+        sheetH,
+        defaultImage: imageName
+      };
+    }
+
+    async function initScene() {
+      const loadedConfig = await loadJsonWithFallback("./scene.json", DEFAULT_CONFIG);
+      const config = {
+        stage: { ...DEFAULT_CONFIG.stage, ...(loadedConfig.stage || {}) },
+        mist: { ...DEFAULT_CONFIG.mist, ...(loadedConfig.mist || {}) },
+        pedestal: { ...DEFAULT_CONFIG.pedestal, ...(loadedConfig.pedestal || {}) },
+        phoenix: { ...DEFAULT_CONFIG.phoenix, ...(loadedConfig.phoenix || {}) },
+        voldy: { ...DEFAULT_CONFIG.voldy, ...(loadedConfig.voldy || {}) },
+        breath: { ...DEFAULT_CONFIG.breath, ...(loadedConfig.breath || {}) }
+      };
+
+      const stageEl = document.getElementById("stage");
+      const bgEl = document.getElementById("background");
+      const mistEl = document.getElementById("mist");
+      const mistSquareUnderEl = document.getElementById("mist-square-under");
+      const voldyEl = document.getElementById("voldy");
+      const mistCoverEl = document.getElementById("mist-cover");
+      const mistSquareFeetEl = document.getElementById("mist-square-feet");
+      const pedestalEl = document.getElementById("pedestal");
+      const phoenixEl = document.getElementById("phoenix");
+      const breathEl = document.getElementById("breath");
+      const dialogueEl = document.getElementById("dialogue-text");
+      const parchmentContainerEl = document.getElementById("parchment-container");
+      const parchmentImageEl = document.getElementById("parchment-image");
+      const choiceBtn = document.getElementById("choice-button");
+      const outroVideoEl = document.getElementById("outro-video");
+      const finalCharacterEl = document.getElementById("final-character");
+
+      const baseW = Number(config.stage.width) || 1024;
+      const baseH = Number(config.stage.height) || 576;
+      stageEl.style.width = `${baseW}px`;
+      stageEl.style.height = `${baseH}px`;
+      updateStageScale(stageEl, baseW, baseH);
+      window.addEventListener("resize", () => updateStageScale(stageEl, baseW, baseH));
+      window.addEventListener("orientationchange", () => {
+        setTimeout(() => updateStageScale(stageEl, baseW, baseH), 120);
+      });
+
+      bgEl.onerror = () => showError(`Failed to load background: "${config.stage.backgroundImage}"`);
+      mistEl.onerror = () => showError(`Failed to load mist: "${config.mist.image}"`);
+      mistSquareUnderEl.onerror = () => showError(`Failed to load vertical mist: "${config.mist.image}"`);
+      mistCoverEl.onerror = () => showError(`Failed to load mist cover: "${config.mist.image}"`);
+      mistSquareFeetEl.onerror = () => showError(`Failed to load vertical mist cover: "${config.mist.image}"`);
+      pedestalEl.onerror = () => showError(`Failed to load pedestal: "${config.pedestal.image}"`);
+      breathEl.onerror = () => showError(`Failed to load breath: "${config.breath.image}"`);
+      parchmentImageEl.onerror = () => showError(`Failed to load parchment: "background/parchment.jpg"`);
+      outroVideoEl.onerror = () => showError(`Failed to load video: "background/Breath.mp4"`);
+      finalCharacterEl.onerror = () => showError(`Failed to load image: "background/VoldyProPlayer.png"`);
+
+      bgEl.src = config.stage.backgroundImage;
+
+      const { image: mistImg, x: mx, y: my, width: mw, height: mh, opacity: mOp, driftSpeedPxPerSec } = config.mist;
+      mistEl.src = mistImg;
+      mistEl.style.width = `${mw}px`;
+      mistEl.style.height = `${mh}px`;
+      mistEl.style.opacity = mOp ?? 1;
+
+      const verticalMistUrl = await createVerticalMistCropUrl(mistImg);
+
+      mistSquareUnderEl.src = verticalMistUrl;
+      mistSquareUnderEl.style.width = `${MIST_RECT_WIDTH_PX}px`;
+      mistSquareUnderEl.style.height = `${MIST_RECT_HEIGHT_PX}px`;
+      mistSquareUnderEl.style.opacity = "0";
+
+      const coverWidth = Math.round(mw * 0.78);
+      const coverHeight = Math.round(mh * 0.74);
+      const coverBaseX = mx + Math.round(mw * 0.31);
+      const coverBaseY = my + Math.round(mh * 0.11);
+      mistCoverEl.src = mistImg;
+      mistCoverEl.style.width = `${coverWidth}px`;
+      mistCoverEl.style.height = `${coverHeight}px`;
+      mistCoverEl.style.opacity = "1";
+
+      mistSquareFeetEl.src = verticalMistUrl;
+      mistSquareFeetEl.style.width = `${MIST_RECT_WIDTH_PX}px`;
+      mistSquareFeetEl.style.height = `${MIST_RECT_HEIGHT_PX}px`;
+      mistSquareFeetEl.style.opacity = "0";
+
+      let mistDisappearTimeout = null;
+      let mistVanishedCompleteTimeout = null;
+      let mistDisappeared = false;
+      let waitingForMistToVanish = false;
+
+      function scheduleMistDisappear(onMistVanished) {
+        if (mistDisappearTimeout) {
+          return;
+        }
+        mistDisappearTimeout = setTimeout(() => {
+          mistDisappeared = true;
+          mistEl.style.opacity = "0";
+          mistCoverEl.style.opacity = "0";
+
+          mistVanishedCompleteTimeout = setTimeout(() => {
+            if (typeof onMistVanished === "function") {
+              onMistVanished();
+            }
+          }, MIST_FADE_DURATION_MS);
+        }, MIST_DISAPPEAR_DELAY_AFTER_STEP1_MS);
+      }
+
+      // Voldy setup: locked permanently on frame 0 of voldy-wakingup.png
+      const vldCfg = config.voldy;
+      const wakeupAtlasRaw = await loadJsonWithFallback(
+        vldCfg.wakeupAtlas || "sprites/voldy-wakingup.json",
+        DEFAULT_VOLDY_WAKINGUP_ATLAS
+      );
+
+      const wakeupSheet = parseHashFrames(
+        wakeupAtlasRaw,
+        DEFAULT_VOLDY_WAKINGUP_ATLAS,
+        "sprites/voldy-wakingup.png",
+        VOLDY_WAKE_DURATION_SCALE
+      );
+
+      const wakeupRawUrl = vldCfg.wakeupImage || wakeupSheet.defaultImage;
+      let wakeupBgUrl = `url("${wakeupRawUrl}")`;
+
+      try {
+        const keyedWakeup = await createBlackKeyedSpriteUrl(wakeupRawUrl);
+        wakeupBgUrl = `url("${keyedWakeup}")`;
+      } catch (err) {
+        showError(err.message);
+      }
+
+      const voldyScale = vldCfg.scale ?? 0.22;
+      const voldyAnchorX = mx + (vldCfg.offsetX ?? 188);
+      const voldyGroundY = my + (vldCfg.offsetY ?? 116);
+      let currentVoldyDrawX = voldyAnchorX;
+      let currentVoldyDrawY = voldyGroundY;
+
+      voldyEl.style.opacity = vldCfg.opacity ?? 1;
+
+      function applyVoldyFrame(frame, sheetMeta, bgUrl, useAnchorLeft = false) {
+        if (!frame) return;
+        const renderW = Math.round(frame.w * voldyScale);
+        const renderH = Math.round(frame.h * voldyScale);
+
+        voldyEl.style.width = `${renderW}px`;
+        voldyEl.style.height = `${renderH}px`;
+        voldyEl.style.backgroundImage = bgUrl;
+        voldyEl.style.backgroundSize = `${sheetMeta.sheetW * voldyScale}px ${sheetMeta.sheetH * voldyScale}px`;
+        voldyEl.style.backgroundPosition = `${-frame.x * voldyScale}px ${-frame.y * voldyScale}px`;
+
+        currentVoldyDrawX = useAnchorLeft ? voldyAnchorX : voldyAnchorX - renderW / 2;
+        currentVoldyDrawY = voldyGroundY - renderH;
+      }
+
+      if (wakeupSheet.frames.length > 0) {
+        applyVoldyFrame(wakeupSheet.frames[0], wakeupSheet, wakeupBgUrl, true);
+        voldyEl.style.transform = `translate3d(${currentVoldyDrawX}px, ${currentVoldyDrawY}px, 0)`;
+      }
+
+      const ped = config.pedestal;
+      pedestalEl.src = ped.image;
+      pedestalEl.style.width = `${ped.width}px`;
+      pedestalEl.style.height = `${ped.height}px`;
+      pedestalEl.style.opacity = ped.opacity ?? 1;
+      pedestalEl.style.transform = `translate3d(${ped.x}px, ${ped.y}px, 0)`;
+
+      const phxCfg = config.phoenix;
+      const atlas = await loadJsonWithFallback(phxCfg.atlas, DEFAULT_PHOENIX_ATLAS);
+      const sheetW = atlas.meta?.size?.w || 2048;
+      const sheetH = atlas.meta?.size?.h || 768;
+
+      const frameOrder = ["idle", "lookup", "openwings", "rest"];
+      const frames = frameOrder
+        .filter((name) => atlas.frames && atlas.frames[name])
+        .map((name) => ({
+          name,
+          ...atlas.frames[name].frame,
+          duration: atlas.frames[name].duration || 150
+        }));
+
+      const spriteSheetUrl = phxCfg.image || `sprites/${atlas.meta?.image || "phoenix.png"}`;
+      const probeImg = new Image();
+      probeImg.onerror = () => showError(`Failed to load phoenix sprite: "${spriteSheetUrl}"`);
+      probeImg.src = spriteSheetUrl;
+
+      phoenixEl.style.width = `${phxCfg.width}px`;
+      phoenixEl.style.height = `${phxCfg.height}px`;
+      phoenixEl.style.opacity = phxCfg.opacity ?? 1;
+      phoenixEl.style.backgroundImage = `url("${spriteSheetUrl}")`;
+
+      const phoenixX = ped.x + (ped.width - phxCfg.width) / 2 + (phxCfg.offsetX || 0);
+      const phoenixY = ped.y + (phxCfg.offsetY || 0);
+      phoenixEl.style.transform = `translate3d(${phoenixX}px, ${phoenixY}px, 0)`;
+
+      dialogueEl.style.opacity = "0";
+
+      const brCfg = config.breath;
+      const breathWidth = brCfg.width ?? 640;
+      const breathHeight = brCfg.height ?? 180;
+      breathEl.src = brCfg.image;
+      breathEl.style.width = `${breathWidth}px`;
+      breathEl.style.height = `${breathHeight}px`;
+      breathEl.style.opacity = "0";
+
+      const breathDurationMs = brCfg.durationMs ?? 4200;
+      const breathAnchorOffsetX = breathWidth * BREATH_TRIGGER_RATIO_X;
+      const breathStartX = Math.max(0, phoenixX + (brCfg.startOffsetX ?? -610));
+      const breathStartAnchorX = breathStartX + breathAnchorOffsetX;
+      const breathTravelDistancePx = Math.max(1, breathStartAnchorX);
+      const syncedDialogueSpeedPxPerSec = breathTravelDistancePx / (breathDurationMs / 1000);
+
+      let frameIndex = 0;
+      let frameTimerMs = 0;
+      let phoenixAnimating = false;
+
+      let breathActive = false;
+      let breathElapsedMs = 0;
+
+      // Phases: "pre_voldy" -> "awaiting_voldy_wake" -> "post_voldy" -> "ended"
+      let phase = "pre_voldy";
+      let dialogueStep = 0;
+      let postVoldyStep = 0;
+      let voldyButtonReady = false;
+      let waitingForParchment = false;
+      let dialogueActive = false;
+      let dialogueX = 0;
+      let dialogueY = 0;
+      let dialogueAgeMs = 0;
+      let isFinalLineActive = false;
+      let outroTriggered = false;
+      let parchmentRevealTimeout = null;
+      let parchmentHideTimeout = null;
+
+      function applyPhoenixFrame(frame) {
+        if (!frame) return;
+        const inset = 3;
+        const fx = frame.x + inset;
+        const fy = frame.y + inset;
+        const fw = Math.max(1, frame.w - inset * 2);
+        const fh = Math.max(1, frame.h - inset * 2);
+
+        const scaleX = phxCfg.width / fw;
+        const scaleY = phxCfg.height / fh;
+        phoenixEl.style.backgroundSize = `${sheetW * scaleX}px ${sheetH * scaleY}px`;
+        phoenixEl.style.backgroundPosition = `${-fx * scaleX}px ${-fy * scaleY}px`;
+      }
+
+      if (frames.length > 0) {
+        applyPhoenixFrame(frames[0]);
+      }
+
+      function syncButtonLabel() {
+        if (phase === "pre_voldy") {
+          choiceBtn.classList.remove("hidden-during-delay");
+          choiceBtn.textContent = DIALOGUE_SEQUENCE[dialogueStep].button;
+          choiceBtn.disabled = false;
+        } else if (phase === "awaiting_voldy_wake") {
+          if (waitingForParchment || !voldyButtonReady) {
+            choiceBtn.textContent = DIALOGUE_SEQUENCE[DIALOGUE_SEQUENCE.length - 1].button;
+            choiceBtn.classList.add("hidden-during-delay");
+            choiceBtn.disabled = true;
+          } else {
+            choiceBtn.textContent = FINAL_BUTTON_LABEL;
+            choiceBtn.classList.remove("hidden-during-delay");
+            choiceBtn.disabled = false;
+          }
+        } else if (phase === "post_voldy") {
+          if (waitingForMistToVanish) {
+            choiceBtn.textContent = POST_VOLDY_SEQUENCE[postVoldyStep].button;
+            choiceBtn.classList.add("hidden-during-delay");
+            choiceBtn.disabled = true;
+          } else {
+            choiceBtn.classList.remove("hidden-during-delay");
+            choiceBtn.textContent = POST_VOLDY_SEQUENCE[postVoldyStep].button;
+            choiceBtn.disabled = false;
+          }
+        } else {
+          choiceBtn.classList.remove("hidden-during-delay");
+          choiceBtn.disabled = true;
+        }
+      }
+
+      function scheduleParchmentAndVoldyButton() {
+        if (parchmentRevealTimeout) {
+          clearTimeout(parchmentRevealTimeout);
+        }
+        if (parchmentHideTimeout) {
+          clearTimeout(parchmentHideTimeout);
+        }
+
+        voldyButtonReady = false;
+        waitingForParchment = true;
+        syncButtonLabel();
+
+        parchmentRevealTimeout = setTimeout(() => {
+          waitingForParchment = false;
+          parchmentContainerEl.setAttribute("aria-hidden", "false");
+          parchmentContainerEl.classList.add("visible");
+
+          voldyButtonReady = true;
+          syncButtonLabel();
+
+          parchmentHideTimeout = setTimeout(() => {
+            parchmentContainerEl.classList.remove("visible");
+            parchmentContainerEl.setAttribute("aria-hidden", "true");
+          }, PARCHMENT_DISPLAY_DURATION_MS);
+        }, PARCHMENT_DELAY_AFTER_LINE_MS);
+      }
+
+      function startNewBreathAndSprite(lineText, isFinalLine = false) {
+        if (frames.length > 0) {
+          frameIndex = 0;
+          frameTimerMs = 0;
+          phoenixAnimating = true;
+          applyPhoenixFrame(frames[0]);
+        }
+
+        breathActive = true;
+        breathElapsedMs = 0;
+        breathEl.style.opacity = "0";
+        breathEl.style.transform = `translate3d(${breathStartX}px, ${phoenixY + (brCfg.offsetY ?? -35)}px, 0)`;
+
+        isFinalLineActive = isFinalLine;
+        if (isFinalLine || /bienvenida\s+a\s+nyx/i.test(lineText.replace(/\s+/g, " "))) {
+          fadeOutFantasyMusic(FANTASY_MUSIC_FADE_OUT_MS);
+        }
+
+        dialogueEl.textContent = lineText;
+        const lineCount = lineText.split("\n").length;
+        const multiLineAdjustY = lineCount > 1 ? -(lineCount - 1) * 12 : 0;
+        const dynamicStartOffsetX = getDialogueStartOffsetX(lineText);
+        dialogueX = phoenixX + dynamicStartOffsetX;
+        dialogueY = phoenixY + DIALOGUE_OFFSET_Y + multiLineAdjustY;
+        dialogueAgeMs = 0;
+        dialogueActive = true;
+        dialogueEl.style.opacity = "0";
+        dialogueEl.style.transform = `translate3d(${dialogueX}px, ${dialogueY}px, 0)`;
+      }
+
+      choiceBtn.addEventListener("click", () => {
+        if (phase === "pre_voldy") {
+          const currentEntry = DIALOGUE_SEQUENCE[dialogueStep];
+          startNewBreathAndSprite(currentEntry.phoenix);
+
+          if (dialogueStep < DIALOGUE_SEQUENCE.length - 1) {
+            dialogueStep += 1;
+            syncButtonLabel();
+          } else {
+            phase = "awaiting_voldy_wake";
+            if (currentEntry.showParchment) {
+              scheduleParchmentAndVoldyButton();
+            } else {
+              syncButtonLabel();
+            }
+          }
+          return;
+        }
+
+        if (phase === "awaiting_voldy_wake") {
+          if (voldyButtonReady) {
+            phase = "post_voldy";
+            postVoldyStep = 0;
+            waitingForMistToVanish = true;
+            syncButtonLabel();
+
+            scheduleMistDisappear(() => {
+              waitingForMistToVanish = false;
+              syncButtonLabel();
+            });
+          }
+          return;
+        }
+
+        if (phase === "post_voldy") {
+          if (waitingForMistToVanish) return;
+
+          const currentPost = POST_VOLDY_SEQUENCE[postVoldyStep];
+          startNewBreathAndSprite(currentPost.phoenix);
+
+          if (postVoldyStep < POST_VOLDY_SEQUENCE.length - 1) {
+            postVoldyStep += 1;
+            syncButtonLabel();
+          } else {
+            phase = "ended";
+            choiceBtn.disabled = true;
+            setTimeout(() => {
+              startNewBreathAndSprite(FINAL_PHOENIX_LINE, true);
+            }, 900);
+          }
+        }
+      });
+
+      syncButtonLabel();
+
+      let lastTime = performance.now();
+      let elapsed = 0;
+
+      function update(now) {
+        const dtMs = Math.min(100, now - lastTime);
+        const dtSec = dtMs / 1000;
+        lastTime = now;
+        elapsed += dtSec;
+
+        const offsetX = Math.sin(elapsed * 0.8) * driftSpeedPxPerSec;
+        mistEl.style.transform = `translate3d(${mx + offsetX}px, ${my}px, 0)`;
+        mistCoverEl.style.transform = `translate3d(${coverBaseX + offsetX}px, ${coverBaseY}px, 0)`;
+
+        // Keep Voldy sleeping on frame 0; stop side-to-side movement once mist disappears
+        if (wakeupSheet.frames.length > 0) {
+          applyVoldyFrame(wakeupSheet.frames[0], wakeupSheet, wakeupBgUrl, true);
+          const voldyDriftX = mistDisappeared ? 0 : offsetX;
+          voldyEl.style.transform = `translate3d(${currentVoldyDrawX + voldyDriftX}px, ${currentVoldyDrawY}px, 0)`;
+        }
+        mistSquareUnderEl.style.opacity = "0";
+        mistSquareFeetEl.style.opacity = "0";
+
+        if (phoenixAnimating && frames.length > 0) {
+          frameTimerMs += dtMs;
+          while (frameTimerMs >= frames[frameIndex].duration && phoenixAnimating) {
+            frameTimerMs -= frames[frameIndex].duration;
+            const nextIndex = frameIndex + 1;
+            if (nextIndex >= frames.length) {
+              phoenixAnimating = false;
+              frameIndex = 0;
+              applyPhoenixFrame(frames[0]);
+            } else {
+              frameIndex = nextIndex;
+              applyPhoenixFrame(frames[frameIndex]);
+            }
+          }
+        }
+
+        if (breathActive) {
+          breathElapsedMs += dtMs;
+          const fadeInMs = Math.min(breathDurationMs * 0.5, brCfg.fadeInMs ?? 1400);
+          const progress = Math.min(1, breathElapsedMs / breathDurationMs);
+
+          const currentAnchorX = breathStartAnchorX * (1 - progress);
+          const currentBreathX = currentAnchorX - breathAnchorOffsetX;
+          const currentBreathY = phoenixY + (brCfg.offsetY ?? -35);
+
+          const fadeIn = Math.min(1, breathElapsedMs / fadeInMs);
+          const fadeOutStart = 0.72;
+          const fadeOut =
+            progress <= fadeOutStart
+              ? 1
+              : Math.max(0, 1 - (progress - fadeOutStart) / (1 - fadeOutStart));
+
+          const currentOpacity = (brCfg.maxOpacity ?? 0.92) * fadeIn * fadeOut;
+
+          breathEl.style.opacity = currentOpacity.toFixed(3);
+          breathEl.style.transform = `translate3d(${currentBreathX}px, ${currentBreathY}px, 0)`;
+
+          if (currentAnchorX <= 0 || progress >= 1) {
+            breathActive = false;
+            breathEl.style.opacity = "0";
+          }
+        }
+
+        if (dialogueActive) {
+          dialogueAgeMs += dtMs;
+          dialogueX -= syncedDialogueSpeedPxPerSec * dtSec;
+
+          const textWidth = dialogueEl.offsetWidth || 120;
+          const fadeInOpacity = Math.min(1, dialogueAgeMs / DIALOGUE_FADE_IN_DURATION_MS);
+
+          const fadeOutStart = DIALOGUE_FADE_OUT_DISTANCE_PX;
+          const fadeOutEnd = -textWidth;
+          const fadeOutOpacity =
+            dialogueX >= fadeOutStart
+              ? 1
+              : Math.max(0, (dialogueX - fadeOutEnd) / (fadeOutStart - fadeOutEnd));
+
+          const finalOpacity = Math.min(fadeInOpacity, fadeOutOpacity);
+          dialogueEl.style.opacity = finalOpacity.toFixed(3);
+          dialogueEl.style.transform = `translate3d(${dialogueX}px, ${dialogueY}px, 0)`;
+
+          if (dialogueX <= fadeOutEnd) {
+            dialogueActive = false;
+            dialogueEl.style.opacity = "0";
+
+            if (isFinalLineActive && !outroTriggered) {
+              outroTriggered = true;
+              playOutroSequence();
+            }
+          }
+        }
+
+        requestAnimationFrame(update);
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    initIntroSequence();
+    initScene();
+  </script>
+</body>
+</html>

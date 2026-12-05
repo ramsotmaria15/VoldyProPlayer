@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menú de Capítulos - Voldy Pro Player</title>
+  <!-- Retro Arcade Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #fff6d6;
+      font-family: "Press Start 2P", monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Top Status Bar */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #0d0d0d;
+      border-bottom: 2px solid #333;
+      padding: 14px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      font-size: 11px;
+      z-index: 10;
+      gap: 12px;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      line-height: 1.5;
+      justify-self: start;
+    }
+
+    .stat-highlight {
+      color: #ff9d2e;
+    }
+
+    .back-btn {
+      grid-column: 2;
+      justify-self: center;
+      background: #1a1a1a;
+      color: #ffe28a;
+      border: 2px solid #ffe28a;
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .back-btn:hover {
+      background: #c9510c;
+      color: #fff;
+    }
+
+    @media (max-width: 720px) {
+      .top-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+
+      .stats-group {
+        justify-content: center;
+        gap: 12px;
+        font-size: 9px;
+      }
+    }
+
+    /* Main Container */
+    .main-container {
+      width: 100%;
+      max-width: 900px;
+      padding: 96px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page-title {
+      font-size: 15px;
+      color: #ff9d2e;
+      text-shadow: 2px 2px 0 #3d1200;
+      margin-bottom: 32px;
+      letter-spacing: 1px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* Chapter List */
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .chapter-btn {
+      width: 100%;
+      padding: 16px 20px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: left;
+      color: #fff6d6;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%);
+      border: 3px solid #ffe28a;
+      border-radius: 6px;
+      box-shadow:
+        0 5px 0 #4d1600,
+        0 8px 15px rgba(0, 0, 0, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 2px 2px 0 #3d1200;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: transform 80ms ease, box-shadow 80ms ease, filter 140ms ease;
+    }
+
+    .chapter-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+      box-shadow:
+        0 7px 0 #4d1600,
+        0 10px 20px rgba(255, 165, 50, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .chapter-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 #4d1600,
+        0 4px 8px rgba(0, 0, 0, 0.8),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .chapter-btn.locked {
+      background: linear-gradient(180deg, #222222 0%, #121212 55%, #080808 100%);
+      border-color: #777;
+      box-shadow: 0 5px 0 #000;
+      color: #bbbbbb;
+      text-shadow: none;
+    }
+
+    .chapter-status {
+      font-size: 9px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 246, 214, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Coming Soon Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: #111;
+      border: 3px solid #ffe28a;
+      border-radius: 8px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 0 30px rgba(255, 157, 46, 0.3);
+      text-align: center;
+    }
+
+    .modal-message {
+      font-size: 11px;
+      color: #fff6d6;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    .modal-btn {
+      padding: 10px 18px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      border: 2px solid #ffe28a;
+      background: #c9510c;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="stats-group">
+      <span>Player: <span id="displayUser" class="stat-highlight">Player1</span></span>
+      <span>Role: <span id="displayRole" class="stat-highlight">Lector</span></span>
+      <span>EXP: <span id="displayExp" class="stat-highlight">0</span></span>
+    </div>
+    <button id="btnBackHub" class="back-btn">◀ INICIO</button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+    <h1 class="page-title">MENÚ DE CAPÍTULOS</h1>
+    <div id="chapterList" class="chapter-list"></div>
+  </main>
+
+  <!-- COMING SOON MODAL -->
+  <div id="comingSoonModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <p class="modal-message">Más capítulos próximamente.</p>
+      <button id="closeComingSoonBtn" class="modal-btn">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "voldy_pro_player_save";
+    const HUB_ROUTE = "../index.html";
+
+    // Only Prólogo is active right now; future chapters can be added below
+    const CHAPTERS = [
+      {
+        id: "ReadyBookwormOne",
+        aliases: ["ReadyBookwormOne", "prologo"],
+        title: "Prólogo: Ready Bookworm One",
+        href: "Prologo/ReadyBookwormOne.html",
+        rootPath: "chapters/Prologo/ReadyBookwormOne.html"
+      }
+      // {
+      //   id: "Capitulo1",
+      //   aliases: ["Capitulo1", "cap1"],
+      //   title: "Capítulo 1",
+      //   href: "Cap1/Capitulo1.html",
+      //   rootPath: "chapters/Cap1/Capitulo1.html"
+      // }
+    ];
+
+    function encodeBase64User(username) {
+      return btoa(unescape(encodeURIComponent(String(username || "Player1"))));
+    }
+
+    function decodeBase64User(rawParam) {
+      if (!rawParam || !rawParam.trim()) return null;
+      const trimmed = rawParam.trim();
+      try {
+        const decoded = decodeURIComponent(escape(atob(trimmed))).trim();
+        return decoded || null;
+      } catch (e) {
+        return trimmed;
+      }
+    }
+
+    function getSaveData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function navigateWithUser(targetUrl, username) {
+      const url = new URL(targetUrl, window.location.href);
+      url.searchParams.set("u", encodeBase64User(username));
+      window.location.href = url.toString();
+    }
+
+    function isChapterRead(chapter, readList) {
+      return chapter.aliases.some((alias) => readList.includes(alias));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hasUParam =
+        urlParams.has("u") &&
+        urlParams.get("u") !== null &&
+        urlParams.get("u").trim() !== "";
+      const urlUser = hasUParam ? decodeBase64User(urlParams.get("u")) : null;
+      const saved = getSaveData();
+
+      const username =
+        urlUser ||
+        (saved && saved.username && saved.username.trim()) ||
+        "Player1";
+      const role = (saved && saved.role) || "Lector";
+      const exp = (saved && typeof saved.exp === "number") ? saved.exp : 0;
+      const readList = saved && Array.isArray(saved.chaptersRead) ? saved.chaptersRead : [];
+
+      document.getElementById("displayUser").textContent = username;
+      document.getElementById("displayRole").textContent = role;
+      document.getElementById("displayExp").textContent = exp;
+
+      const comingSoonModal = document.getElementById("comingSoonModal");
+      document.getElementById("closeComingSoonBtn").addEventListener("click", () => {
+        comingSoonModal.classList.add("hidden");
+      });
+      comingSoonModal.addEventListener("click", (e) => {
+        if (e.target === comingSoonModal) {
+          comingSoonModal.classList.add("hidden");
+        }
+      });
+
+      document.getElementById("btnBackHub").addEventListener("click", () => {
+        navigateWithUser(HUB_ROUTE, username);
+      });
+
+      const listEl = document.getElementById("chapterList");
+
+      CHAPTERS.forEach((chapter, index) => {
+        const alreadyRead = isChapterRead(chapter, readList);
+        const unlocked = index === 0 || isChapterRead(CHAPTERS[index - 1], readList);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chapter-btn ${unlocked ? "" : "locked"}`;
+
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = chapter.title;
+
+        const statusSpan = document.createElement("span");
+        statusSpan.className = "chapter-status";
+        if (alreadyRead) {
+          statusSpan.textContent = "COMPLETADO";
+        } else if (unlocked) {
+          statusSpan.textContent = "DISPONIBLE";
+        } else {
+          statusSpan.textContent = "PRÓXIMAMENTE";
+        }
+
+        btn.appendChild(titleSpan);
+        btn.appendChild(statusSpan);
+
+        btn.addEventListener("click", () => {
+          if (!unlocked) {
+            comingSoonModal.classList.remove("hidden");
+            return;
+          }
+
+          const currentSave = getSaveData() || {
+            username,
+            role,
+            exp,
+            currentChapter: chapter.rootPath,
+            chaptersRead: [],
+            unlockedCharacters: [],
+            minigames: []
+          };
+          currentSave.username = username;
+          currentSave.currentChapter = chapter.rootPath;
+          saveData(currentSave);
+
+          navigateWithUser(chapter.href, username);
+        });
+
+        listEl.appendChild(btn);
+      });
+    });
+  </script>
+</body>
+</html>

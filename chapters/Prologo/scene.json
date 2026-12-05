@@ -1,0 +1,43 @@
+{
+    "stage": {
+      "width": 1024,
+      "height": 576,
+      "backgroundImage": "background/background.jpg"
+    },
+    "mist": {
+      "image": "background/mist.jpg",
+      "x": -50,
+      "y": 300,
+      "width": 410,
+      "height": 210,
+      "opacity": 0.85,
+      "driftSpeedPxPerSec": 8
+    },
+    "pedestal": {
+      "image": "background/pedestal.jpg",
+      "x": 520,
+      "y": 290,
+      "width": 200,
+      "height": 150,
+      "opacity": 1
+    },
+    "phoenix": {
+      "atlas": "sprites/phoenix.json",
+      "image": "sprites/phoenix.png",
+      "width": 90,
+      "height": 145,
+      "offsetX": 15,
+      "offsetY": -80,
+      "opacity": 1
+    },
+    "breath": {
+      "image": "background/phoenix_breathe.jpg",
+      "width": 360,
+      "height": 180,
+      "startOffsetX": -320,
+      "offsetY": -35,
+      "durationMs": 6500,
+      "fadeInMs": 2200,
+      "maxOpacity": 0.92
+    }
+  }

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voldy Pro Player - Web Novel</title>
+  <!-- Retro Arcade Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #fff6d6;
+      font-family: "Press Start 2P", monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Keyframes for your Arcade Button */
+    @keyframes arcadePulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.15); }
+    }
+
+    /* Top Status Bar (Returning User) */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: #0d0d0d;
+      border-bottom: 2px solid #333;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      z-index: 10;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      line-height: 1.5;
+    }
+
+    .stat-highlight {
+      color: #ff9d2e;
+    }
+
+    .config-btn {
+      background: #1a1a1a;
+      color: #ffe28a;
+      border: 2px solid #ffe28a;
+      border-radius: 4px;
+      padding: 8px 12px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .config-btn:hover {
+      background: #c9510c;
+      color: #fff;
+    }
+
+    /* Main Container */
+    .main-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 20px 100px;
+      width: 100%;
+      max-width: 650px;
+    }
+
+    .logo {
+      max-width: 320px;
+      width: 80%;
+      height: auto;
+      margin-bottom: 40px;
+      image-rendering: pixelated;
+    }
+
+    /* First-Visit Absolute Arcade Button (Your Exact CSS) */
+    .game-start-button {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      padding: 14px 28px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff6d6;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%);
+      border: 3px solid #ffe28a;
+      border-radius: 6px;
+      box-shadow:
+        0 6px 0 #4d1600,
+        0 10px 20px rgba(0, 0, 0, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 2px 2px 0 #3d1200;
+      cursor: pointer;
+      transition: transform 80ms ease, box-shadow 80ms ease, filter 140ms ease;
+      animation: arcadePulse 1.8s infinite ease-in-out;
+      white-space: nowrap;
+    }
+
+    .game-start-button:hover {
+      filter: brightness(1.12);
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow:
+        0 8px 0 #4d1600,
+        0 12px 24px rgba(255, 165, 50, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .game-start-button:active {
+      transform: translateX(-50%) translateY(4px);
+      box-shadow:
+        0 2px 0 #4d1600,
+        0 4px 10px rgba(0, 0, 0, 0.8),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Returning-User Stacked Menu Buttons */
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+      max-width: 460px;
+      align-items: center;
+    }
+
+    .arcade-menu-btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff6d6;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%);
+      border: 3px solid #ffe28a;
+      border-radius: 6px;
+      box-shadow:
+        0 5px 0 #4d1600,
+        0 8px 15px rgba(0, 0, 0, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 2px 2px 0 #3d1200;
+      cursor: pointer;
+      transition: transform 80ms ease, box-shadow 80ms ease, filter 140ms ease;
+    }
+
+    .arcade-menu-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+      box-shadow:
+        0 7px 0 #4d1600,
+        0 10px 20px rgba(255, 165, 50, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .arcade-menu-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 #4d1600,
+        0 4px 8px rgba(0, 0, 0, 0.8),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Secondary style for non-primary menu items */
+    .arcade-menu-btn.secondary {
+      background: linear-gradient(180deg, #3a3a3a 0%, #1f1f1f 55%, #111111 100%);
+      border-color: #888;
+      box-shadow: 0 5px 0 #000, inset 0 2px 0 rgba(255, 255, 255, 0.2);
+      font-size: 11px;
+    }
+
+    .arcade-menu-btn.secondary:hover {
+      border-color: #ffe28a;
+      box-shadow: 0 7px 0 #000, 0 8px 16px rgba(255, 226, 138, 0.2);
+    }
+
+    /* Smaller Main Menu Button */
+    .small-main-menu-btn {
+      margin-top: 6px;
+      padding: 9px 16px;
+      width: auto;
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #ffe28a;
+      background: #141414;
+      border: 2px solid #666;
+      border-radius: 5px;
+      box-shadow: 0 3px 0 #000;
+      cursor: pointer;
+      transition: transform 80ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .small-main-menu-btn:hover {
+      border-color: #ffe28a;
+      background: #222;
+      transform: translateY(-1px);
+    }
+
+    .small-main-menu-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #000;
+    }
+
+    /* Config & Info Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: #111;
+      border: 3px solid #ffe28a;
+      border-radius: 8px;
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 0 30px rgba(255, 157, 46, 0.3);
+      text-align: left;
+    }
+
+    .modal-box.centered {
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      color: #ff9d2e;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .modal-message {
+      font-size: 11px;
+      color: #fff6d6;
+      line-height: 1.7;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 10px;
+      margin-bottom: 8px;
+      color: #ccc;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      background: #000;
+      border: 2px solid #555;
+      color: #fff6d6;
+      font-family: "Press Start 2P", monospace;
+      font-size: 11px;
+      border-radius: 4px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #ff9d2e;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .modal-btn {
+      padding: 10px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      border: 2px solid #ffe28a;
+      background: #c9510c;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .modal-btn.outline {
+      background: #1c1c1c;
+      border-color: #888;
+    }
+
+    .modal-btn.outline:hover {
+      border-color: #ffe28a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR (Visible only on 2nd+ visit) -->
+  <header id="topBar" class="top-bar hidden">
+    <div class="stats-group">
+      <span>Player: <span id="displayUser" class="stat-highlight">Guest</span></span>
+      <span>Role: <span id="displayRole" class="stat-highlight">Lector</span></span>
+      <span>EXP: <span id="displayExp" class="stat-highlight">0</span></span>
+    </div>
+    <button id="openConfigBtn" class="config-btn" title="Configuración">⚙ CONFIG</button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+    <img src="icons/VoldyProPlayer.png" alt="Voldy Pro Player" class="logo" />
+
+    <!-- VIEW 1: FIRST TIME USER -->
+    <div id="firstVisitView" class="hidden">
+      <button id="btnFirstPrologo" class="game-start-button">Leer Prólogo</button>
+    </div>
+
+    <!-- VIEW 2: RETURNING USER -->
+    <div id="returningView" class="menu-stack hidden">
+      <button id="btnContinueReading" class="arcade-menu-btn">Continuar leyendo</button>
+      <button id="btnChapters" class="arcade-menu-btn secondary">Menú de capítulos</button>
+      <button id="btnCharacters" class="arcade-menu-btn secondary">Inventario de personajes</button>
+      <button id="btnMinigames" class="arcade-menu-btn secondary">Colección de minijuegos</button>
+      <button id="btnAbout" class="arcade-menu-btn secondary">Sobre Voldy Pro Player</button>
+      <button id="btnMainMenu" class="small-main-menu-btn">Menú principal</button>
+    </div>
+  </main>
+
+  <!-- COMING SOON MODAL -->
+  <div id="comingSoonModal" class="modal-overlay hidden">
+    <div class="modal-box centered">
+      <p class="modal-message">Más capítulos próximamente.</p>
+      <button id="closeComingSoonBtn" class="modal-btn">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- CONFIG MODAL -->
+  <div id="configModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2 class="modal-title">⚙ CONFIGURACIÓN</h2>
+      
+      <div class="form-group">
+        <label for="inputUsername">Username</label>
+        <input type="text" id="inputUsername" placeholder="Tu nombre..." />
+      </div>
+
+      <div class="form-group">
+        <label for="inputRole">Role</label>
+        <select id="inputRole">
+          <option value="Lector">Lector</option>
+          <option value="Beta Reader">Beta Reader</option>
+          <option value="Speedrunner">Speedrunner</option>
+          <option value="Explorador">Explorador</option>
+          <option value="Pro Player">Pro Player</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button id="saveConfigBtn" class="modal-btn">Guardar Cambios</button>
+        <button id="exportJsonBtn" class="modal-btn outline">⬇ Export Metadata (JSON)</button>
+        <button id="importJsonTriggerBtn" class="modal-btn outline">⬆ Import Metadata (JSON)</button>
+        <input type="file" id="importFileInput" accept=".json" class="hidden" />
+        <button id="closeConfigBtn" class="modal-btn outline" style="margin-top: 8px; border-color: #ff4d4d; color: #ff9999;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "voldy_pro_player_save";
+
+    const ROUTES = {
+      mainMenu: "index.html",
+      prologo: "chapters/Prologo/ReadyBookwormOne.html",
+      chaptersMenu: "chapters/chapter-index.html",
+      characters: "characters/character-index.html",
+      minigames: "games/game-index.html",
+      about: "sobrevoldy/sobre.html"
+    };
+
+    // Only Prólogo is active right now; future chapters can be added below
+    const CHAPTERS = [
+      {
+        id: "ReadyBookwormOne",
+        aliases: ["ReadyBookwormOne", "prologo"],
+        rootPath: "chapters/Prologo/ReadyBookwormOne.html"
+      }
+      // {
+      //   id: "Capitulo1",
+      //   aliases: ["Capitulo1", "cap1"],
+      //   rootPath: "chapters/Cap1/Capitulo1.html"
+      // }
+    ];
+
+    const defaultMetadata = {
+      username: "Player1",
+      role: "Lector",
+      exp: 0,
+      currentChapter: ROUTES.prologo,
+      chaptersRead: [],
+      unlockedCharacters: [],
+      minigames: []
+    };
+
+    function normalizeMetadata(raw) {
+      const src = raw && typeof raw === "object" ? raw : {};
+      const cleanUsername =
+        typeof src.username === "string" && src.username.trim()
+          ? src.username.trim()
+          : defaultMetadata.username;
+
+      return {
+        username: cleanUsername,
+        role:
+          typeof src.role === "string" && src.role.trim()
+            ? src.role.trim()
+            : defaultMetadata.role,
+        exp: typeof src.exp === "number" && !Number.isNaN(src.exp)
+          ? src.exp
+          : Number(src.exp) || 0,
+        currentChapter:
+          typeof src.currentChapter === "string"
+            ? src.currentChapter
+            : defaultMetadata.currentChapter,
+        chaptersRead: Array.isArray(src.chaptersRead)
+          ? [...src.chaptersRead]
+          : [],
+        unlockedCharacters: Array.isArray(src.unlockedCharacters)
+          ? [...src.unlockedCharacters]
+          : [],
+        minigames: Array.isArray(src.minigames)
+          ? [...src.minigames]
+          : []
+      };
+    }
+
+    function encodeBase64User(username) {
+      return btoa(unescape(encodeURIComponent(String(username || "Player1"))));
+    }
+
+    function decodeBase64User(rawParam) {
+      if (!rawParam || !rawParam.trim()) return null;
+      const trimmed = rawParam.trim();
+      try {
+        const decoded = decodeURIComponent(escape(atob(trimmed))).trim();
+        return decoded || null;
+      } catch (e) {
+        return trimmed;
+      }
+    }
+
+    function getSaveData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try {
+        return normalizeMetadata(JSON.parse(raw));
+      } catch (e) {
+        console.error("Error parsing save data:", e);
+        return null;
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeMetadata(data)));
+    }
+
+    function getActiveUsername(savedData) {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hasUParam = urlParams.has("u") && urlParams.get("u") !== null && urlParams.get("u").trim() !== "";
+      if (hasUParam) {
+        return decodeBase64User(urlParams.get("u")) || (savedData && savedData.username) || defaultMetadata.username;
+      }
+      return (savedData && savedData.username && savedData.username.trim()) || defaultMetadata.username;
+    }
+
+    function navigateWithUser(targetUrl, username) {
+      const url = new URL(targetUrl, window.location.href);
+      url.searchParams.set("u", encodeBase64User(username));
+      window.location.href = url.toString();
+    }
+
+    function isChapterRead(chapter, readList) {
+      return chapter.aliases.some((alias) => readList.includes(alias));
+    }
+
+    function resolveContinueTarget(data) {
+      const readList = Array.isArray(data.chaptersRead) ? data.chaptersRead : [];
+
+      for (let i = 0; i < CHAPTERS.length; i++) {
+        const ch = CHAPTERS[i];
+        if (!isChapterRead(ch, readList)) {
+          return ch.rootPath;
+        }
+      }
+
+      // All currently available chapters have been read
+      return null;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hasUParam = urlParams.has("u") && urlParams.get("u") !== null && urlParams.get("u").trim() !== "";
+      const urlUser = hasUParam ? decodeBase64User(urlParams.get("u")) : null;
+      let playerData = getSaveData();
+
+      const topBar = document.getElementById("topBar");
+      const firstVisitView = document.getElementById("firstVisitView");
+      const returningView = document.getElementById("returningView");
+      const comingSoonModal = document.getElementById("comingSoonModal");
+
+      const displayUser = document.getElementById("displayUser");
+      const displayRole = document.getElementById("displayRole");
+      const displayExp = document.getElementById("displayExp");
+
+      document.getElementById("closeComingSoonBtn").addEventListener("click", () => {
+        comingSoonModal.classList.add("hidden");
+      });
+
+      comingSoonModal.addEventListener("click", (e) => {
+        if (e.target === comingSoonModal) {
+          comingSoonModal.classList.add("hidden");
+        }
+      });
+
+      if (!playerData) {
+        const initialUsername = urlUser || defaultMetadata.username;
+        firstVisitView.classList.remove("hidden");
+
+        document.getElementById("btnFirstPrologo").addEventListener("click", () => {
+          const newSave = normalizeMetadata({
+            ...defaultMetadata,
+            username: initialUsername,
+            currentChapter: ROUTES.prologo
+          });
+          saveData(newSave);
+          navigateWithUser(ROUTES.prologo, initialUsername);
+        });
+      } else {
+        if (urlUser) {
+          playerData.username = urlUser;
+          saveData(playerData);
+        }
+
+        const activeUser = getActiveUsername(playerData);
+        playerData.username = activeUser;
+
+        displayUser.textContent = activeUser;
+        displayRole.textContent = playerData.role;
+        displayExp.textContent = playerData.exp;
+
+        topBar.classList.remove("hidden");
+        returningView.classList.remove("hidden");
+
+        document.getElementById("btnContinueReading").addEventListener("click", () => {
+          const latestData = getSaveData() || playerData;
+          const currentUser = getActiveUsername(latestData);
+          const target = resolveContinueTarget(latestData);
+
+          if (!target) {
+            comingSoonModal.classList.remove("hidden");
+            return;
+          }
+
+          latestData.username = currentUser;
+          if (latestData.currentChapter !== target) {
+            latestData.currentChapter = target;
+          }
+          saveData(latestData);
+
+          navigateWithUser(target, currentUser);
+        });
+
+        document.getElementById("btnChapters").addEventListener("click", () => {
+          const latestData = getSaveData() || playerData;
+          navigateWithUser(ROUTES.chaptersMenu, getActiveUsername(latestData));
+        });
+
+        document.getElementById("btnCharacters").addEventListener("click", () => {
+          const latestData = getSaveData() || playerData;
+          navigateWithUser(ROUTES.characters, getActiveUsername(latestData));
+        });
+
+        document.getElementById("btnMinigames").addEventListener("click", () => {
+          const latestData = getSaveData() || playerData;
+          navigateWithUser(ROUTES.minigames, getActiveUsername(latestData));
+        });
+
+        document.getElementById("btnAbout").addEventListener("click", () => {
+          const latestData = getSaveData() || playerData;
+          navigateWithUser(ROUTES.about, getActiveUsername(latestData));
+        });
+
+        document.getElementById("btnMainMenu").addEventListener("click", () => {
+          const latestData = getSaveData() || playerData;
+          navigateWithUser(ROUTES.mainMenu, getActiveUsername(latestData));
+        });
+      }
+
+      const configModal = document.getElementById("configModal");
+      const inputUsername = document.getElementById("inputUsername");
+      const inputRole = document.getElementById("inputRole");
+
+      document.getElementById("openConfigBtn").addEventListener("click", () => {
+        const current = normalizeMetadata(getSaveData() || defaultMetadata);
+        inputUsername.value = current.username;
+        inputRole.value = current.role;
+        configModal.classList.remove("hidden");
+      });
+
+      document.getElementById("closeConfigBtn").addEventListener("click", () => {
+        configModal.classList.add("hidden");
+      });
+
+      document.getElementById("saveConfigBtn").addEventListener("click", () => {
+        const current = normalizeMetadata(getSaveData() || defaultMetadata);
+        const newName = inputUsername.value.trim();
+        if (newName) current.username = newName;
+        current.role = inputRole.value;
+        
+        saveData(current);
+        displayUser.textContent = current.username;
+        displayRole.textContent = current.role;
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("u", encodeBase64User(current.username));
+        window.history.replaceState({}, "", url);
+
+        configModal.classList.add("hidden");
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const current = normalizeMetadata(getSaveData() || defaultMetadata);
+        const exportPayload = {
+          username: current.username,
+          role: current.role,
+          exp: current.exp,
+          currentChapter: current.currentChapter,
+          chaptersRead: current.chaptersRead,
+          unlockedCharacters: current.unlockedCharacters,
+          minigames: current.minigames
+        };
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportPayload, null, 2));
+        const downloadAnchor = document.createElement("a");
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `VoldyProPlayer_${current.username}_save.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+      });
+
+      const importFileInput = document.getElementById("importFileInput");
+      document.getElementById("importJsonTriggerBtn").addEventListener("click", () => {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (!imported || typeof imported !== "object") {
+              alert("Archivo JSON inválido.");
+              return;
+            }
+            const mergedData = normalizeMetadata(imported);
+            saveData(mergedData);
+
+            displayUser.textContent = mergedData.username;
+            displayRole.textContent = mergedData.role;
+            displayExp.textContent = mergedData.exp;
+            inputUsername.value = mergedData.username;
+            inputRole.value = mergedData.role;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set("u", encodeBase64User(mergedData.username));
+            window.history.replaceState({}, "", url);
+
+            alert(`¡Datos cargados con éxito para ${mergedData.username}!`);
+            configModal.classList.add("hidden");
+          } catch (err) {
+            alert("Error al leer el archivo JSON.");
+          }
+        };
+        reader.readAsText(file);
+        importFileInput.value = "";
+      });
+    });
+  </script>
+</body>
+</html>
