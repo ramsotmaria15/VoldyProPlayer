@@ -332,6 +332,56 @@
       border-color: #ffe28a;
     }
 
+    @media (max-width: 720px) {
+      .top-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        justify-items: center;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+
+      .config-btn {
+        grid-row: 1;
+        grid-column: 1;
+        justify-self: center;
+      }
+
+      .stats-group {
+        grid-row: 2;
+        grid-column: 1;
+        justify-content: center;
+        gap: 12px;
+        font-size: 9px;
+      }
+
+      .main-container {
+        padding: 96px 20px 48px;
+      }
+
+      .logo {
+        max-width: 250px;
+        margin-bottom: 24px;
+      }
+
+      .game-start-button {
+        position: static;
+        transform: none;
+        margin-top: 8px;
+        font-size: 12px;
+        padding: 13px 22px;
+      }
+
+      .game-start-button:hover {
+        transform: translateY(-2px);
+      }
+
+      .game-start-button:active {
+        transform: translateY(3px);
+      }
+    }
+
     .hidden {
       display: none !important;
     }
