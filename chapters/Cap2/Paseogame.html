@@ -134,103 +134,63 @@
       touch-action: none;
     }
 
-    /* RIGHT-SIDE LANDSCAPE MOBILE TOUCH ZONE & ARROWS */
-    .right-slide-zone {
+    /* NON-BUTTON SIDE SLIDE INDICATORS FOR MOBILE LANDSCAPE */
+    .landscape-side-cues {
       display: none;
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 50vw;
-      z-index: 10;
-      touch-action: none;
+      inset: 0;
+      z-index: 6;
       pointer-events: none;
-    }
-
-    body.mobile-landscape-mode .right-slide-zone {
-      display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: flex-end;
-      padding-right: max(12px, env(safe-area-inset-right));
-      pointer-events: auto;
+      padding: 0 max(10px, env(safe-area-inset-left)) 0 max(10px, env(safe-area-inset-right));
     }
 
-    .right-slide-hint {
+    body.mobile-landscape-mode .landscape-side-cues {
+      display: flex;
+    }
+
+    .side-slide-indicator {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(13, 13, 13, 0.52);
-      border: 1px solid rgba(255, 226, 138, 0.24);
-      backdrop-filter: blur(2px);
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: rgba(13, 13, 13, 0.36);
+      border: 1px dashed rgba(255, 226, 138, 0.24);
+      color: rgba(255, 246, 214, 0.58);
       pointer-events: none;
+      user-select: none;
     }
 
-    .right-slide-label {
-      font-family: var(--font-arcade);
-      font-size: 7px;
-      line-height: 1.3;
-      color: rgba(255, 246, 214, 0.65);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      text-align: center;
-    }
-
-    .right-arrow-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 34px);
-      grid-template-rows: repeat(2, 34px);
-      gap: 5px;
-      align-items: center;
-      justify-items: center;
-    }
-
-    .right-arrow-key {
-      width: 34px;
-      height: 34px;
-      border-radius: 7px;
-      border: 2px solid rgba(255, 226, 138, 0.35);
-      background: rgba(23, 20, 14, 0.72);
-      color: rgba(255, 246, 214, 0.72);
-      font-size: 12px;
-      line-height: 1;
-      display: inline-flex;
+    .side-slide-row {
+      display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75);
-      transition: transform 90ms ease, background-color 110ms ease, border-color 110ms ease, color 110ms ease, box-shadow 110ms ease;
+      gap: 8px;
     }
 
-    .right-arrow-key[data-dir="north"] {
-      grid-column: 2;
-      grid-row: 1;
+    .slide-dir-glyph {
+      font-family: var(--font-arcade);
+      font-size: 10px;
+      line-height: 1;
+      color: rgba(255, 246, 214, 0.55);
+      transition: transform 90ms ease, color 110ms ease, text-shadow 110ms ease;
     }
 
-    .right-arrow-key[data-dir="west"] {
-      grid-column: 1;
-      grid-row: 2;
+    .slide-dir-glyph.is-active {
+      color: var(--accent-orange);
+      text-shadow: 0 0 10px rgba(255, 157, 46, 0.85);
+      transform: scale(1.22);
     }
 
-    .right-arrow-key[data-dir="south"] {
-      grid-column: 2;
-      grid-row: 2;
-    }
-
-    .right-arrow-key[data-dir="east"] {
-      grid-column: 3;
-      grid-row: 2;
-    }
-
-    .right-arrow-key.is-lit {
-      border-color: var(--gold-border);
-      color: var(--ink-cream);
-      background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 65%, var(--accent-deep) 100%);
-      box-shadow:
-        0 2px 0 var(--accent-shadow),
-        0 0 14px rgba(255, 157, 46, 0.75);
-      transform: scale(1.08);
+    .slide-crosshair-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 226, 138, 0.35);
     }
 
     /* MODAL OVERLAYS & WINDOWS */
@@ -728,26 +688,28 @@
     </section>
   </main>
 
-  <!-- Right-side slide zone & directional arrows for mobile landscape -->
-  <aside class="right-slide-zone" id="rightSlideZone" aria-label="Zona táctil derecha para deslizar">
-    <div class="right-slide-hint" aria-hidden="true">
-      <span class="right-slide-label">Desliza aquí</span>
-      <div class="right-arrow-grid">
-        <span class="right-arrow-key" data-dir="north">
-          <span class="arrow-glyph">↑</span>
-        </span>
-        <span class="right-arrow-key" data-dir="west">
-          <span class="arrow-glyph rot-left">↑</span>
-        </span>
-        <span class="right-arrow-key" data-dir="south">
-          <span class="arrow-glyph rot-down">↑</span>
-        </span>
-        <span class="right-arrow-key" data-dir="east">
-          <span class="arrow-glyph rot-right">↑</span>
-        </span>
+  <!-- Non-interactive directional slide cues on both sides in mobile landscape -->
+  <div class="landscape-side-cues" aria-hidden="true">
+    <div class="side-slide-indicator">
+      <span class="slide-dir-glyph" data-slide-dir="north">↑</span>
+      <div class="side-slide-row">
+        <span class="slide-dir-glyph" data-slide-dir="west">←</span>
+        <span class="slide-crosshair-dot"></span>
+        <span class="slide-dir-glyph" data-slide-dir="east">→</span>
       </div>
+      <span class="slide-dir-glyph" data-slide-dir="south">↓</span>
     </div>
-  </aside>
+
+    <div class="side-slide-indicator">
+      <span class="slide-dir-glyph" data-slide-dir="north">↑</span>
+      <div class="side-slide-row">
+        <span class="slide-dir-glyph" data-slide-dir="west">←</span>
+        <span class="slide-crosshair-dot"></span>
+        <span class="slide-dir-glyph" data-slide-dir="east">→</span>
+      </div>
+      <span class="slide-dir-glyph" data-slide-dir="south">↓</span>
+    </div>
+  </div>
 
   <!-- Portrait Rotation Prompt when a mobile device is held in portrait -->
   <div class="modal-overlay rotate-overlay" id="rotateOverlay" hidden>
@@ -992,10 +954,10 @@
     (() => {
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
+      const gameShell = document.querySelector('.game-shell');
 
       const rotateOverlay = document.getElementById('rotateOverlay');
-      const rightSlideZone = document.getElementById('rightSlideZone');
-      const rightArrowKeys = Array.from(document.querySelectorAll('.right-arrow-key'));
+      const slideGlyphs = Array.from(document.querySelectorAll('.slide-dir-glyph'));
 
       const introOverlay = document.getElementById('introOverlay');
       const introVisualImg = document.getElementById('introVisualImg');
@@ -1040,7 +1002,7 @@
         {
           mode: "sprite-arrows",
           title: "¿Cómo moverte?",
-          text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en tu pantalla (incluida la zona derecha en horizontal) para guiar a Voldy."
+          text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en la pantalla (incluidos los lados en horizontal) para guiar a Voldy."
         },
         {
           mode: "road-sidewalk",
@@ -1208,17 +1170,14 @@
       let introPage = 0;
       let victorySent = false;
 
-      // Sensitive finger-slide state
-      const SWIPE_INITIAL_THRESHOLD = 10; // extra sensitive initial slide threshold (px)
-      const SWIPE_REPEAT_THRESHOLD = 12;  // px per additional step while sliding
-      let arrowHighlightTimeout = null;
+      // Sensitive 4-way slide state (works on board & side areas in landscape mobile)
+      const SWIPE_INITIAL_THRESHOLD = 11; // px to trigger first step
+      const SWIPE_REPEAT_THRESHOLD = 14;  // px per step when sliding continuously
+      let cueHighlightTimer = null;
 
       const swipeState = {
         active: false,
         pointerId: null,
-        fromRightZone: false,
-        startX: 0,
-        startY: 0,
         anchorX: 0,
         anchorY: 0,
         lastDir: null,
@@ -1296,28 +1255,27 @@
         }
       }
 
-      function setHighlightedArrow(dir, holdMs = 190) {
-        if (arrowHighlightTimeout) {
-          clearTimeout(arrowHighlightTimeout);
-          arrowHighlightTimeout = null;
+      function pulseSlideIndicator(dir) {
+        if (cueHighlightTimer) {
+          clearTimeout(cueHighlightTimer);
+          cueHighlightTimer = null;
         }
-        rightArrowKeys.forEach((el) => {
-          el.classList.toggle('is-lit', Boolean(dir) && el.dataset.dir === dir);
+        slideGlyphs.forEach((el) => {
+          el.classList.toggle('is-active', Boolean(dir) && el.dataset.slideDir === dir);
         });
-        if (dir && holdMs > 0) {
-          arrowHighlightTimeout = setTimeout(() => {
-            rightArrowKeys.forEach((el) => el.classList.remove('is-lit'));
-          }, holdMs);
+        if (dir) {
+          cueHighlightTimer = setTimeout(() => {
+            slideGlyphs.forEach((el) => el.classList.remove('is-active'));
+          }, 180);
         }
       }
 
       function resetSwipeState() {
         swipeState.active = false;
         swipeState.pointerId = null;
-        swipeState.fromRightZone = false;
         swipeState.lastDir = null;
         swipeState.queuedDir = null;
-        setHighlightedArrow(null, 0);
+        pulseSlideIndicator(null);
       }
 
       function syncAutomaticMobileLandscape() {
@@ -2159,7 +2117,7 @@
         }
 
         player.direction = newDir;
-        setHighlightedArrow(newDir, swipeState.active ? 240 : 170);
+        pulseSlideIndicator(newDir);
 
         const nextRow = player.row + dRow;
         if (nextRow < 0 || nextRow >= TOTAL_ROWS) return false;
@@ -2240,6 +2198,13 @@
         return !rotateOverlay.hidden || !introOverlay.hidden || !helpOverlay.hidden || !winOverlay.hidden || !failOverlay.hidden;
       }
 
+      function isSideTouchAllowed(clientX) {
+        if (!document.body.classList.contains('mobile-landscape-mode')) return false;
+        if (!gameShell) return true;
+        const rect = gameShell.getBoundingClientRect();
+        return clientX <= rect.left || clientX >= rect.right;
+      }
+
       function consumeSwipeSteps(clientX, clientY) {
         if (!swipeState.active) return;
 
@@ -2253,30 +2218,22 @@
         const absX = Math.abs(dx);
         const absY = Math.abs(dy);
 
-        const initialThresh = swipeState.fromRightZone
-          ? SWIPE_INITIAL_THRESHOLD - 2
+        const requiredThreshold = swipeState.lastDir
+          ? SWIPE_REPEAT_THRESHOLD
           : SWIPE_INITIAL_THRESHOLD;
-        const repeatThresh = swipeState.fromRightZone
-          ? SWIPE_REPEAT_THRESHOLD - 2
-          : SWIPE_REPEAT_THRESHOLD;
-
-        const requiredThreshold = swipeState.lastDir ? repeatThresh : initialThresh;
 
         if (Math.max(absX, absY) < requiredThreshold) {
           return;
         }
 
-        let dir;
-        if (absY >= absX) {
-          dir = dy < 0 ? 'north' : 'south';
-        } else {
-          dir = dx < 0 ? 'west' : 'east';
-        }
+        const dir = absY >= absX
+          ? (dy < 0 ? 'north' : 'south')
+          : (dx < 0 ? 'west' : 'east');
 
         swipeState.anchorX = clientX;
         swipeState.anchorY = clientY;
         swipeState.lastDir = dir;
-        setHighlightedArrow(dir, 240);
+        pulseSlideIndicator(dir);
 
         if (!executeDirection(dir)) {
           swipeState.queuedDir = dir;
@@ -2285,50 +2242,24 @@
         }
       }
 
-      function beginPointerSwipe(e, fromRightZone = false) {
+      function beginPointerSwipe(e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (gameState !== 'playing' || isAnyModalOpen()) return;
         if (e.target && e.target.closest('button')) return;
 
-        e.preventDefault();
-        try {
-          if (e.currentTarget && e.currentTarget.setPointerCapture) {
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }
-        } catch (_) {}
+        const onBoard = e.target === canvas || (e.target && e.target.closest('.board-wrap'));
+        if (!onBoard && !isSideTouchAllowed(e.clientX)) return;
 
+        e.preventDefault();
         swipeState.active = true;
         swipeState.pointerId = e.pointerId;
-        swipeState.fromRightZone = fromRightZone;
-        swipeState.startX = e.clientX;
-        swipeState.startY = e.clientY;
         swipeState.anchorX = e.clientX;
         swipeState.anchorY = e.clientY;
         swipeState.lastDir = null;
         swipeState.queuedDir = null;
       }
 
-      canvas.addEventListener('pointerdown', (e) => {
-        beginPointerSwipe(e, false);
-      }, { passive: false });
-
-      rightSlideZone.addEventListener('pointerdown', (e) => {
-        beginPointerSwipe(e, true);
-      }, { passive: false });
-
-      window.addEventListener('pointerdown', (e) => {
-        if (swipeState.active) return;
-        if (!document.body.classList.contains('mobile-landscape-mode')) return;
-        if (gameState !== 'playing' || isAnyModalOpen()) return;
-        if (e.target && e.target.closest('button')) return;
-
-        // Also cover any remaining right-side touch area outside the canvas in landscape mode
-        const shellRect = document.querySelector('.game-shell')?.getBoundingClientRect();
-        const isRightSide = shellRect ? e.clientX >= shellRect.right - 16 : e.clientX >= window.innerWidth * 0.5;
-        if (!isRightSide) return;
-
-        beginPointerSwipe(e, true);
-      }, { passive: false });
+      window.addEventListener('pointerdown', beginPointerSwipe, { passive: false });
 
       window.addEventListener('pointermove', (e) => {
         if (!swipeState.active || e.pointerId !== swipeState.pointerId) return;
