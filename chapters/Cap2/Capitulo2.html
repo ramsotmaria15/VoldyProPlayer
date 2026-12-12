@@ -539,14 +539,14 @@ $(document).on(":passagedisplay", function (ev) {
     &lt;/iframe&gt;
 
     &lt;div id=&quot;rotate-message&quot;&gt;
-        &lt;div class=&quot;rotate-icon&quot;&gt;🔊 📱 ↻&lt;/div&gt;
+        &lt;div class=&quot;rotate-icon&quot;&gt;🔊 📱&lt;/div&gt;
 
         &lt;h2&gt;¡Mejora tu experiencia!&lt;/h2&gt;
 
-        &lt;p&gt;Este juego se disfruta más cambiando la orientación y subiendo el volumen para escuchar la música.&lt;/p&gt;
+        &lt;p&gt;Este juego está diseñado para jugarse en modo vertical. Sube el volumen para escuchar la música.&lt;/p&gt;
 
-        &lt;button onclick=&quot;tryLandscape()&quot;&gt;
-            Entrar a pantalla completa.
+        &lt;button onclick=&quot;tryPortrait()&quot;&gt;
+            Entrar a pantalla completa
         &lt;/button&gt;
     &lt;/div&gt;
 
@@ -596,8 +596,8 @@ body {
     display: none;
 }
 
-/* Portrait mode */
-@media screen and (orientation: portrait) {
+/* Show prompt when device is in horizontal (landscape) mode */
+@media screen and (orientation: landscape) {
 
     #external-game-frame {
         visibility: hidden;
@@ -660,7 +660,7 @@ body {
     }
 })();
 
-function tryLandscape() {
+function tryPortrait() {
 
     const shell = document.getElementById(&quot;game-shell&quot;);
 
@@ -675,13 +675,13 @@ function tryLandscape() {
                     screen.orientation &amp;&amp;
                     screen.orientation.lock
                 ) {
-                    return screen.orientation.lock(&quot;landscape&quot;);
+                    return screen.orientation.lock(&quot;portrait&quot;);
                 }
 
             })
             .catch(error =&gt; {
                 console.log(
-                    &quot;Fullscreen or landscape lock unavailable:&quot;,
+                    &quot;Fullscreen or portrait lock unavailable:&quot;,
                     error
                 );
             });

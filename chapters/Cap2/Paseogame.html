@@ -45,6 +45,7 @@
     body {
       height: 100%;
       height: 100dvh;
+      width: 100%;
       overflow: hidden;
       overscroll-behavior: none;
       -webkit-user-select: none;
@@ -87,6 +88,20 @@
       outline-offset: 2px;
     }
 
+    /* FULL-SCREEN VERTICAL STACK (UPPER GAME VIEW + LOWER SLIDE PAD) */
+    .vertical-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
     /* FRAMED GAME SHELL */
     .game-shell {
       position: relative;
@@ -106,6 +121,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     /* PLAYFIELD WINDOW */
@@ -134,63 +150,118 @@
       touch-action: none;
     }
 
-    /* NON-BUTTON SIDE SLIDE INDICATORS FOR MOBILE LANDSCAPE */
-    .landscape-side-cues {
+    /* LOWER 4-WAY FINGER SLIDE PAD (NON-BUTTON DIRECTIONAL ARROWS) */
+    .lower-slide-pad {
       display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 6;
-      pointer-events: none;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 max(10px, env(safe-area-inset-left)) 0 max(10px, env(safe-area-inset-right));
-    }
-
-    body.mobile-landscape-mode .landscape-side-cues {
-      display: flex;
-    }
-
-    .side-slide-indicator {
-      display: flex;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 132px;
+      background: linear-gradient(180deg, rgba(17, 17, 17, 0.92) 0%, rgba(9, 9, 9, 0.98) 100%);
+      border: 2px solid rgba(255, 226, 138, 0.45);
+      border-radius: 14px;
+      box-shadow: inset 0 0 22px rgba(255, 157, 46, 0.08);
+      touch-action: none;
+      position: relative;
+      overflow: hidden;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 8px;
-      border-radius: 16px;
-      background: rgba(13, 13, 13, 0.36);
-      border: 1px dashed rgba(255, 226, 138, 0.24);
-      color: rgba(255, 246, 214, 0.58);
-      pointer-events: none;
+      gap: 10px;
+      padding: 10px 14px;
       user-select: none;
     }
 
-    .side-slide-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    body.mobile-vertical-mode {
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(8px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+    }
+
+    body.mobile-vertical-mode .vertical-stage {
+      justify-content: space-between;
       gap: 8px;
     }
 
-    .slide-dir-glyph {
+    body.mobile-vertical-mode .game-shell {
+      width: min(100%, calc((100dvh - max(14px, env(safe-area-inset-top) + env(safe-area-inset-bottom))) * 0.62));
+      height: auto;
+      aspect-ratio: 1 / 1;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    body.mobile-vertical-mode .lower-slide-pad {
+      display: flex;
+    }
+
+    .pad-caption {
       font-family: var(--font-arcade);
-      font-size: 10px;
+      font-size: 8px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .pad-compass {
+      position: relative;
+      width: 176px;
+      height: 104px;
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr;
+      grid-template-rows: 32px 36px 32px;
+      align-items: center;
+      justify-items: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .pad-arrow {
+      font-family: var(--font-arcade);
+      font-size: 16px;
       line-height: 1;
-      color: rgba(255, 246, 214, 0.55);
+      color: rgba(255, 246, 214, 0.58);
+      pointer-events: none;
       transition: transform 90ms ease, color 110ms ease, text-shadow 110ms ease;
     }
 
-    .slide-dir-glyph.is-active {
-      color: var(--accent-orange);
-      text-shadow: 0 0 10px rgba(255, 157, 46, 0.85);
-      transform: scale(1.22);
+    .pad-arrow[data-pad-dir="north"] {
+      grid-column: 2;
+      grid-row: 1;
     }
 
-    .slide-crosshair-dot {
-      width: 5px;
-      height: 5px;
+    .pad-arrow[data-pad-dir="west"] {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .pad-center-ring {
+      grid-column: 2;
+      grid-row: 2;
+      width: 30px;
+      height: 30px;
       border-radius: 999px;
-      background: rgba(255, 226, 138, 0.35);
+      border: 1.5px dashed rgba(255, 226, 138, 0.35);
+      background: rgba(255, 157, 46, 0.06);
+    }
+
+    .pad-arrow[data-pad-dir="east"] {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .pad-arrow[data-pad-dir="south"] {
+      grid-column: 2;
+      grid-row: 3;
+    }
+
+    .pad-arrow.is-lit {
+      color: var(--accent-orange);
+      text-shadow: 0 0 12px rgba(255, 157, 46, 0.9);
+      transform: scale(1.25);
     }
 
     /* MODAL OVERLAYS & WINDOWS */
@@ -206,11 +277,6 @@
       backdrop-filter: blur(3px);
       overflow-y: auto;
       touch-action: auto;
-    }
-
-    .rotate-overlay {
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.95);
     }
 
     .modal-card {
@@ -379,20 +445,6 @@
       background-color: #0284c7;
       image-rendering: pixelated;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
-    }
-
-    .rotate-glyph {
-      align-self: center;
-      width: 68px;
-      height: 68px;
-      border-radius: 8px;
-      background: var(--pill-bg);
-      border: 2px solid var(--gold-border);
-      color: var(--accent-orange);
-      font-size: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .modal-header {
@@ -586,146 +638,28 @@
       background: var(--accent-rust);
       transform: translateY(-1px);
     }
-
-    /* AUTOMATIC MOBILE LANDSCAPE MODE */
-    body.mobile-landscape-mode {
-      padding:
-        max(4px, env(safe-area-inset-top))
-        max(8px, env(safe-area-inset-right))
-        max(4px, env(safe-area-inset-bottom))
-        max(8px, env(safe-area-inset-left));
-    }
-
-    body.mobile-landscape-mode .game-shell {
-      width: auto;
-      height: 100%;
-      max-width: calc(100vw - max(16px, env(safe-area-inset-left) + env(safe-area-inset-right)));
-      max-height: calc(100dvh - max(8px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
-      border-radius: 10px;
-      padding: 5px;
-    }
-
-    /* SHORT LANDSCAPE SCREENS */
-    @media (orientation: landscape) and (max-height: 520px) {
-      .game-shell {
-        width: auto;
-        height: 100%;
-        border-radius: 8px;
-        padding: 4px;
-      }
-
-      .modal-overlay {
-        padding: 6px max(10px, env(safe-area-inset-left)) 6px max(10px, env(safe-area-inset-right));
-      }
-
-      .modal-card {
-        width: min(640px, 100%);
-        max-height: calc(100dvh - 12px);
-        border-radius: 8px;
-        padding: 12px 16px;
-        gap: 8px;
-      }
-
-      .modal-visual-img {
-        width: 58px;
-        height: 58px;
-      }
-
-      .move-demo-stage {
-        gap: 14px;
-        padding: 2px 0;
-      }
-
-      #introSpriteCanvas {
-        width: 66px;
-        height: 66px;
-      }
-
-      #obstacleDemoCanvas {
-        height: 76px;
-      }
-
-      #waterDemoCanvas {
-        height: 70px;
-      }
-
-      .arrow-dpad {
-        grid-template-columns: repeat(3, 30px);
-        grid-template-rows: repeat(2, 30px);
-        gap: 4px;
-      }
-
-      .demo-key-btn {
-        width: 30px;
-        height: 30px;
-        font-size: 11px;
-      }
-
-      .modal-title {
-        font-size: 13px;
-      }
-
-      .modal-text {
-        font-size: 13px;
-        line-height: 1.45;
-      }
-
-      .nav-btn,
-      .cta-btn {
-        min-height: 36px;
-        height: 36px;
-        font-size: 11px;
-      }
-    }
   </style>
 </head>
 <body>
 
-  <main class="game-shell">
-    <!-- Playfield window -->
-    <section class="board-wrap" aria-label="Tablero de Voldy Hopper">
-      <canvas id="gameCanvas" width="600" height="600"></canvas>
-    </section>
-  </main>
+  <div class="vertical-stage">
+    <main class="game-shell">
+      <!-- Upper playfield window -->
+      <section class="board-wrap" aria-label="Tablero de Voldy Hopper">
+        <canvas id="gameCanvas" width="600" height="600"></canvas>
+      </section>
+    </main>
 
-  <!-- Non-interactive directional slide cues on both sides in mobile landscape -->
-  <div class="landscape-side-cues" aria-hidden="true">
-    <div class="side-slide-indicator">
-      <span class="slide-dir-glyph" data-slide-dir="north">↑</span>
-      <div class="side-slide-row">
-        <span class="slide-dir-glyph" data-slide-dir="west">←</span>
-        <span class="slide-crosshair-dot"></span>
-        <span class="slide-dir-glyph" data-slide-dir="east">→</span>
+    <!-- Lower 4-way finger slide pad with non-button directional indicators -->
+    <section class="lower-slide-pad" id="lowerSlidePad" aria-label="Pad inferior para deslizar el dedo">
+      <span class="pad-caption">Desliza el dedo</span>
+      <div class="pad-compass" aria-hidden="true">
+        <span class="pad-arrow" data-pad-dir="north">↑</span>
+        <span class="pad-arrow" data-pad-dir="west">←</span>
+        <span class="pad-center-ring"></span>
+        <span class="pad-arrow" data-pad-dir="east">→</span>
+        <span class="pad-arrow" data-pad-dir="south">↓</span>
       </div>
-      <span class="slide-dir-glyph" data-slide-dir="south">↓</span>
-    </div>
-
-    <div class="side-slide-indicator">
-      <span class="slide-dir-glyph" data-slide-dir="north">↑</span>
-      <div class="side-slide-row">
-        <span class="slide-dir-glyph" data-slide-dir="west">←</span>
-        <span class="slide-crosshair-dot"></span>
-        <span class="slide-dir-glyph" data-slide-dir="east">→</span>
-      </div>
-      <span class="slide-dir-glyph" data-slide-dir="south">↓</span>
-    </div>
-  </div>
-
-  <!-- Portrait Rotation Prompt when a mobile device is held in portrait -->
-  <div class="modal-overlay rotate-overlay" id="rotateOverlay" hidden>
-    <section
-      class="modal-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="rotateTitle"
-    >
-      <div class="rotate-glyph" aria-hidden="true">↻</div>
-
-      <h2 id="rotateTitle" class="modal-title">Gira tu dispositivo</h2>
-
-      <p class="modal-text readable-text">
-        Este juego en móvil está diseñado para jugarse en horizontal. Gira tu teléfono o tablet de lado para continuar.
-      </p>
     </section>
   </div>
 
@@ -831,7 +765,7 @@
       <h2 id="helpTitle" class="modal-title">¿Cómo jugar?</h2>
 
       <div class="modal-text readable-text">
-        <p>Usa las teclas de flecha o WASD para mover a Voldy fila por fila hasta llegar a la zona de destino al final, o desliza el dedo en la pantalla en modo horizontal.</p>
+        <p>Usa las teclas de flecha o WASD para mover a Voldy fila por fila hasta llegar a la zona de destino al final, o desliza el dedo en el pad inferior.</p>
         <p>Esquiva los autos en la carretera, los unicornios y hechiceras en las aceras, y salta sobre tortugas y dragones marinos en el agua.</p>
         <p>Los árboles bloquean el paso en el césped; las flores se pueden atravesar.</p>
       </div>
@@ -954,10 +888,8 @@
     (() => {
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
-      const gameShell = document.querySelector('.game-shell');
-
-      const rotateOverlay = document.getElementById('rotateOverlay');
-      const slideGlyphs = Array.from(document.querySelectorAll('.slide-dir-glyph'));
+      const lowerSlidePad = document.getElementById('lowerSlidePad');
+      const padArrows = Array.from(document.querySelectorAll('.pad-arrow'));
 
       const introOverlay = document.getElementById('introOverlay');
       const introVisualImg = document.getElementById('introVisualImg');
@@ -1002,7 +934,7 @@
         {
           mode: "sprite-arrows",
           title: "¿Cómo moverte?",
-          text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en la pantalla (incluidos los lados en horizontal) para guiar a Voldy."
+          text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en el pad inferior para guiar a Voldy en las 4 direcciones."
         },
         {
           mode: "road-sidewalk",
@@ -1054,7 +986,7 @@
       }
 
       function syncBackgroundMusic() {
-        const shouldPlayBg = gameState === 'playing' && helpOverlay.hidden && rotateOverlay.hidden;
+        const shouldPlayBg = gameState === 'playing' && helpOverlay.hidden;
         if (!shouldPlayBg) {
           bgMusic.pause();
           return;
@@ -1170,10 +1102,10 @@
       let introPage = 0;
       let victorySent = false;
 
-      // Sensitive 4-way slide state (works on board & side areas in landscape mobile)
-      const SWIPE_INITIAL_THRESHOLD = 11; // px to trigger first step
-      const SWIPE_REPEAT_THRESHOLD = 14;  // px per step when sliding continuously
-      let cueHighlightTimer = null;
+      // 4-way finger-slide state
+      const SWIPE_INITIAL_THRESHOLD = 12;
+      const SWIPE_REPEAT_THRESHOLD = 15;
+      let padLitTimer = null;
 
       const swipeState = {
         active: false,
@@ -1242,31 +1174,22 @@
         return Boolean(isMobileUA || isIPadOS || (hasCoarsePointer && smallViewport) || (hasTouch && smallViewport));
       }
 
-      function isLandscapeViewport() {
-        if (window.matchMedia && window.matchMedia("(orientation: landscape)").matches) {
-          return true;
-        }
-        return window.innerWidth > window.innerHeight;
+      function isVerticalViewport() {
+        return window.innerHeight >= window.innerWidth;
       }
 
-      function tryLockLandscapeOrientation() {
-        if (screen.orientation && typeof screen.orientation.lock === "function") {
-          screen.orientation.lock("landscape").catch(() => {});
+      function lightPadArrow(dir) {
+        if (padLitTimer) {
+          clearTimeout(padLitTimer);
+          padLitTimer = null;
         }
-      }
-
-      function pulseSlideIndicator(dir) {
-        if (cueHighlightTimer) {
-          clearTimeout(cueHighlightTimer);
-          cueHighlightTimer = null;
-        }
-        slideGlyphs.forEach((el) => {
-          el.classList.toggle('is-active', Boolean(dir) && el.dataset.slideDir === dir);
+        padArrows.forEach((el) => {
+          el.classList.toggle('is-lit', Boolean(dir) && el.dataset.padDir === dir);
         });
         if (dir) {
-          cueHighlightTimer = setTimeout(() => {
-            slideGlyphs.forEach((el) => el.classList.remove('is-active'));
-          }, 180);
+          padLitTimer = setTimeout(() => {
+            padArrows.forEach((el) => el.classList.remove('is-lit'));
+          }, 190);
         }
       }
 
@@ -1275,25 +1198,12 @@
         swipeState.pointerId = null;
         swipeState.lastDir = null;
         swipeState.queuedDir = null;
-        pulseSlideIndicator(null);
+        lightPadArrow(null);
       }
 
-      function syncAutomaticMobileLandscape() {
-        const mobileDevice = detectMobileDevice();
-        const landscape = isLandscapeViewport();
-        const activeMobileLandscape = mobileDevice && landscape;
-
-        document.body.classList.toggle("mobile-landscape-mode", activeMobileLandscape);
-        rotateOverlay.hidden = !(mobileDevice && !landscape);
-
-        if (!rotateOverlay.hidden || !activeMobileLandscape) {
-          resetSwipeState();
-        }
-
-        if (activeMobileLandscape) {
-          tryLockLandscapeOrientation();
-        }
-
+      function syncMobileVerticalLayout() {
+        const useVerticalMobile = detectMobileDevice() && isVerticalViewport();
+        document.body.classList.toggle("mobile-vertical-mode", useVerticalMobile);
         syncBackgroundMusic();
       }
 
@@ -2109,7 +2019,6 @@
         if (
           gameState !== 'playing' ||
           !helpOverlay.hidden ||
-          !rotateOverlay.hidden ||
           player.isMoving ||
           player.hopCooldown > 0
         ) {
@@ -2117,7 +2026,7 @@
         }
 
         player.direction = newDir;
-        pulseSlideIndicator(newDir);
+        lightPadArrow(newDir);
 
         const nextRow = player.row + dRow;
         if (nextRow < 0 || nextRow >= TOTAL_ROWS) return false;
@@ -2195,14 +2104,7 @@
       }
 
       function isAnyModalOpen() {
-        return !rotateOverlay.hidden || !introOverlay.hidden || !helpOverlay.hidden || !winOverlay.hidden || !failOverlay.hidden;
-      }
-
-      function isSideTouchAllowed(clientX) {
-        if (!document.body.classList.contains('mobile-landscape-mode')) return false;
-        if (!gameShell) return true;
-        const rect = gameShell.getBoundingClientRect();
-        return clientX <= rect.left || clientX >= rect.right;
+        return !introOverlay.hidden || !helpOverlay.hidden || !winOverlay.hidden || !failOverlay.hidden;
       }
 
       function consumeSwipeSteps(clientX, clientY) {
@@ -2233,7 +2135,7 @@
         swipeState.anchorX = clientX;
         swipeState.anchorY = clientY;
         swipeState.lastDir = dir;
-        pulseSlideIndicator(dir);
+        lightPadArrow(dir);
 
         if (!executeDirection(dir)) {
           swipeState.queuedDir = dir;
@@ -2242,13 +2144,10 @@
         }
       }
 
-      function beginPointerSwipe(e) {
+      function beginPadOrBoardSwipe(e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (gameState !== 'playing' || isAnyModalOpen()) return;
         if (e.target && e.target.closest('button')) return;
-
-        const onBoard = e.target === canvas || (e.target && e.target.closest('.board-wrap'));
-        if (!onBoard && !isSideTouchAllowed(e.clientX)) return;
 
         e.preventDefault();
         swipeState.active = true;
@@ -2259,7 +2158,8 @@
         swipeState.queuedDir = null;
       }
 
-      window.addEventListener('pointerdown', beginPointerSwipe, { passive: false });
+      lowerSlidePad.addEventListener('pointerdown', beginPadOrBoardSwipe, { passive: false });
+      canvas.addEventListener('pointerdown', beginPadOrBoardSwipe, { passive: false });
 
       window.addEventListener('pointermove', (e) => {
         if (!swipeState.active || e.pointerId !== swipeState.pointerId) return;
@@ -2845,9 +2745,9 @@
         });
       });
 
-      window.addEventListener("resize", syncAutomaticMobileLandscape);
+      window.addEventListener("resize", syncMobileVerticalLayout);
       window.addEventListener("orientationchange", () => {
-        setTimeout(syncAutomaticMobileLandscape, 80);
+        setTimeout(syncMobileVerticalLayout, 80);
       });
 
       previousPageButton.addEventListener("click", () => {
@@ -2883,7 +2783,7 @@
       document.getElementById("playAgainButton").addEventListener("click", startGame);
       document.getElementById("retryButton").addEventListener("click", startGame);
 
-      syncAutomaticMobileLandscape();
+      syncMobileVerticalLayout();
       showIntroPage();
       loadAssets();
     })();
