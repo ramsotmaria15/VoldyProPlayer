@@ -1,0 +1,61 @@
+{
+  "character": {
+    "id": "fd40abf2-8a43-41b5-8ba5-97c156e6b709",
+    "name": "Idle",
+    "prompt": "Powerful sorceress of white magic, purple attire, pale skin, blonde long hair, neutral face",
+    "size": {
+      "width": 48,
+      "height": 48
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "Powerful_sorceress_of_wh-Idle.png",
+    "cell_size": {
+      "width": 80,
+      "height": 80
+    },
+    "sheet_size": {
+      "width": 640,
+      "height": 240
+    },
+    "columns": 8,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Walking",
+        "animation_group_id": "80e821d1-8475-4b7b-a7a7-82c9cc413abc",
+        "direction": "east"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Walking",
+        "animation_group_id": "80e821d1-8475-4b7b-a7a7-82c9cc413abc",
+        "direction": "west"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-12-06T00:13:27.746652+00:00"
+}

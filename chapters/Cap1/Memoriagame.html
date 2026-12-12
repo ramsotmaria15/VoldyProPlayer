@@ -1,0 +1,2104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Memoria con Voldy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #000000;
+      --panel-dark: #0d0d0d;
+      --panel-surface: #0b0b0b;
+      --modal-bg: #111111;
+      --card-bg: #ffffff;
+      --ink-cream: #fff6d6;
+      --ink-muted: #d6c9a3;
+      --gold-border: #ffe28a;
+      --subtle-border: #2b2b2b;
+      --accent-orange: #ff9d2e;
+      --accent-rust: #c9510c;
+      --accent-deep: #8a2c04;
+      --accent-shadow: #4d1600;
+      --text-shadow-arcade: 2px 2px 0 #3d1200;
+      --card-glow: rgba(255, 157, 46, 0.28);
+      --pill-bg: #17140e;
+      --fail-red: #ff4d4d;
+      --match-green: #4ade80;
+      --font-arcade: "Press Start 2P", monospace;
+      --font-readable: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      position: relative;
+      background-color: var(--bg-void);
+      color: var(--ink-cream);
+      font-family: var(--font-arcade);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(8px, env(safe-area-inset-right))
+        max(6px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+    }
+
+    .readable-text {
+      font-family: var(--font-readable);
+      color: var(--ink-cream);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    button {
+      font-family: var(--font-arcade);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease, background-color 150ms ease, opacity 150ms ease, box-shadow 150ms ease, filter 140ms ease, border-color 140ms ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--gold-border);
+      outline-offset: 2px;
+    }
+
+    /* GAME SHELL */
+    .game-shell {
+      position: relative;
+      z-index: 2;
+      width: min(980px, 100%);
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      background: var(--panel-dark);
+      border: 2px solid var(--gold-border);
+      border-radius: 12px;
+      padding: clamp(8px, 1.3vh, 14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1vh, 10px);
+    }
+
+    /* TOP & BOTTOM BANNERS */
+    .top-banner,
+    .bottom-banner {
+      background: linear-gradient(180deg, #141414 0%, var(--panel-surface) 100%);
+      border: 2px solid var(--subtle-border);
+      border-radius: 10px;
+      min-height: clamp(86px, 12.5vh, 114px);
+      padding: clamp(10px, 1.6vh, 16px) clamp(12px, 1.8vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .avatar-stage {
+      width: clamp(60px, 9vh, 82px);
+      height: clamp(60px, 9vh, 82px);
+      flex-shrink: 0;
+      background: #050505;
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .avatar-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Sr. Ade / Sr. Magnus avatar flush against its container border */
+    .top-banner .avatar-stage {
+      padding: 0;
+    }
+
+    .top-banner .avatar-stage img {
+      object-fit: cover;
+    }
+
+    .banner-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .banner-kicker {
+      font-family: var(--font-arcade);
+      font-size: clamp(8.5px, 1.05vh, 10px);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--accent-orange);
+      text-shadow: var(--text-shadow-arcade);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .banner-heading {
+      font-family: var(--font-arcade);
+      font-size: clamp(10.5px, 1.45vh, 13.5px);
+      line-height: 1.45;
+      color: var(--ink-cream);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .banner-sub {
+      font-size: clamp(12px, 1.55vh, 14px);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* STAT PILL */
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .stat-pill {
+      background: var(--modal-bg);
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      padding: clamp(8px, 1.2vh, 11px) clamp(12px, 1.8vw, 18px);
+      min-width: 132px;
+      text-align: center;
+      box-shadow: 0 4px 0 var(--bg-void);
+    }
+
+    .stat-label {
+      font-size: clamp(7.5px, 0.95vh, 9px);
+      text-transform: uppercase;
+      color: var(--gold-border);
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .stat-value {
+      font-size: clamp(16px, 2.3vh, 22px);
+      line-height: 1.2;
+      color: var(--ink-cream);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stat-value.accent-green {
+      color: var(--match-green);
+    }
+
+    .stat-value .pairs-total {
+      font-size: 0.68em;
+      color: var(--accent-orange);
+    }
+
+    /* HELP BUTTON */
+    .help-button {
+      flex: 0 0 auto;
+      width: clamp(44px, 6vh, 52px);
+      height: clamp(44px, 6vh, 52px);
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 55%, var(--accent-deep) 100%);
+      color: var(--ink-cream);
+      font-size: clamp(15px, 2vh, 18px);
+      text-shadow: var(--text-shadow-arcade);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 4px 0 var(--accent-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .help-button:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .help-button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-shadow);
+    }
+
+    /* MEMORY BOARD WINDOW */
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1 1 0;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 2px solid var(--subtle-border);
+      background:
+        linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.52)),
+        url("background/background-table.jpg") center / cover no-repeat,
+        var(--bg-void);
+    }
+
+    /* DESKTOP / LANDSCAPE: 5 COLUMNS × 4 ROWS */
+    .board {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      row-gap: 5px;
+      column-gap: 4px;
+      padding: clamp(6px, 1.1vh, 11px);
+      margin: 0;
+      justify-items: center;
+      align-items: center;
+    }
+
+    /* MEMORY CARDS */
+    .memory-card {
+      position: relative;
+      width: 100%;
+      max-width: 92px;
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      min-width: 0;
+      padding: 0;
+      overflow: hidden;
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      background: #141414;
+      box-shadow:
+        0 5px 0 rgba(0, 0, 0, 0.8),
+        0 8px 16px rgba(0, 0, 0, 0.65);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .memory-card:not(:disabled):hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-orange);
+      box-shadow:
+        0 7px 0 rgba(0, 0, 0, 0.85),
+        0 0 14px rgba(255, 157, 46, 0.45);
+    }
+
+    .memory-card:not(:disabled).is-touching,
+    .memory-card:not(:disabled):active {
+      transform: scale(0.94);
+      border-color: var(--accent-orange);
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.85),
+        0 0 0 2px rgba(255, 226, 138, 0.65);
+    }
+
+    .card-back,
+    .card-front {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .card-back {
+      background: linear-gradient(155deg, var(--accent-orange) 0%, var(--accent-rust) 52%, var(--accent-shadow) 100%);
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 2px solid rgba(255, 226, 138, 0.72);
+      border-radius: 5px;
+    }
+
+    .card-back::after {
+      content: "✦";
+      font-family: var(--font-arcade);
+      color: var(--ink-cream);
+      font-size: clamp(0.95rem, 1.9vh, 1.3rem);
+      text-shadow: var(--text-shadow-arcade);
+    }
+
+    .card-front {
+      padding: 10%;
+      background: #fff9e6;
+    }
+
+    .card-front.card-front--full-bleed {
+      padding: 0;
+    }
+
+    .card-front img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .card-front.card-front--full-bleed img {
+      object-fit: cover;
+    }
+
+    .memory-card.is-matched {
+      border-color: var(--match-green);
+      box-shadow:
+        0 0 0 2px rgba(74, 222, 128, 0.45),
+        0 4px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    .memory-card.is-matched .card-front {
+      background: #eefdf3;
+    }
+
+    .memory-card:disabled {
+      cursor: default;
+    }
+
+    /* FOUR-CARD DEMO ANIMATION (INTRO SLIDE 4 & HELP MODAL) */
+    .intro-demo-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 1.6vw, 14px);
+      width: 100%;
+      max-width: 340px;
+      align-self: center;
+      padding: 4px 2px;
+    }
+
+    .demo-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      background: #141414;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.75);
+      transition: transform 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+    }
+
+    .demo-card .card-front {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 220ms ease, transform 240ms ease, background-color 240ms ease;
+    }
+
+    .demo-card .card-back {
+      opacity: 1;
+      transition: opacity 200ms ease;
+    }
+
+    .demo-card.is-revealed .card-back {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .demo-card.is-revealed .card-front {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .demo-card.is-mismatch {
+      border-color: var(--fail-red);
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 0 2px rgba(255, 77, 77, 0.45),
+        0 0 16px rgba(255, 77, 77, 0.65);
+    }
+
+    .demo-card.is-mismatch .card-front {
+      background: #2b1212;
+    }
+
+    .demo-card.is-match {
+      border-color: var(--match-green);
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 0 2px rgba(74, 222, 128, 0.45),
+        0 0 16px rgba(74, 222, 128, 0.65);
+    }
+
+    .demo-card.is-match .card-front {
+      background: #12291a;
+    }
+
+    /* MODAL OVERLAYS & WINDOWS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vw, 28px);
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(3px);
+      overflow-y: auto;
+      touch-action: auto;
+    }
+
+    .rotate-overlay {
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.95);
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(500px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      color: var(--ink-cream);
+      border: 3px solid var(--gold-border);
+      border-radius: 10px;
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 45px rgba(0, 0, 0, 0.85);
+      padding: clamp(18px, 3.2vw, 30px) clamp(18px, 3.6vw, 28px) 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: clamp(12px, 2vh, 18px);
+      animation: appear 0.2s ease-out;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-visual-img {
+      width: clamp(86px, 19vh, 144px);
+      height: clamp(86px, 19vh, 144px);
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      align-self: center;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+    }
+
+    .rotate-glyph {
+      align-self: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      border: 2px solid var(--gold-border);
+      color: var(--accent-orange);
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .modal-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-border);
+      font-size: clamp(16px, 2.8vh, 22px);
+      line-height: 1;
+    }
+
+    .modal-title {
+      font-family: var(--font-arcade);
+      color: var(--accent-orange);
+      font-size: clamp(14px, 2.5vh, 19px);
+      line-height: 1.45;
+      text-shadow: var(--text-shadow-arcade);
+      text-align: center;
+    }
+
+    .modal-text {
+      font-family: var(--font-readable);
+      color: var(--ink-cream);
+      font-size: clamp(14.5px, 2.2vh, 16.5px);
+      line-height: 1.62;
+      font-weight: 400;
+      text-align: left;
+      width: 100%;
+    }
+
+    .modal-text p + p {
+      margin-top: 10px;
+    }
+
+    .result-stats {
+      width: 100%;
+      background: var(--panel-surface);
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-family: var(--font-arcade);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--ink-cream);
+      text-align: center;
+    }
+
+    .result-stats span strong {
+      display: block;
+      color: var(--match-green);
+      font-size: clamp(14px, 2.4vh, 17px);
+      margin-bottom: 4px;
+    }
+
+    .intro-controls {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      width: 60px;
+      height: 44px;
+      padding: 0;
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 55%, var(--accent-deep) 100%);
+      color: var(--ink-cream);
+      font-size: 16px;
+      line-height: 1;
+      text-shadow: var(--text-shadow-arcade);
+      box-shadow:
+        0 4px 0 var(--accent-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-shadow);
+    }
+
+    .nav-btn:disabled {
+      background: #242424;
+      border-color: #555555;
+      color: #777777;
+      text-shadow: none;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .cta-btn {
+      min-height: 44px;
+      padding: 10px 20px;
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 55%, var(--accent-deep) 100%);
+      color: var(--ink-cream);
+      font-size: clamp(11px, 1.8vh, 13px);
+      line-height: 1.3;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: var(--text-shadow-arcade);
+      box-shadow:
+        0 4px 0 var(--accent-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .cta-btn.full-width {
+      width: 100%;
+    }
+
+    .cta-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .cta-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-shadow);
+    }
+
+    .step-indicator {
+      color: var(--gold-border);
+      font-size: 10px;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--gold-border);
+      border-radius: 5px;
+      color: var(--ink-cream);
+      background: #1a1a1a;
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-button:hover {
+      background: var(--accent-rust);
+      transform: translateY(-1px);
+    }
+
+    /* AUTOMATIC MOBILE LANDSCAPE MODE */
+    body.mobile-landscape-mode {
+      padding:
+        max(4px, env(safe-area-inset-top))
+        max(8px, env(safe-area-inset-right))
+        max(4px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+    }
+
+    body.mobile-landscape-mode .game-shell {
+      max-width: none;
+      width: 100%;
+      border-radius: 10px;
+      padding: 5px 8px;
+      gap: 4px;
+    }
+
+    body.mobile-landscape-mode .top-banner,
+    body.mobile-landscape-mode .bottom-banner {
+      min-height: 56px;
+      border-radius: 8px;
+      padding: 5px 11px;
+      gap: 8px;
+    }
+
+    body.mobile-landscape-mode .avatar-stage {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+    }
+
+    body.mobile-landscape-mode .banner-kicker {
+      font-size: 7.5px;
+    }
+
+    body.mobile-landscape-mode .banner-heading {
+      font-size: 9.5px;
+      -webkit-line-clamp: 1;
+    }
+
+    body.mobile-landscape-mode .banner-sub {
+      font-size: 10.5px;
+    }
+
+    body.mobile-landscape-mode .stat-pill {
+      min-width: 96px;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    body.mobile-landscape-mode .stat-label {
+      font-size: 7px;
+      margin-bottom: 2px;
+    }
+
+    body.mobile-landscape-mode .stat-value {
+      font-size: 13px;
+    }
+
+    body.mobile-landscape-mode .help-button {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    body.mobile-landscape-mode .board {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      row-gap: 4px;
+      column-gap: 6px;
+      padding: 5px 8px;
+    }
+
+    body.mobile-landscape-mode .memory-card {
+      max-width: 68px;
+      border-width: 2px;
+      border-radius: 7px;
+    }
+
+    /* TABLETS */
+    @media (min-width: 601px) and (max-width: 1000px) {
+      .top-banner,
+      .bottom-banner {
+        min-height: clamp(82px, 12vh, 106px);
+        padding: 11px 16px;
+      }
+
+      .avatar-stage {
+        width: clamp(58px, 8.5vh, 76px);
+        height: clamp(58px, 8.5vh, 76px);
+      }
+
+      .board {
+        row-gap: 4px;
+        column-gap: 4px;
+        padding: 8px;
+      }
+
+      .memory-card {
+        max-width: 82px;
+        border-radius: 8px;
+      }
+    }
+
+    /* PHONES (PORTRAIT): 4 COLUMNS × 5 ROWS */
+    @media (max-width: 600px) and (orientation: portrait) {
+      .game-shell {
+        border-radius: 10px;
+        padding: 6px;
+        gap: 6px;
+      }
+
+      .top-banner,
+      .bottom-banner {
+        min-height: 78px;
+        padding: 9px 10px;
+        gap: 8px;
+        border-radius: 8px;
+      }
+
+      .banner-left {
+        gap: 9px;
+      }
+
+      .avatar-stage {
+        width: 54px;
+        height: 54px;
+        border-radius: 6px;
+      }
+
+      .banner-copy {
+        gap: 4px;
+      }
+
+      .banner-kicker {
+        font-size: 7.5px;
+        letter-spacing: 0.3px;
+      }
+
+      .banner-heading {
+        font-size: 9.5px;
+      }
+
+      .banner-sub {
+        font-size: 11px;
+      }
+
+      .stat-pill {
+        min-width: 92px;
+        padding: 6px 8px;
+        border-radius: 6px;
+      }
+
+      .stat-label {
+        font-size: 7px;
+      }
+
+      .stat-value {
+        font-size: 14px;
+      }
+
+      .help-button {
+        width: 38px;
+        height: 38px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+
+      .board-wrap {
+        border-radius: 8px;
+      }
+
+      .board {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+        row-gap: 4px;
+        column-gap: 4px;
+        padding: 6px;
+      }
+
+      .memory-card {
+        max-width: 68px;
+        border-radius: 7px;
+      }
+
+      .card-back::before {
+        inset: 3px;
+        border-radius: 4px;
+      }
+
+      .card-back::after {
+        font-size: 0.9rem;
+      }
+
+      .intro-demo-cards {
+        max-width: 280px;
+        gap: 7px;
+      }
+
+      .demo-card {
+        border-radius: 7px;
+      }
+
+      .demo-card .card-back::before {
+        inset: 3px;
+        border-radius: 4px;
+      }
+
+      .demo-card .card-back::after {
+        font-size: 0.9rem;
+      }
+    }
+
+    /* SHORT LANDSCAPE SCREENS */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .game-shell {
+        border-radius: 8px;
+        padding: 5px 8px;
+        gap: 4px;
+      }
+
+      .top-banner,
+      .bottom-banner {
+        min-height: 62px;
+        border-radius: 8px;
+        padding: 7px 12px;
+        gap: 10px;
+      }
+
+      .avatar-stage {
+        width: 48px;
+        height: 48px;
+        border-radius: 6px;
+      }
+
+      .banner-kicker {
+        font-size: 7.5px;
+      }
+
+      .banner-heading {
+        font-size: 9.5px;
+        -webkit-line-clamp: 1;
+      }
+
+      .banner-sub {
+        font-size: 10.5px;
+      }
+
+      .stat-pill {
+        min-width: 96px;
+        padding: 5px 10px;
+        border-radius: 6px;
+      }
+
+      .stat-label {
+        font-size: 7px;
+        margin-bottom: 2px;
+      }
+
+      .stat-value {
+        font-size: 13.5px;
+      }
+
+      .help-button {
+        width: 38px;
+        height: 38px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+
+      .board-wrap {
+        border-radius: 8px;
+      }
+
+      .board {
+        row-gap: 3px;
+        column-gap: 3px;
+        padding: 4px;
+      }
+
+      .memory-card {
+        max-width: 54px;
+        border-radius: 6px;
+      }
+
+      .modal-overlay {
+        padding: 6px max(10px, env(safe-area-inset-left)) 6px max(10px, env(safe-area-inset-right));
+      }
+
+      .modal-card {
+        width: min(640px, 100%);
+        max-height: calc(100dvh - 12px);
+        border-radius: 8px;
+        padding: 12px 16px;
+        gap: 8px;
+      }
+
+      .modal-visual-img {
+        width: 58px;
+        height: 58px;
+      }
+
+      .intro-demo-cards {
+        max-width: 230px;
+        gap: 6px;
+      }
+
+      .demo-card {
+        border-radius: 6px;
+      }
+
+      .modal-title {
+        font-size: 13px;
+      }
+
+      .modal-text {
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .nav-btn,
+      .cta-btn {
+        min-height: 36px;
+        height: 36px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="game-shell">
+
+    <!-- Top companion banner -->
+    <header class="top-banner">
+      <div class="banner-left">
+        <div class="avatar-stage">
+          <img src="icons/tio-ade.png" alt="Sr. Magnus" />
+        </div>
+
+        <div class="banner-copy">
+          <div class="banner-kicker">Sr. Magnus</div>
+          <div class="banner-heading" id="secondaryComment">
+            Para ser honesto, no tengo muchas ganas de jugar...
+          </div>
+          <div class="banner-sub readable-text" id="modeSubLabel">Memoria en equipo · Encuentra los 10 pares</div>
+        </div>
+      </div>
+
+      <div class="stats-row" aria-live="polite">
+        <div class="stat-pill">
+          <div class="stat-label">Pares encontrados</div>
+          <div class="stat-value accent-green">
+            <span id="pairsFound">0</span> <span class="pairs-total">/ 10</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Memory board -->
+    <section class="board-wrap" aria-label="Memory card board">
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- Bottom main character banner -->
+    <footer class="bottom-banner">
+      <div class="banner-left">
+        <div class="avatar-stage">
+          <img src="icons/phoenix.png" alt="Fénix" />
+        </div>
+
+        <div class="banner-copy">
+          <div class="banner-kicker">Fénix · Guía del equipo</div>
+          <div class="banner-heading" id="turnLabel">Estamos preparados...</div>
+          <div class="banner-sub readable-text" id="statusMessage">¡Encontremos todos los pares!</div>
+        </div>
+      </div>
+
+      <button
+        class="help-button"
+        id="helpButton"
+        type="button"
+        aria-label="Ayuda"
+        title="¿Cómo jugar?"
+      >
+        ?
+      </button>
+    </footer>
+
+  </main>
+
+  <!-- Portrait Rotation Prompt when a mobile device is held in portrait -->
+  <div class="modal-overlay rotate-overlay" id="rotateOverlay" hidden>
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rotateTitle"
+    >
+      <div class="rotate-glyph" aria-hidden="true">↻</div>
+
+      <h2 id="rotateTitle" class="modal-title">Gira tu dispositivo</h2>
+
+      <p class="modal-text readable-text">
+        Este juego en móvil está diseñado para jugarse en horizontal. Gira tu teléfono o tablet de lado para continuar.
+      </p>
+    </section>
+  </div>
+
+  <!-- 4-Part Start Modal Window -->
+  <div class="modal-overlay" id="introOverlay">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="introTitle"
+    >
+      <img
+        id="introVisualImg"
+        src="icons/phoenix.png"
+        alt="Fénix"
+        class="modal-visual-img"
+      />
+
+      <div
+        id="introDemoCards"
+        class="intro-demo-cards"
+        aria-label="Ejemplo de cartas que no coinciden y cartas que sí coinciden"
+        hidden
+      >
+        <div class="demo-card" data-demo-index="0">
+          <span class="card-back" aria-hidden="true"></span>
+          <span class="card-front">
+            <img src="icons/panda.png" alt="Panda" />
+          </span>
+        </div>
+        <div class="demo-card" data-demo-index="1">
+          <span class="card-back" aria-hidden="true"></span>
+          <span class="card-front card-front--full-bleed">
+            <img src="icons/sunflower.png" alt="Sunflower" />
+          </span>
+        </div>
+        <div class="demo-card" data-demo-index="2">
+          <span class="card-back" aria-hidden="true"></span>
+          <span class="card-front">
+            <img src="icons/christmas-flower.png" alt="Christmas" />
+          </span>
+        </div>
+        <div class="demo-card" data-demo-index="3">
+          <span class="card-back" aria-hidden="true"></span>
+          <span class="card-front">
+            <img src="icons/panda.png" alt="Panda" />
+          </span>
+        </div>
+      </div>
+
+      <h1 id="introTitle" class="modal-title">¡Hola, soy Fénix!</h1>
+
+      <p id="introContent" class="modal-text readable-text"></p>
+
+      <div class="intro-controls">
+        <button
+          id="previousPage"
+          class="nav-btn"
+          type="button"
+          aria-label="Página anterior"
+          disabled
+        >
+          ←
+        </button>
+
+        <button
+          id="nextPage"
+          class="nav-btn"
+          type="button"
+          aria-label="Página siguiente"
+        >
+          →
+        </button>
+
+        <button
+          id="startButton"
+          class="cta-btn"
+          type="button"
+          hidden
+        >
+          ¡Comenzar!
+        </button>
+      </div>
+
+      <span class="step-indicator" id="pageIndicator">1 / 4</span>
+    </section>
+  </div>
+
+  <!-- Help Modal Window -->
+  <div class="modal-overlay" id="helpOverlay" hidden>
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="helpTitle"
+    >
+      <button
+        class="close-button"
+        id="closeHelp"
+        type="button"
+        aria-label="Cerrar ayuda"
+      >
+        ×
+      </button>
+
+      <div
+        id="helpDemoCards"
+        class="intro-demo-cards"
+        aria-label="Ejemplo de cartas que no coinciden y cartas que sí coinciden"
+      >
+        <div class="demo-card" data-demo-index="0">
+          <span class="card-back" aria-hidden="true"></span>
+          <span class="card-front">
+            <img src="icons/panda.png" alt="Panda" />
+          </span>
+        </div>
+        <div class="demo-card" data-demo-index="1">
+          <span class="card-back" aria-hidden="true"></span>
+          <span class="card-front card-front--full-bleed">
+            <img src="icons/sunflower.png" alt="Sunflower" />
+          </span>
+        </div>
+        <div class="demo-card" data-demo-index="2">
+          <span class="card-back" aria-hidden="true"></span>
+          <span class="card-front">
+            <img src="icons/christmas-flower.png" alt="Christmas" />
+          </span>
+        </div>
+        <div class="demo-card" data-demo-index="3">
+          <span class="card-back" aria-hidden="true"></span>
+          <span class="card-front">
+            <img src="icons/panda.png" alt="Panda" />
+          </span>
+        </div>
+      </div>
+
+      <h2 id="helpTitle" class="modal-title">¿Cómo jugar?</h2>
+
+      <div class="modal-text readable-text">
+        <p>Tomen turnos para revelar dos cartas. Si coinciden, el equipo gana un par y el mismo jugador continúa su turno.</p>
+        <p>Si no coinciden, las cartas se voltean de nuevo automáticamente y toca el turno del compañero de equipo.</p>
+        <p>¡Encuentra todos los pares con Voldy y el Sr. Magnus!</p>
+      </div>
+
+      <button
+        class="cta-btn full-width"
+        id="closeHelpButton"
+        type="button"
+      >
+        ¡Entendido!
+      </button>
+    </section>
+  </div>
+
+  <!-- Victory Modal Window -->
+  <div class="modal-overlay" id="winOverlay" hidden>
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="winTitle"
+    >
+      <img
+        src="icons/phoenix.png"
+        alt="Fénix feliz"
+        class="modal-visual-img"
+      />
+
+      <div class="modal-header">
+        <span class="modal-icon" aria-hidden="true">★</span>
+        <h2 id="winTitle" class="modal-title">¡Ganamos!</h2>
+      </div>
+
+      <p class="modal-text readable-text">
+        Voldy y el Sr. Magnus lo han logrado. ¡Felicitaciones equipo!
+      </p>
+
+      <div class="result-stats">
+        <span><strong>10 / 10</strong>Pares encontrados</span>
+      </div>
+
+      <button
+        class="cta-btn full-width"
+        id="continueReadingButton"
+        type="button"
+      >
+        Continuar leyendo
+      </button>
+
+      <button
+        class="cta-btn full-width"
+        id="playAgainButton"
+        type="button"
+      >
+        Jugar de nuevo
+      </button>
+    </section>
+  </div>
+
+  <script>
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    function decodeBase64Utf8(value) {
+      if (!value) return "";
+      try {
+        // Handle URL-safe Base64 variants and whitespace if present
+        const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(normalized);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder("utf-8").decode(bytes).trim();
+      } catch {
+        return "";
+      }
+    }
+
+    (() => {
+      const CARD_TYPES = [
+        { id: "sunflower", name: "Sunflower", image: "icons/sunflower.png", fullBleed: true },
+        { id: "bear", name: "Bear", image: "icons/bear.png" },
+        { id: "phoenix", name: "Phoenix", image: "icons/phoenix.png" },
+        { id: "panda", name: "Panda", image: "icons/panda.png" },
+        { id: "octopus", name: "Octopus", image: "icons/octopus.png" },
+        { id: "seahorse", name: "Seahorse", image: "icons/seahorse.png" },
+        { id: "guacamaya", name: "Guacamaya", image: "icons/guacamaya.png" },
+        { id: "christmas", name: "Christmas", image: "icons/christmas-flower.png" },
+        { id: "dog", name: "Dog", image: "icons/dog.png" },
+        { id: "cat", name: "Cat", image: "icons/cat.png" }
+      ];
+
+      // AUDIO SETUP (gentle levels so nothing feels harsh or overpowering)
+      const BGM_VOLUME = 0.20;
+      const MATCH_SFX_VOLUME = 0.42;
+      const WIN_SFX_VOLUME = 0.45;
+
+      const bgmAudio = new Audio("music/night-firefly-lullaby.mp3");
+      bgmAudio.loop = true;
+      bgmAudio.preload = "auto";
+      bgmAudio.volume = BGM_VOLUME;
+
+      const matchAudioTemplate = new Audio("music/match-found.mp3");
+      matchAudioTemplate.preload = "auto";
+      matchAudioTemplate.volume = MATCH_SFX_VOLUME;
+
+      const winAudioTemplate = new Audio("music/win.mp3");
+      winAudioTemplate.preload = "auto";
+      winAudioTemplate.volume = WIN_SFX_VOLUME;
+
+      let gameScreenActive = true;
+
+      function ensureBgmPlaying() {
+        if (!gameScreenActive) return;
+        bgmAudio.volume = BGM_VOLUME;
+        if (!bgmAudio.loop) bgmAudio.loop = true;
+        if (bgmAudio.paused) {
+          bgmAudio.play().catch(() => {});
+        }
+      }
+
+      function playSoundEffect(templateAudio, volume) {
+        const sfx = templateAudio.cloneNode();
+        sfx.volume = volume;
+        sfx.play().catch(() => {});
+      }
+
+      function playMatchSound() {
+        playSoundEffect(matchAudioTemplate, MATCH_SFX_VOLUME);
+      }
+
+      function playWinSound() {
+        playSoundEffect(winAudioTemplate, WIN_SFX_VOLUME);
+      }
+
+      document.addEventListener("pointerdown", ensureBgmPlaying, { passive: true });
+      document.addEventListener("keydown", ensureBgmPlaying, { passive: true });
+
+      const board = document.getElementById("board");
+      const turnLabel = document.getElementById("turnLabel");
+      const statusMessage = document.getElementById("statusMessage");
+      const pairsFoundLabel = document.getElementById("pairsFound");
+      const secondaryComment = document.getElementById("secondaryComment");
+      const modeSubLabel = document.getElementById("modeSubLabel");
+      const rotateOverlay = document.getElementById("rotateOverlay");
+
+      const introOverlay = document.getElementById("introOverlay");
+      const introVisualImg = document.getElementById("introVisualImg");
+      const introDemoCards = document.getElementById("introDemoCards");
+      const introDemoCardElements = Array.from(introDemoCards.querySelectorAll(".demo-card"));
+      const introTitle = document.getElementById("introTitle");
+      const introContent = document.getElementById("introContent");
+      const pageIndicator = document.getElementById("pageIndicator");
+      const previousPageButton = document.getElementById("previousPage");
+      const nextPageButton = document.getElementById("nextPage");
+      const startButton = document.getElementById("startButton");
+
+      const helpOverlay = document.getElementById("helpOverlay");
+      const helpDemoCards = document.getElementById("helpDemoCards");
+      const helpDemoCardElements = Array.from(helpDemoCards.querySelectorAll(".demo-card"));
+      const winOverlay = document.getElementById("winOverlay");
+      const winTitle = document.getElementById("winTitle");
+
+      const rawU = new URLSearchParams(window.location.search).get("u");
+      const decodedU = decodeBase64Utf8(rawU);
+      if (winTitle) {
+        winTitle.textContent = decodedU ? `¡Ganamos, ${decodedU}!` : "¡Ganamos!";
+      }
+
+      const instructionPages = [
+        {
+          title: "¡Hola, soy Fénix!",
+          text: "Ni Voldy ni el Sr. Magnus pueden escucharnos, ni tampoco vernos ¡Pero somos una presencia que acompaña en la dificultad!"
+        },
+        {
+          title: "El dolor de olvidar",
+          text: "Enfermedades, lesiones, hechizos y pociones pueden afecctar al cerebro y perturbar la memoria. Esto perjudica las actividades diarias y la calidad de vida ¿Tienes algún ser querido con problemas para recordar eventos de su propio pasado?"
+        },
+        {
+          title: "¡Juguemos memoria!",
+          text: "Aunque estos juegos no curan la amnesia, ni revierten el daño o avance de condiciones neurológicas, ¡pueden tener beneficios para el paciente! Apoyan su enfoque y habilidad para resolver problemas con una rutina estructurada ¡Mucho mejor si es en compañía para conexión con familia y amigos!"
+        },
+        {
+          title: "¿Sabes cómo jugar, verdad?",
+          text: "Tu misión es ayudar a Voldy y al Sr. Magnus a completar todos los pares. Primero, empieza el Sr. Magnus y después será tu turno. Cuando alguno encuentre un par, el equipo recibirá un punto y continuará su turno ¡Vamos a intentarlo!"
+        }
+      ];
+
+      let cards = [];
+      let matchedPairs = 0;
+      let missedAttempts = 0;
+      let currentPlayer = "computer";
+      let selectedCards = [];
+      let locked = false;
+      let computerMemory = new Map();
+      let turnNumber = 0;
+      let gameToken = 0;
+      let introPage = 0;
+      let victorySent = false;
+      let introDemoToken = 0;
+      let helpDemoToken = 0;
+
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      function detectMobileDevice() {
+        const ua = navigator.userAgent || navigator.vendor || "";
+        const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
+        const isIPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+        const hasCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        const smallViewport = Math.min(window.innerWidth, window.innerHeight) <= 820;
+        const hasTouch = navigator.maxTouchPoints && navigator.maxTouchPoints > 0;
+        return Boolean(isMobileUA || isIPadOS || (hasCoarsePointer && smallViewport) || (hasTouch && smallViewport));
+      }
+
+      function isLandscapeViewport() {
+        if (window.matchMedia && window.matchMedia("(orientation: landscape)").matches) {
+          return true;
+        }
+        return window.innerWidth >= window.innerHeight;
+      }
+
+      function tryLockLandscapeOrientation() {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          screen.orientation.lock("landscape").catch(() => {});
+        }
+      }
+
+      function syncAutomaticMobileLandscape() {
+        const mobileDevice = detectMobileDevice();
+        const landscape = isLandscapeViewport();
+        const activeMobileLandscape = mobileDevice && landscape;
+
+        document.body.classList.toggle("mobile-landscape-mode", activeMobileLandscape);
+        rotateOverlay.hidden = !(mobileDevice && !landscape);
+
+        if (activeMobileLandscape) {
+          tryLockLandscapeOrientation();
+        }
+        modeSubLabel.textContent = "Memoria en equipo · Encuentra los 10 pares";
+      }
+
+      function resetCardSet(cardElements) {
+        cardElements.forEach((el) => {
+          el.classList.remove("is-revealed", "is-mismatch", "is-match");
+        });
+      }
+
+      async function runCardDemoLoop(cardElements, isActiveFn) {
+        while (isActiveFn()) {
+          resetCardSet(cardElements);
+          await wait(450);
+          if (!isActiveFn()) return;
+
+          cardElements[0].classList.add("is-revealed");
+          await wait(240);
+          if (!isActiveFn()) return;
+
+          cardElements[1].classList.add("is-revealed");
+          await wait(320);
+          if (!isActiveFn()) return;
+
+          cardElements[0].classList.add("is-mismatch");
+          cardElements[1].classList.add("is-mismatch");
+          await wait(1250);
+          if (!isActiveFn()) return;
+
+          cardElements[0].classList.remove("is-mismatch", "is-revealed");
+          cardElements[1].classList.remove("is-mismatch", "is-revealed");
+          await wait(550);
+          if (!isActiveFn()) return;
+
+          cardElements[0].classList.add("is-revealed");
+          await wait(240);
+          if (!isActiveFn()) return;
+
+          cardElements[3].classList.add("is-revealed");
+          await wait(320);
+          if (!isActiveFn()) return;
+
+          cardElements[0].classList.add("is-match");
+          cardElements[3].classList.add("is-match");
+          await wait(1400);
+          if (!isActiveFn()) return;
+
+          cardElements[0].classList.remove("is-match", "is-revealed");
+          cardElements[3].classList.remove("is-match", "is-revealed");
+          await wait(650);
+        }
+      }
+
+      function stopIntroDemoAnimation() {
+        introDemoToken += 1;
+        resetCardSet(introDemoCardElements);
+      }
+
+      function startIntroDemoAnimation() {
+        introDemoToken += 1;
+        const token = introDemoToken;
+        runCardDemoLoop(
+          introDemoCardElements,
+          () => token === introDemoToken && introPage === instructionPages.length - 1 && !introOverlay.hidden
+        );
+      }
+
+      function stopHelpDemoAnimation() {
+        helpDemoToken += 1;
+        resetCardSet(helpDemoCardElements);
+      }
+
+      function startHelpDemoAnimation() {
+        helpDemoToken += 1;
+        const token = helpDemoToken;
+        runCardDemoLoop(
+          helpDemoCardElements,
+          () => token === helpDemoToken && !helpOverlay.hidden
+        );
+      }
+
+      // INTRODUCTION
+      function showIntroPage() {
+        const page = instructionPages[introPage];
+        const isFourthSlide = introPage === instructionPages.length - 1;
+
+        introTitle.textContent = page.title;
+        introContent.classList.add("modal-text", "readable-text");
+        introContent.textContent = page.text;
+
+        introVisualImg.hidden = isFourthSlide;
+        introDemoCards.hidden = !isFourthSlide;
+
+        if (isFourthSlide) {
+          startIntroDemoAnimation();
+        } else {
+          stopIntroDemoAnimation();
+        }
+
+        pageIndicator.textContent = `${introPage + 1} / ${instructionPages.length}`;
+        previousPageButton.disabled = introPage === 0;
+
+        nextPageButton.hidden = isFourthSlide;
+        startButton.hidden = !isFourthSlide;
+      }
+
+      // GENERAL HELPERS
+      function shuffle(items) {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      }
+
+      function setCharacterComment(message) {
+        secondaryComment.textContent = message;
+      }
+
+      function getCharacterDialogue() {
+        if (matchedPairs >= 9) return "¡Listo, ya casi ganamos!";
+        if (matchedPairs >= 6) return "¡Vamos, Voldy!";
+        if (matchedPairs >= 3) return "No vamos mal...";
+        return "¡Sigamos jugando!";
+      }
+
+      function setStatus(player, message) {
+        turnLabel.textContent =
+          player === "computer" ? "Turno del Sr. Magnus" : "Mi turno";
+        statusMessage.textContent = message;
+
+        if (player === "computer") {
+          setCharacterComment("Estoy pensando...");
+        } else {
+          setCharacterComment("¡Es tu turno, Elfo!");
+        }
+      }
+
+      // BOARD AND CARDS
+      function renderBoard() {
+        board.innerHTML = "";
+
+        cards.forEach((card, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "memory-card";
+          button.dataset.index = String(index);
+
+          button.setAttribute(
+            "aria-label",
+            card.revealed || card.matched
+              ? `${card.type.name}${card.matched ? ", matched" : ""}`
+              : `Hidden card ${index + 1}`
+          );
+
+          button.disabled =
+            card.matched ||
+            currentPlayer !== "player" ||
+            locked;
+
+          if (card.matched) {
+            button.classList.add("is-matched");
+          }
+
+          if (card.revealed || card.matched) {
+            const front = document.createElement("span");
+            front.className = card.type.fullBleed
+              ? "card-front card-front--full-bleed"
+              : "card-front";
+
+            const img = document.createElement("img");
+            img.src = card.type.image;
+            img.alt = card.type.name;
+            img.draggable = false;
+
+            front.appendChild(img);
+            button.appendChild(front);
+          } else {
+            const back = document.createElement("span");
+            back.className = "card-back";
+            back.setAttribute("aria-hidden", "true");
+
+            button.appendChild(back);
+          }
+
+          let touchHandled = false;
+
+          button.addEventListener("pointerdown", (event) => {
+            if (button.disabled) return;
+            button.classList.add("is-touching");
+
+            if (event.pointerType === "touch") {
+              event.preventDefault();
+              touchHandled = true;
+              playerPick(index);
+            }
+          });
+
+          const clearTouchState = () => {
+            button.classList.remove("is-touching");
+          };
+
+          button.addEventListener("pointerup", clearTouchState);
+          button.addEventListener("pointercancel", clearTouchState);
+          button.addEventListener("pointerleave", clearTouchState);
+
+          button.addEventListener("click", () => {
+            if (touchHandled) {
+              touchHandled = false;
+              return;
+            }
+            playerPick(index);
+          });
+
+          board.appendChild(button);
+        });
+      }
+
+      function updatePairs() {
+        pairsFoundLabel.textContent = String(matchedPairs);
+      }
+
+      function reveal(index) {
+        cards[index].revealed = true;
+        renderBoard();
+      }
+
+      function hideUnmatched() {
+        selectedCards.forEach((index) => {
+          if (!cards[index].matched) {
+            cards[index].revealed = false;
+          }
+        });
+        selectedCards = [];
+        renderBoard();
+      }
+
+      // COMPUTER MEMORY
+      function remember(index) {
+        computerMemory.set(index, cards[index].type.id);
+      }
+
+      function knownMatchingPair() {
+        const groups = new Map();
+
+        for (const [index, typeId] of computerMemory.entries()) {
+          if (cards[index] && !cards[index].matched && !cards[index].revealed) {
+            if (!groups.has(typeId)) {
+              groups.set(typeId, []);
+            }
+            groups.get(typeId).push(index);
+          }
+        }
+
+        for (const indices of groups.values()) {
+          if (indices.length >= 2) {
+            return indices.slice(0, 2);
+          }
+        }
+
+        return null;
+      }
+
+      function computerChoose() {
+        const available = cards
+          .map((card, index) => index)
+          .filter((index) => !cards[index].matched && !cards[index].revealed);
+
+        if (available.length < 2) {
+          return available;
+        }
+
+        if (turnNumber === 0) {
+          const first = available[Math.floor(Math.random() * available.length)];
+          const differentType = available.filter(
+            (index) => index !== first && cards[index].type.id !== cards[first].type.id
+          );
+          const second = differentType[Math.floor(Math.random() * differentType.length)];
+          return [first, second];
+        }
+
+        const knownPair = knownMatchingPair();
+        if (knownPair) {
+          return knownPair;
+        }
+
+        const unseen = available.filter((index) => !computerMemory.has(index));
+        const firstPool = unseen.length ? unseen : available;
+        const first = firstPool[Math.floor(Math.random() * firstPool.length)];
+
+        const possibleSecond = available.filter((index) => index !== first);
+        const second = possibleSecond[Math.floor(Math.random() * possibleSecond.length)];
+
+        return [first, second];
+      }
+
+      // MATCH CHECKING
+      function checkSelection() {
+        if (selectedCards.length !== 2) return false;
+
+        const [a, b] = selectedCards;
+        const matchedType = cards[a].type.id;
+
+        if (matchedType === cards[b].type.id) {
+          cards[a].matched = true;
+          cards[b].matched = true;
+          cards[a].revealed = false;
+          cards[b].revealed = false;
+
+          matchedPairs += 1;
+          updatePairs();
+
+          const isFinalWin = matchedPairs === CARD_TYPES.length;
+          if (isFinalWin) {
+            playWinSound();
+          } else {
+            playMatchSound();
+          }
+
+          selectedCards = [];
+          renderBoard();
+
+          if (matchedType === "phoenix") {
+            setCharacterComment("¡Un Fénix sagrado! ¡La más especial de todas las cartas!");
+            statusMessage.textContent = "¡Encontramos el par de Fénix!";
+          } else {
+            setCharacterComment(getCharacterDialogue());
+            statusMessage.textContent = "¡Encontramos un par!";
+          }
+
+          if (isFinalWin) {
+            finishGame();
+          }
+
+          return true;
+        }
+
+        return false;
+      }
+
+      // VICTORY — shows the win modal; playerWins() is only triggered when the user clicks "Continuar leyendo"
+      function finishGame() {
+        if (matchedPairs !== CARD_TYPES.length) return;
+
+        locked = true;
+        renderBoard();
+
+        setStatus("player", "¡Lo logramos, Sr. Magnus!");
+        setCharacterComment("¡Encontramos todos los pares!");
+
+        setTimeout(() => {
+          winOverlay.hidden = false;
+        }, 550);
+      }
+
+      // TURN MANAGEMENT
+      async function finishTurn(token) {
+        if (token !== gameToken || matchedPairs === CARD_TYPES.length) {
+          return;
+        }
+
+        locked = true;
+        await wait(900);
+        if (token !== gameToken) return;
+
+        hideUnmatched();
+        currentPlayer = currentPlayer === "computer" ? "player" : "computer";
+        locked = false;
+        renderBoard();
+
+        if (currentPlayer === "computer") {
+          setStatus("computer", "El Sr. Magnus continúa su turno.");
+          runComputerTurn(token);
+        } else {
+          setStatus("player", "Es el turno de Voldy, ¡apoyémoslo!");
+        }
+      }
+
+      // COMPUTER TURN
+      async function runComputerTurn(token) {
+        if (token !== gameToken || matchedPairs === CARD_TYPES.length) {
+          return;
+        }
+
+        locked = true;
+        renderBoard();
+        await wait(650);
+        if (token !== gameToken) return;
+
+        const picks = computerChoose();
+        turnNumber += 1;
+        selectedCards = [];
+
+        for (const index of picks) {
+          if (token !== gameToken) return;
+          if (cards[index].matched || cards[index].revealed) continue;
+
+          reveal(index);
+          remember(index);
+          selectedCards.push(index);
+          await wait(650);
+        }
+
+        if (token !== gameToken) return;
+
+        if (selectedCards.length === 2) {
+          const matched = checkSelection();
+          if (matched) {
+            if (matchedPairs === CARD_TYPES.length) return;
+            await wait(850);
+            if (token !== gameToken) return;
+
+            locked = false;
+            runComputerTurn(token);
+            return;
+          }
+        }
+
+        finishTurn(token);
+      }
+
+      // PLAYER TURN
+      function playerPick(index) {
+        if (
+          currentPlayer !== "player" ||
+          locked ||
+          cards[index].matched ||
+          cards[index].revealed
+        ) {
+          return;
+        }
+
+        reveal(index);
+        selectedCards.push(index);
+
+        if (selectedCards.length === 1) {
+          statusMessage.textContent = "Tenemos una carta, ahora escogemos la segunda.";
+          return;
+        }
+
+        locked = true;
+        renderBoard();
+
+        const matched = checkSelection();
+
+        if (matched) {
+          if (matchedPairs === CARD_TYPES.length) return;
+
+          setTimeout(() => {
+            if (currentPlayer !== "player" || matchedPairs === CARD_TYPES.length) {
+              return;
+            }
+            locked = false;
+            renderBoard();
+          }, 750);
+        } else {
+          statusMessage.textContent = "No hay par ¡Pero recordaremos estas cartas!";
+          missedAttempts++;
+
+          if (matchedPairs >= 4) {
+            setCharacterComment("Sigamos intentándolo");
+          } else {
+            setCharacterComment("Pff...");
+          }
+
+          setTimeout(() => {
+            if (matchedPairs === CARD_TYPES.length) return;
+
+            hideUnmatched();
+            currentPlayer = "computer";
+            locked = false;
+            renderBoard();
+
+            setStatus("computer", "Viene mi turno. Intentaré recordar");
+            runComputerTurn(gameToken);
+          }, 950);
+        }
+      }
+
+      window.addEventListener("resize", syncAutomaticMobileLandscape);
+      window.addEventListener("orientationchange", () => {
+        setTimeout(syncAutomaticMobileLandscape, 80);
+      });
+
+      // INTRODUCTION NAVIGATION
+      previousPageButton.addEventListener("click", () => {
+        if (introPage > 0) {
+          introPage -= 1;
+          showIntroPage();
+        }
+      });
+
+      nextPageButton.addEventListener("click", () => {
+        if (introPage < instructionPages.length - 1) {
+          introPage += 1;
+          showIntroPage();
+        }
+      });
+
+      startButton.addEventListener("click", startGame);
+
+      // HELP WINDOW
+      function closeHelpModal() {
+        helpOverlay.hidden = true;
+        stopHelpDemoAnimation();
+      }
+
+      document.getElementById("helpButton").addEventListener("click", () => {
+        helpOverlay.hidden = false;
+        startHelpDemoAnimation();
+      });
+
+      document.getElementById("closeHelp").addEventListener("click", closeHelpModal);
+
+      document.getElementById("closeHelpButton").addEventListener("click", closeHelpModal);
+
+      // CONTINUE READING & PLAY AGAIN
+      document.getElementById("continueReadingButton").addEventListener("click", () => {
+        if (matchedPairs !== CARD_TYPES.length || victorySent) return;
+        victorySent = true;
+        playerWins();
+      });
+
+      document.getElementById("playAgainButton").addEventListener("click", () => {
+        startGame();
+      });
+
+      // START A NEW GAME
+      function startGame() {
+        stopIntroDemoAnimation();
+        stopHelpDemoAnimation();
+        gameToken += 1;
+        const token = gameToken;
+
+        cards = shuffle([...CARD_TYPES, ...CARD_TYPES]).map((type, index) => ({
+          key: `${type.id}-${index}`,
+          type,
+          revealed: false,
+          matched: false
+        }));
+
+        matchedPairs = 0;
+        missedAttempts = 0;
+        currentPlayer = "computer";
+        selectedCards = [];
+        locked = true;
+        computerMemory = new Map();
+        turnNumber = 0;
+        victorySent = false;
+
+        updatePairs();
+
+        winOverlay.hidden = true;
+        helpOverlay.hidden = true;
+        introOverlay.hidden = true;
+        gameScreenActive = true;
+        ensureBgmPlaying();
+
+        setStatus("computer", "El Sr. Magnus comienza.");
+        setCharacterComment("Empiezo yo ¡Presta atención, Voldy el Elfo!");
+
+        renderBoard();
+        runComputerTurn(token);
+      }
+
+      // INITIAL SCREEN
+      syncAutomaticMobileLandscape();
+      showIntroPage();
+    })();
+  </script>
+</body>
+</html>

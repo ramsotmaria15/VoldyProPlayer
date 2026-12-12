@@ -120,6 +120,7 @@
       max-width: 560px;
     }
 
+    /* Default / Completed Chapter Button (Orange) */
     .chapter-btn {
       width: 100%;
       padding: 16px 20px;
@@ -161,6 +162,81 @@
         inset 0 2px 0 rgba(255, 255, 255, 0.35);
     }
 
+    /* In-Progress Chapter (Blue) */
+    .chapter-btn.in-progress {
+      background: linear-gradient(180deg, #3ba4ff 0%, #165ec9 55%, #0a3378 100%);
+      border-color: #bfe2ff;
+      box-shadow:
+        0 5px 0 #061d47,
+        0 8px 15px rgba(0, 0, 0, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 2px 2px 0 #05193d;
+    }
+
+    .chapter-btn.in-progress:hover {
+      box-shadow:
+        0 7px 0 #061d47,
+        0 10px 20px rgba(59, 164, 255, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .chapter-btn.in-progress:active {
+      box-shadow:
+        0 2px 0 #061d47,
+        0 4px 8px rgba(0, 0, 0, 0.8),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Unlocked / Available Chapter (Green) */
+    .chapter-btn.unlocked {
+      background: linear-gradient(180deg, #38d968 0%, #199442 55%, #0d5c27 100%);
+      border-color: #b7ffcf;
+      box-shadow:
+        0 5px 0 #073817,
+        0 8px 15px rgba(0, 0, 0, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 2px 2px 0 #063314;
+    }
+
+    .chapter-btn.unlocked:hover {
+      box-shadow:
+        0 7px 0 #073817,
+        0 10px 20px rgba(56, 217, 104, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .chapter-btn.unlocked:active {
+      box-shadow:
+        0 2px 0 #073817,
+        0 4px 8px rgba(0, 0, 0, 0.8),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Locked Chapter because previous chapter is unread (Red) */
+    .chapter-btn.locked-prev {
+      background: linear-gradient(180deg, #e03e3e 0%, #9e1b1b 55%, #5e0c0c 100%);
+      border-color: #ffb3b3;
+      box-shadow:
+        0 5px 0 #380505,
+        0 8px 15px rgba(0, 0, 0, 0.85),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      text-shadow: 2px 2px 0 #3b0505;
+    }
+
+    .chapter-btn.locked-prev:hover {
+      box-shadow:
+        0 7px 0 #380505,
+        0 10px 20px rgba(224, 62, 62, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .chapter-btn.locked-prev:active {
+      box-shadow:
+        0 2px 0 #380505,
+        0 4px 8px rgba(0, 0, 0, 0.8),
+        inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    }
+
     .chapter-btn.locked {
       background: linear-gradient(180deg, #222222 0%, #121212 55%, #080808 100%);
       border-color: #777;
@@ -178,7 +254,7 @@
       white-space: nowrap;
     }
 
-    /* Coming Soon Modal */
+    /* Info Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -243,10 +319,10 @@
     <div id="chapterList" class="chapter-list"></div>
   </main>
 
-  <!-- COMING SOON MODAL -->
+  <!-- MODAL -->
   <div id="comingSoonModal" class="modal-overlay hidden">
     <div class="modal-box">
-      <p class="modal-message">Más capítulos próximamente.</p>
+      <p id="modalMessage" class="modal-message">Más capítulos próximamente.</p>
       <button id="closeComingSoonBtn" class="modal-btn">Cerrar</button>
     </div>
   </div>
@@ -255,22 +331,32 @@
     const STORAGE_KEY = "voldy_pro_player_save";
     const HUB_ROUTE = "../index.html";
 
-    // Only Prólogo is active right now; future chapters can be added below
+    // Set available: true for chapters whose content exists; set available: false for upcoming chapters
     const CHAPTERS = [
       {
         id: "ReadyBookwormOne",
         aliases: ["ReadyBookwormOne", "prologo"],
         title: "Prólogo: Ready Bookworm One",
         href: "Prologo/ReadyBookwormOne.html",
-        rootPath: "chapters/Prologo/ReadyBookwormOne.html"
+        rootPath: "chapters/Prologo/ReadyBookwormOne.html",
+        available: true
+      },
+      {
+        id: "Capitulo1",
+        aliases: ["Capitulo1", "cap1"],
+        title: "Capítulo 1: Disparejos",
+        href: "Cap1/Capitulo1.html",
+        rootPath: "chapters/Cap1/Capitulo1.html",
+        available: true
+      },
+      {
+        id: "Capitulo2",
+        aliases: ["Capitulo2", "cap2"],
+        title: "Capítulo 2: Trivial",
+        href: "Cap2/Capitulo2.html",
+        rootPath: "chapters/Cap2/Capitulo2.html",
+        available: true
       }
-      // {
-      //   id: "Capitulo1",
-      //   aliases: ["Capitulo1", "cap1"],
-      //   title: "Capítulo 1",
-      //   href: "Cap1/Capitulo1.html",
-      //   rootPath: "chapters/Cap1/Capitulo1.html"
-      // }
     ];
 
     function encodeBase64User(username) {
@@ -312,6 +398,33 @@
       return chapter.aliases.some((alias) => readList.includes(alias));
     }
 
+    function normalizePath(value) {
+      return String(value || "")
+        .replace(/^\.?\//, "")
+        .replace(/^chapters\//i, "")
+        .toLowerCase();
+    }
+
+    function isChapterInProgress(chapter, currentChapterValue) {
+      if (!currentChapterValue) return false;
+      const normalizedCurrent = normalizePath(currentChapterValue);
+      if (!normalizedCurrent) return false;
+
+      const candidates = [
+        chapter.id,
+        chapter.href,
+        chapter.rootPath,
+        ...(chapter.aliases || [])
+      ].map(normalizePath);
+
+      return candidates.some(
+        (candidate) =>
+          candidate === normalizedCurrent ||
+          normalizedCurrent.endsWith("/" + candidate) ||
+          candidate.endsWith("/" + normalizedCurrent)
+      );
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const urlParams = new URLSearchParams(window.location.search);
       const hasUParam =
@@ -328,12 +441,20 @@
       const role = (saved && saved.role) || "Lector";
       const exp = (saved && typeof saved.exp === "number") ? saved.exp : 0;
       const readList = saved && Array.isArray(saved.chaptersRead) ? saved.chaptersRead : [];
+      const currentChapter = saved && saved.currentChapter ? saved.currentChapter : "";
 
       document.getElementById("displayUser").textContent = username;
       document.getElementById("displayRole").textContent = role;
       document.getElementById("displayExp").textContent = exp;
 
       const comingSoonModal = document.getElementById("comingSoonModal");
+      const modalMessage = document.getElementById("modalMessage");
+
+      function openModal(message) {
+        modalMessage.textContent = message;
+        comingSoonModal.classList.remove("hidden");
+      }
+
       document.getElementById("closeComingSoonBtn").addEventListener("click", () => {
         comingSoonModal.classList.add("hidden");
       });
@@ -350,32 +471,50 @@
       const listEl = document.getElementById("chapterList");
 
       CHAPTERS.forEach((chapter, index) => {
+        const isAvailable = chapter.available !== false;
+        const prevRead = index === 0 || isChapterRead(CHAPTERS[index - 1], readList);
         const alreadyRead = isChapterRead(chapter, readList);
-        const unlocked = index === 0 || isChapterRead(CHAPTERS[index - 1], readList);
+        const inProgress = !alreadyRead && isChapterInProgress(chapter, currentChapter);
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `chapter-btn ${unlocked ? "" : "locked"}`;
+
+        let statusText = "PRÓXIMAMENTE";
+        if (!isAvailable) {
+          btn.className = "chapter-btn locked";
+          statusText = "PRÓXIMAMENTE";
+        } else if (!prevRead) {
+          btn.className = "chapter-btn locked-prev";
+          statusText = "BLOQUEADO";
+        } else if (alreadyRead) {
+          btn.className = "chapter-btn";
+          statusText = "COMPLETADO";
+        } else if (inProgress) {
+          btn.className = "chapter-btn in-progress";
+          statusText = "EN CURSO";
+        } else {
+          btn.className = "chapter-btn unlocked";
+          statusText = "DESBLOQUEADO";
+        }
 
         const titleSpan = document.createElement("span");
         titleSpan.textContent = chapter.title;
 
         const statusSpan = document.createElement("span");
         statusSpan.className = "chapter-status";
-        if (alreadyRead) {
-          statusSpan.textContent = "COMPLETADO";
-        } else if (unlocked) {
-          statusSpan.textContent = "DISPONIBLE";
-        } else {
-          statusSpan.textContent = "PRÓXIMAMENTE";
-        }
+        statusSpan.textContent = statusText;
 
         btn.appendChild(titleSpan);
         btn.appendChild(statusSpan);
 
         btn.addEventListener("click", () => {
-          if (!unlocked) {
-            comingSoonModal.classList.remove("hidden");
+          if (!isAvailable) {
+            openModal("Más capítulos próximamente.");
+            return;
+          }
+
+          if (!prevRead) {
+            openModal(`Debes leer "${CHAPTERS[index - 1].title}" antes de desbloquear este capítulo.`);
             return;
           }
 

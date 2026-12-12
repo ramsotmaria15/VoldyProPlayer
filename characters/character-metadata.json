@@ -12,5 +12,33 @@
       "name": "Magnus Vespa",
       "job": "Pro Hunter jubilado",
       "image": "character-image/TioMagnusVespa.png"
+    },
+    {
+      "id": "toxen-vespa",
+      "chapter": 1,
+      "name": "Toxen Vespa",
+      "job": "Joker of all trades",
+      "image": "character-image/ToxenVespa.png"
+    },
+    {
+      "id": "aurelia-vespa",
+      "chapter": 1,
+      "name": "Aurelia Vespa",
+      "job": "Prof. de Historia del Arte",
+      "image": "character-image/AureliaVespa.png"
+    },
+    {
+      "id": "edric-vespa",
+      "chapter": 1,
+      "name": "Edric Vespa",
+      "job": "Banquero",
+      "image": "character-image/EdricVespa.png"
+    },
+    {
+      "id": "lynora-echo",
+      "chapter": 2,
+      "name": "Lynora y su perro Echo",
+      "job": "Pro Hunter",
+      "image": "character-image/LynoraEcho.png"
     }
   ]

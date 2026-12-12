@@ -1,0 +1,77 @@
+{
+  "character": {
+    "id": "594c9be5-b7a2-42d2-8b8a-aa934a9f396f",
+    "name": "Idle",
+    "prompt": "Small male elf, completely bald head, bare smooth scalp, shaved head, prominent pointed ears, wearing a snug green knit beanie, plain black t-shirt, blue jeans, black shoes.",
+    "size": {
+      "width": 48,
+      "height": 48
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "Voldy.png",
+    "cell_size": {
+      "width": 80,
+      "height": 80
+    },
+    "sheet_size": {
+      "width": 640,
+      "height": 400
+    },
+    "columns": 8,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "f71c791a-4427-41dc-a4f9-5b6df48cded8",
+        "direction": "south"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "f71c791a-4427-41dc-a4f9-5b6df48cded8",
+        "direction": "east"
+      },
+      {
+        "row": 3,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "f71c791a-4427-41dc-a4f9-5b6df48cded8",
+        "direction": "north"
+      },
+      {
+        "row": 4,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "f71c791a-4427-41dc-a4f9-5b6df48cded8",
+        "direction": "west"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-12-02T01:08:41.890201+00:00"
+}

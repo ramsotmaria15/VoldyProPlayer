@@ -470,12 +470,17 @@
       about: "sobrevoldy/sobre.html"
     };
 
-    // Only Prólogo is active right now; future chapters can be added below
+    // Published chapters in reading order; add new chapters here as they release
     const CHAPTERS = [
       {
         id: "ReadyBookwormOne",
         aliases: ["ReadyBookwormOne", "prologo"],
         rootPath: "chapters/Prologo/ReadyBookwormOne.html"
+      },
+      {
+        id: "Capitulo1",
+        aliases: ["Capitulo1", "cap1"],
+        rootPath: "chapters/Cap1/Capitulo1.html"
       }
       // {
       //   id: "Capitulo1",
@@ -512,8 +517,8 @@
           : Number(src.exp) || 0,
         currentChapter:
           typeof src.currentChapter === "string"
-            ? src.currentChapter
-            : defaultMetadata.currentChapter,
+            ? src.currentChapter.trim()
+            : "",
         chaptersRead: Array.isArray(src.chaptersRead)
           ? [...src.chaptersRead]
           : [],
@@ -575,8 +580,33 @@
       return chapter.aliases.some((alias) => readList.includes(alias));
     }
 
+    function findPublishedChapter(identifier) {
+      if (!identifier || typeof identifier !== "string") return null;
+      const clean = identifier.trim();
+      if (!clean) return null;
+
+      return (
+        CHAPTERS.find(
+          (ch) =>
+            ch.rootPath === clean ||
+            ch.id === clean ||
+            ch.aliases.includes(clean)
+        ) || null
+      );
+    }
+
+    /**
+     * 1. If the user has a currentChapter that is a published chapter and not yet marked read, open it.
+     * 2. Otherwise (no current read), open the next unread published chapter.
+     * 3. If no published chapters remain to be read, return null so "Más capítulos próximamente" is shown.
+     */
     function resolveContinueTarget(data) {
       const readList = Array.isArray(data.chaptersRead) ? data.chaptersRead : [];
+      const currentChapterObj = findPublishedChapter(data.currentChapter);
+
+      if (currentChapterObj && !isChapterRead(currentChapterObj, readList)) {
+        return currentChapterObj.rootPath;
+      }
 
       for (let i = 0; i < CHAPTERS.length; i++) {
         const ch = CHAPTERS[i];
@@ -585,7 +615,6 @@
         }
       }
 
-      // All currently available chapters have been read
       return null;
     }
 
@@ -654,9 +683,7 @@
           }
 
           latestData.username = currentUser;
-          if (latestData.currentChapter !== target) {
-            latestData.currentChapter = target;
-          }
+          latestData.currentChapter = target;
           saveData(latestData);
 
           navigateWithUser(target, currentUser);

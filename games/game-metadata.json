@@ -10,7 +10,14 @@
     "id": "memoria",
     "chapter": 1,
     "name": "Memoria con Voldy",
-    "game": "./chapters/Cap1/Memoria.html",
+    "game": "./chapters/Cap1/Memoriagame.html",
     "image": "game-image/memoria.png"
+  },
+  {
+    "id": "paseo",
+    "chapter": 2,
+    "name": "Pasea con Voldy",
+    "game": "./chapters/Cap2/Paseogame.html",
+    "image": "game-image/paseo.png"
   }
 ]
