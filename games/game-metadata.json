@@ -3,6 +3,7 @@
     "id": "intro",
     "chapter": 0,
     "name": "Intro",
+    "orientation": "landscape",
     "game": "./chapters/Prologo/RBWgame.html",
     "image": "game-image/intro.png"
   },
@@ -10,6 +11,7 @@
     "id": "memoria",
     "chapter": 1,
     "name": "Memoria con Voldy",
+    "orientation": "landscape",
     "game": "./chapters/Cap1/Memoriagame.html",
     "image": "game-image/memoria.png"
   },
@@ -17,6 +19,7 @@
     "id": "paseo",
     "chapter": 2,
     "name": "Pasea con Voldy",
+    "orientation": "portrait",
     "game": "./chapters/Cap2/Paseogame.html",
     "image": "game-image/paseo.png"
   }

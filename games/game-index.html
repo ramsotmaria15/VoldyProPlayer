@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Colección de Minijuegos - Voldy Pro Player</title>
   <!-- Retro Arcade Font -->
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@
       color: #fff6d6;
       font-family: "Press Start 2P", monospace;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -315,29 +316,69 @@
     .runner-overlay {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100dvh;
       background: #000000;
       z-index: 200;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
     .runner-bar {
       background: #0d0d0d;
       border-bottom: 2px solid #333;
-      padding: 10px 20px;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        6px
+        max(14px, env(safe-area-inset-left));
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 10px;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .runner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .runner-bar .modal-close-btn {
+      padding: 6px 10px;
+      font-size: 9px;
     }
 
     .runner-frame {
-      flex: 1;
+      flex: 1 1 0;
       width: 100%;
       height: 100%;
+      min-height: 0;
       border: none;
       background: #000000;
+      display: block;
+    }
+
+    /* Compact floating exit controls on mobile/fullscreen so the game gets 100% screen height */
+    @media (pointer: coarse), (max-height: 540px) {
+      .runner-bar {
+        position: fixed;
+        top: max(6px, env(safe-area-inset-top));
+        right: max(8px, env(safe-area-inset-right));
+        width: auto;
+        background: rgba(13, 13, 13, 0.85);
+        border: 2px solid #ffe28a;
+        border-radius: 6px;
+        padding: 4px 6px;
+        z-index: 210;
+      }
+
+      .runner-title-wrap {
+        display: none;
+      }
     }
 
     .hidden {
@@ -381,10 +422,19 @@
   <!-- INLINE GAME RUNNER (When launched inside games/game-index.html) -->
   <div id="runnerOverlay" class="runner-overlay hidden">
     <div class="runner-bar">
-      <span>Minijuego: <span id="runnerTitle" class="stat-highlight"></span></span>
-      <button id="exitRunnerBtn" class="modal-close-btn">Salir</button>
+      <span class="runner-title-wrap">Minijuego: <span id="runnerTitle" class="stat-highlight"></span></span>
+      <div class="runner-actions">
+        <button id="fullscreenRunnerBtn" class="modal-close-btn" title="Pantalla completa">⛶</button>
+        <button id="exitRunnerBtn" class="modal-close-btn">Salir</button>
+      </div>
     </div>
-    <iframe id="runnerFrame" class="runner-frame" title="Minijuego"></iframe>
+    <iframe
+      id="runnerFrame"
+      class="runner-frame"
+      title="Minijuego"
+      allow="fullscreen; autoplay"
+      allowfullscreen
+    ></iframe>
   </div>
 
   <script>
@@ -475,6 +525,65 @@
       return Boolean(unlockedById || unlockedByChapter);
     }
 
+    function isMobileOrTouchDevice() {
+      const ua = navigator.userAgent || "";
+      const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
+      const iPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+      const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      return mobileUA || iPadOS || coarse;
+    }
+
+    function getTargetOrientation(game) {
+      if (!game || !game.orientation) return "landscape";
+      const val = String(game.orientation).toLowerCase().trim();
+      if (val === "portrait" || val === "landscape" || val === "any") {
+        return val;
+      }
+      return "landscape";
+    }
+
+    async function enterFullscreenAndLockOrientation(game) {
+      const runnerOverlay = document.getElementById("runnerOverlay");
+      const targetOrientation = getTargetOrientation(game);
+
+      try {
+        const fsTarget = runnerOverlay || document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (fsTarget.requestFullscreen) {
+            await fsTarget.requestFullscreen({ navigationUI: "hide" });
+          } else if (fsTarget.webkitRequestFullscreen) {
+            fsTarget.webkitRequestFullscreen();
+          }
+        }
+      } catch (e) {
+        // iOS Safari or restricted webviews may ignore requestFullscreen
+      }
+
+      if (targetOrientation !== "any" && screen.orientation && typeof screen.orientation.lock === "function") {
+        try {
+          await screen.orientation.lock(targetOrientation);
+        } catch (e) {
+          // Fallback handled inside the game's rotation prompt overlay
+        }
+      }
+    }
+
+    async function exitFullscreenAndUnlockOrientation() {
+      if (screen.orientation && typeof screen.orientation.unlock === "function") {
+        try {
+          screen.orientation.unlock();
+        } catch (e) {}
+      }
+
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
     function openGameModal(game) {
       selectedGame = game;
       const modal = document.getElementById("gameModal");
@@ -503,8 +612,14 @@
       url.searchParams.set("u", encodeBase64User(activeUsername));
 
       runnerTitle.textContent = game.name;
-      runnerFrame.src = url.toString();
       runnerOverlay.classList.remove("hidden");
+
+      // Must be called immediately inside the user click gesture
+      if (isMobileOrTouchDevice()) {
+        enterFullscreenAndLockOrientation(game);
+      }
+
+      runnerFrame.src = url.toString();
     }
 
     function closeGameRunner() {
@@ -513,6 +628,7 @@
       const runnerFrame = document.getElementById("runnerFrame");
       runnerFrame.src = "";
       runnerOverlay.classList.add("hidden");
+      exitFullscreenAndUnlockOrientation();
     }
 
     function handleGameWon() {
@@ -576,6 +692,12 @@
         const gameToLaunch = selectedGame;
         closeGameModal();
         launchGameInline(gameToLaunch);
+      });
+
+      document.getElementById("fullscreenRunnerBtn").addEventListener("click", () => {
+        if (activeGame) {
+          enterFullscreenAndLockOrientation(activeGame);
+        }
       });
 
       document.getElementById("exitRunnerBtn").addEventListener("click", closeGameRunner);
