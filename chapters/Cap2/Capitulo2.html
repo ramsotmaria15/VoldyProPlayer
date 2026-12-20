@@ -596,8 +596,8 @@ body {
     display: none;
 }
 
-/* Show prompt when device is in horizontal (landscape) mode */
-@media screen and (orientation: landscape) {
+/* Show prompt ONLY on touch/mobile devices in horizontal (landscape) mode */
+@media screen and (hover: none) and (pointer: coarse) and (orientation: landscape) {
 
     #external-game-frame {
         visibility: hidden;
@@ -660,32 +660,17 @@ body {
     }
 })();
 
-function tryPortrait() {
-
+async function tryPortrait() {
     const shell = document.getElementById(&quot;game-shell&quot;);
+    if (!shell || !shell.requestFullscreen) return;
 
-    if (!shell) return;
-
-    if (shell.requestFullscreen) {
-
-        shell.requestFullscreen()
-            .then(() =&gt; {
-
-                if (
-                    screen.orientation &amp;&amp;
-                    screen.orientation.lock
-                ) {
-                    return screen.orientation.lock(&quot;portrait&quot;);
-                }
-
-            })
-            .catch(error =&gt; {
-                console.log(
-                    &quot;Fullscreen or portrait lock unavailable:&quot;,
-                    error
-                );
-            });
-
+    try {
+        await shell.requestFullscreen();
+        if (screen.orientation &amp;&amp; typeof screen.orientation.lock === &quot;function&quot;) {
+            await screen.orientation.lock(&quot;portrait&quot;).catch(() =&gt; {});
+        }
+    } catch (error) {
+        console.log(&quot;Fullscreen unavailable:&quot;, error);
     }
 }
 &lt;/script&gt;</tw-passagedata><tw-passagedata pid="2" name="Victory" tags="" position="200,400" size="100,100">&lt;div id=&quot;portrait-prompt&quot; class=&quot;portrait-prompt&quot; hidden&gt;
