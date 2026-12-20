@@ -1,0 +1,2693 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>¡Limpiar el Dungeon!</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --app-height: 100dvh;
+  --bg-void: #000000;
+  --panel-dark: #0d0d0d;
+  --panel-surface: #0b0b0b;
+  --modal-bg: #111111;
+  --ink-cream: #fff6d6;
+  --ink-muted: #d6c9a3;
+  --gold-border: #ffe28a;
+  --subtle-border: #2b2b2b;
+  --accent-orange: #ff9d2e;
+  --accent-rust: #c9510c;
+  --accent-deep: #8a2c04;
+  --accent-shadow: #4d1600;
+  --text-shadow-arcade: 2px 2px 0 #3d1200;
+  --card-glow: rgba(255, 157, 46, 0.28);
+  --pill-bg: #17140e;
+  --fail-red: #ff4d4d;
+  --match-green: #4ade80;
+  --font-arcade: "Press Start 2P", monospace;
+  --font-readable: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: var(--app-height);
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-void);
+  color: var(--ink-cream);
+  font-family: var(--font-arcade);
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
+.poem {
+  white-space: pre-line;
+}
+
+.readable-text {
+  font-family: var(--font-readable);
+  color: var(--ink-cream);
+  line-height: 1.62;
+  font-weight: 400;
+}
+
+button {
+  font-family: var(--font-arcade);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 100ms ease, background-color 150ms ease, opacity 150ms ease, box-shadow 150ms ease, filter 140ms ease, border-color 140ms ease;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--gold-border);
+  outline-offset: 2px;
+}
+
+/* =================================
+   SHARED ARCADE BUTTONS
+================================= */
+
+.arcade-btn {
+  border: 2px solid var(--gold-border);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 55%, var(--accent-deep) 100%);
+  color: var(--ink-cream);
+  text-shadow: var(--text-shadow-arcade);
+  box-shadow:
+    0 4px 0 var(--accent-shadow),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.arcade-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.arcade-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--accent-shadow);
+}
+
+.arcade-btn:disabled {
+  background: #242424;
+  border-color: #555555;
+  color: #777777;
+  text-shadow: none;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* =================================
+   PORTRAIT ROTATION PROMPT
+================================= */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+  touch-action: auto;
+}
+
+.rotate-overlay {
+  z-index: 20000;
+  background: rgba(0, 0, 0, 0.95);
+}
+
+.rotate-card {
+  position: relative;
+  width: min(500px, 100%);
+  max-height: calc(var(--app-height) - 16px);
+  overflow-y: auto;
+  background: var(--modal-bg);
+  color: var(--ink-cream);
+  border: 3px solid var(--gold-border);
+  border-radius: 10px;
+  box-shadow:
+    0 0 28px var(--card-glow),
+    0 20px 45px rgba(0, 0, 0, 0.85);
+  padding: clamp(18px, 3.2vw, 30px) clamp(18px, 3.6vw, 28px) 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: clamp(12px, 2vh, 18px);
+  animation: appear 0.2s ease-out;
+}
+
+.rotate-glyph {
+  align-self: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 8px;
+  background: var(--pill-bg);
+  border: 2px solid var(--gold-border);
+  color: var(--accent-orange);
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rotate-title {
+  font-family: var(--font-arcade);
+  color: var(--accent-orange);
+  font-size: clamp(14px, 2.5vh, 19px);
+  line-height: 1.45;
+  text-shadow: var(--text-shadow-arcade);
+  text-align: center;
+}
+
+.rotate-text {
+  font-family: var(--font-readable);
+  color: var(--ink-cream);
+  font-size: clamp(14.5px, 2.2vh, 16.5px);
+  line-height: 1.62;
+  font-weight: 400;
+  text-align: left;
+  width: 100%;
+}
+
+/* =================================
+   INITIAL WELCOME SCREEN
+================================= */
+
+#start-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(3px);
+  z-index: 10000;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  overflow-y: auto;
+  touch-action: auto;
+}
+
+#start-window {
+  position: relative;
+  width: min(500px, 100%);
+  max-height: calc(var(--app-height) - 20px);
+  background: var(--modal-bg);
+  color: var(--ink-cream);
+  border: 3px solid var(--gold-border);
+  border-radius: 10px;
+  padding: clamp(18px, 3.2vw, 30px) clamp(18px, 3.6vw, 28px) 22px;
+  text-align: left;
+  box-shadow:
+    0 0 28px var(--card-glow),
+    0 20px 45px rgba(0, 0, 0, 0.85);
+  animation: appear 0.2s ease-out;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(10px, 1.8vh, 16px);
+  overflow-y: auto;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#start-phoenix {
+  width: clamp(86px, 19vh, 144px);
+  height: clamp(86px, 19vh, 144px);
+  object-fit: contain;
+  flex-shrink: 0;
+  align-self: center;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+}
+
+#intro-slide-animation {
+  display: none;
+  position: relative;
+  width: min(380px, 100%);
+  height: clamp(128px, 23vh, 174px);
+  align-self: center;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+
+#intro-anim-baskets {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 2;
+}
+
+.intro-mini-basket {
+  width: clamp(40px, 7.5vw, 48px);
+  height: clamp(40px, 7.5vw, 48px);
+  background-color: rgba(5, 5, 5, 0.75);
+  border: 2px solid var(--subtle-border);
+  border-radius: 6px;
+  background-size: 76% 76%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.intro-mini-basket.basket-purple {
+  background-image: url('icons/bin_purple.png');
+}
+
+.intro-mini-basket.basket-red {
+  background-image: url('icons/bin_red.png');
+}
+
+.intro-mini-basket.basket-yellow {
+  background-image: url('icons/bin_yellow.png');
+}
+
+.intro-mini-basket.basket-gray {
+  background-image: url('icons/bin_gray.png');
+}
+
+.intro-mini-basket.highlight {
+  border-color: var(--gold-border);
+  transform: scale(1.08);
+  box-shadow: 0 0 10px rgba(255, 226, 138, 0.45);
+}
+
+#intro-anim-potion {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  transform-origin: center center;
+  z-index: 4;
+  pointer-events: none;
+}
+
+#intro-anim-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 26px;
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.85));
+}
+
+#start-window h1 {
+  font-family: var(--font-arcade);
+  color: var(--accent-orange);
+  font-size: clamp(14px, 2.5vh, 19px);
+  line-height: 1.45;
+  text-shadow: var(--text-shadow-arcade);
+  text-align: center;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+#intro-text {
+  font-family: var(--font-readable);
+  color: var(--ink-cream);
+  font-size: clamp(14px, 2.1vh, 16px);
+  line-height: 1.62;
+  font-weight: 400;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  flex: 1;
+  min-height: 70px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow-y: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* INTRO NAVIGATION */
+
+#intro-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  width: 100%;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+#prev-intro,
+#next-intro {
+  width: 60px;
+  height: 44px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+#start-button {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: clamp(11px, 1.8vh, 13px);
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+#intro-counter {
+  margin-top: 2px;
+  font-family: var(--font-arcade);
+  font-size: 10px;
+  color: var(--gold-border);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* =================================
+   MAIN PAGE LAYOUT
+================================= */
+
+#game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(110px, 14vw, 172px);
+  grid-template-rows: minmax(0, 1fr) clamp(92px, 13.5vh, 114px);
+  width: 100%;
+  height: 100%;
+  height: var(--app-height);
+  overflow: hidden;
+  background: var(--panel-dark);
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* =================================
+   GAME AREA
+================================= */
+
+#game-area {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--gold-border);
+  border-radius: 10px;
+  margin: clamp(6px, 1vh, 10px) clamp(4px, 0.8vw, 8px) clamp(4px, 0.8vh, 8px) clamp(6px, 1vh, 10px);
+  background-color: var(--bg-void);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.42)), url('background/snow.png');
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+}
+
+/* =================================
+   DRAGGABLE ITEMS
+================================= */
+
+.item {
+  position: absolute;
+  width: clamp(38px, 5.5vw, 70px);
+  height: clamp(38px, 5.5vw, 70px);
+  object-fit: contain;
+  cursor: grab;
+  touch-action: none;
+  transition: none;
+  z-index: 5;
+}
+
+.item.dragging {
+  cursor: grabbing;
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 12px #00ffff);
+  z-index: 9999;
+}
+
+/* =================================
+   RIGHT-SIDE BASKET PANEL
+================================= */
+
+#basket-container {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: clamp(8px, 1.4vh, 14px) clamp(6px, 1vw, 10px);
+  margin: clamp(6px, 1vh, 10px) clamp(6px, 1vh, 10px) clamp(4px, 0.8vh, 8px) 0;
+  gap: clamp(6px, 1.4vh, 14px);
+  background: linear-gradient(180deg, #141414 0%, var(--panel-surface) 100%);
+  border: 2px solid var(--subtle-border);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  z-index: 10;
+}
+
+.basket {
+  position: relative;
+  width: clamp(54px, 7.6vw, 96px);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  background-color: #050505;
+  border: 2px solid var(--subtle-border);
+  border-radius: 8px;
+  background-size: 76% 76%;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.8),
+    inset 0 0 10px rgba(0, 0, 0, 0.7);
+  transition: filter 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.basket-purple {
+  background-image: url('icons/bin_purple.png');
+}
+
+.basket-red {
+  background-image: url('icons/bin_red.png');
+}
+
+.basket-yellow {
+  background-image: url('icons/bin_yellow.png');
+}
+
+.basket-gray {
+  background-image: url('icons/bin_gray.png');
+}
+
+.basket.highlight {
+  border-color: var(--gold-border);
+  transform: scale(1.05);
+  box-shadow:
+    0 0 14px rgba(255, 157, 46, 0.5),
+    0 4px 0 rgba(0, 0, 0, 0.8);
+  filter: drop-shadow(0 0 10px rgba(255, 226, 138, 0.45));
+}
+
+/* =================================
+   MC DIALOGUE BANNER
+================================= */
+
+#character-banner {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: auto;
+  height: auto;
+  margin: 0 clamp(6px, 1vh, 10px) clamp(6px, 1vh, 10px) clamp(6px, 1vh, 10px);
+  background: linear-gradient(180deg, #141414 0%, var(--panel-surface) 100%);
+  border: 2px solid var(--subtle-border);
+  border-radius: 10px;
+  padding: clamp(8px, 1.3vh, 14px) clamp(12px, 1.8vw, 20px);
+  padding-right: 250px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  z-index: 1;
+}
+
+.banner-avatar-stage {
+  width: clamp(56px, 8.5vh, 78px);
+  height: clamp(56px, 8.5vh, 78px);
+  flex-shrink: 0;
+  background: #050505;
+  border: 2px solid var(--gold-border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4px;
+}
+
+#mc-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.banner-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.banner-kicker {
+  font-family: var(--font-arcade);
+  font-size: clamp(8px, 1vh, 9.5px);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+  text-shadow: var(--text-shadow-arcade);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#mc-dialogue {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--font-arcade);
+  font-size: clamp(9.5px, 1.35vh, 12px);
+  font-weight: 400;
+  color: var(--ink-cream);
+  line-height: 1.45;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* =================================
+   BOTTOM RIGHT ACTION BUTTONS
+================================= */
+
+#action-buttons {
+  position: fixed;
+  right: max(clamp(16px, 2vw, 24px), calc(env(safe-area-inset-right) + 12px));
+  bottom: max(clamp(14px, 2.2vh, 22px), calc(env(safe-area-inset-bottom) + 12px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 400;
+}
+
+#finish-exam-button {
+  min-height: clamp(40px, 5.5vh, 48px);
+  padding: 8px 14px;
+  font-size: clamp(8.5px, 1.25vh, 10.5px);
+  line-height: 1.3;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+#help-button {
+  width: clamp(42px, 5.8vh, 50px);
+  height: clamp(42px, 5.8vh, 50px);
+  padding: 0;
+  font-size: clamp(14px, 1.9vh, 17px);
+  flex-shrink: 0;
+}
+
+/* =================================
+   CUSTOM HELP WINDOW
+================================= */
+
+#help-window {
+  display: none;
+  position: fixed;
+  right: max(clamp(14px, 2vw, 24px), calc(env(safe-area-inset-right) + 10px));
+  bottom: max(clamp(72px, 12vh, 112px), calc(env(safe-area-inset-bottom) + 64px));
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(76vh, calc(var(--app-height) - 96px));
+  overflow-y: auto;
+  background: var(--modal-bg);
+  border: 3px solid var(--gold-border);
+  border-radius: 10px;
+  padding: clamp(16px, 2.5vw, 22px);
+  box-shadow:
+    0 0 28px var(--card-glow),
+    0 20px 45px rgba(0, 0, 0, 0.85);
+  z-index: 500;
+  color: var(--ink-cream);
+  animation: appear 0.2s ease-out;
+}
+
+#help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--accent-orange);
+  font-family: var(--font-arcade);
+  font-size: clamp(12px, 2vh, 15px);
+  line-height: 1.4;
+  text-shadow: var(--text-shadow-arcade);
+}
+
+#help-close {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--gold-border);
+  border-radius: 5px;
+  background: #1a1a1a;
+  color: var(--ink-cream);
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#help-close:hover {
+  background: var(--accent-rust);
+  transform: translateY(-1px);
+}
+
+#help-content {
+  font-family: var(--font-readable);
+  font-size: clamp(13.5px, 1.9vh, 15px);
+  line-height: 1.6;
+  color: var(--ink-cream);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#help-content p {
+  margin: 8px 0;
+}
+
+#help-content strong {
+  color: var(--gold-border);
+  font-weight: 600;
+}
+
+/* =================================
+   EXAM RESULTS WINDOW
+================================= */
+
+#game-over {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(3px);
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  text-align: left;
+  color: var(--ink-cream);
+  overflow-y: auto;
+}
+
+#results-window {
+  width: min(500px, 100%);
+  max-height: calc(var(--app-height) - 20px);
+  overflow-y: auto;
+  background: var(--modal-bg);
+  color: var(--ink-cream);
+  border: 3px solid var(--gold-border);
+  border-radius: 10px;
+  padding: clamp(18px, 3.2vw, 30px) clamp(18px, 3.6vw, 28px) 22px;
+  box-shadow:
+    0 0 28px var(--card-glow),
+    0 20px 45px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(12px, 2vh, 16px);
+  animation: appear 0.2s ease-out;
+}
+
+#result-visual-img {
+  width: clamp(86px, 19vh, 144px);
+  height: clamp(86px, 19vh, 144px);
+  object-fit: contain;
+  align-self: center;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+}
+
+#result-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+#result-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-border);
+  font-size: clamp(16px, 2.8vh, 22px);
+  line-height: 1;
+}
+
+#result-title {
+  width: auto;
+  color: var(--accent-orange);
+  font-family: var(--font-arcade);
+  font-size: clamp(14px, 2.5vh, 19px);
+  line-height: 1.45;
+  text-shadow: var(--text-shadow-arcade);
+  text-align: center;
+  margin: 0;
+}
+
+#result-message {
+  width: 100%;
+  font-family: var(--font-readable);
+  color: var(--ink-cream);
+  font-size: clamp(14.5px, 2.2vh, 16.5px);
+  line-height: 1.62;
+  font-weight: 400;
+  text-align: left;
+  margin: 0;
+}
+
+#result-score {
+  width: 100%;
+  background: var(--panel-surface);
+  border: 2px solid var(--gold-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: var(--font-arcade);
+  font-size: clamp(13px, 2.2vh, 16px);
+  line-height: 1.5;
+  color: var(--match-green);
+  text-align: center;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#game-over.failed #result-score {
+  color: var(--fail-red);
+}
+
+#results-window button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: clamp(11px, 1.8vh, 13px);
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+#retry-button,
+#continue-button {
+  display: none;
+}
+
+/* =====================================================================
+   UNIVERSAL MOBILE LANDSCAPE MODE (ANY SCREEN SIZE / ASPECT RATIO)
+   ===================================================================== */
+
+body.mobile-landscape-mode {
+  padding: 0;
+}
+
+body.mobile-landscape-mode #game-layout {
+  width: 100%;
+  height: 100%;
+  height: var(--app-height);
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(58px, 11vw, 76px);
+  grid-template-rows: minmax(0, 1fr) clamp(50px, 17vh, 70px);
+  padding:
+    max(2px, env(safe-area-inset-top))
+    max(6px, env(safe-area-inset-right))
+    max(2px, env(safe-area-inset-bottom))
+    max(6px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+
+body.mobile-landscape-mode #game-area {
+  min-width: 0;
+  min-height: 0;
+  margin: 4px 4px 3px 4px;
+  border-radius: 8px;
+}
+
+body.mobile-landscape-mode #basket-container {
+  padding: 4px 3px;
+  margin: 4px 4px 3px 0;
+  gap: clamp(3px, 0.8vh, 6px);
+  justify-content: space-evenly;
+  align-items: center;
+  min-height: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+body.mobile-landscape-mode .basket {
+  width: clamp(32px, 11vh, 46px);
+  max-width: 100%;
+  border-radius: 6px;
+  flex-shrink: 1;
+}
+
+body.mobile-landscape-mode .item {
+  width: clamp(30px, 9.5vh, 46px);
+  height: clamp(30px, 9.5vh, 46px);
+}
+
+body.mobile-landscape-mode .item[alt="Snowman"] {
+  width: clamp(58px, 20vh, 92px) !important;
+  height: clamp(58px, 20vh, 92px) !important;
+}
+
+body.mobile-landscape-mode .item[alt="Tree"] {
+  width: clamp(96px, 30vh, 155px) !important;
+  height: clamp(134px, 54vh, 220px) !important;
+}
+
+body.mobile-landscape-mode #character-banner {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  margin: 0 4px 4px 4px;
+  padding: 4px clamp(150px, 26vw, 185px) 4px 8px;
+  gap: 8px;
+  min-height: 0;
+  border-radius: 8px;
+  overflow: visible;
+  position: relative;
+  z-index: 5;
+}
+
+body.mobile-landscape-mode .banner-avatar-stage {
+  width: clamp(36px, 11vh, 52px);
+  height: clamp(36px, 11vh, 52px);
+  border-radius: 6px;
+}
+
+body.mobile-landscape-mode .banner-kicker {
+  font-size: clamp(6.5px, 1.9vh, 8px);
+}
+
+body.mobile-landscape-mode #mc-dialogue {
+  font-size: clamp(8px, 2.2vh, 10.5px);
+  line-height: 1.25;
+  overflow-y: auto;
+}
+
+body.mobile-landscape-mode #action-buttons {
+  right: max(12px, calc(env(safe-area-inset-right) + 10px));
+  bottom: max(9px, calc(env(safe-area-inset-bottom) + 6px));
+  gap: 6px;
+}
+
+body.mobile-landscape-mode #finish-exam-button {
+  min-height: clamp(32px, 8.5vh, 38px);
+  height: clamp(32px, 8.5vh, 38px);
+  padding: 5px 8px;
+  font-size: clamp(7px, 1.9vh, 8.5px);
+}
+
+body.mobile-landscape-mode #help-button {
+  width: clamp(32px, 8.5vh, 38px);
+  height: clamp(32px, 8.5vh, 38px);
+  font-size: clamp(11px, 2.8vh, 14px);
+}
+
+body.mobile-landscape-mode #help-window {
+  right: max(12px, calc(env(safe-area-inset-right) + 10px));
+  bottom: max(52px, calc(env(safe-area-inset-bottom) + 46px));
+  max-height: calc(var(--app-height) - 64px);
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+body.mobile-landscape-mode #help-header {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+body.mobile-landscape-mode #help-content {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* Modals in mobile landscape */
+body.mobile-landscape-mode #start-screen,
+body.mobile-landscape-mode #game-over {
+  padding:
+    max(6px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+}
+
+body.mobile-landscape-mode #start-window,
+body.mobile-landscape-mode #results-window {
+  width: min(620px, 94vw);
+  max-height: calc(var(--app-height) - 12px);
+  border-radius: 8px;
+  padding: clamp(10px, 2.6vh, 18px) clamp(14px, 3vw, 24px);
+  gap: clamp(6px, 1.6vh, 12px);
+}
+
+body.mobile-landscape-mode #start-phoenix,
+body.mobile-landscape-mode #result-visual-img {
+  width: clamp(44px, 14vh, 72px);
+  height: clamp(44px, 14vh, 72px);
+}
+
+body.mobile-landscape-mode #intro-slide-animation {
+  height: clamp(92px, 26vh, 124px);
+}
+
+body.mobile-landscape-mode .intro-mini-basket {
+  width: clamp(34px, 10vh, 44px);
+  height: clamp(34px, 10vh, 44px);
+}
+
+body.mobile-landscape-mode #start-window h1,
+body.mobile-landscape-mode #result-title {
+  font-size: clamp(11px, 3vh, 15px);
+}
+
+body.mobile-landscape-mode #intro-text,
+body.mobile-landscape-mode #result-message {
+  font-size: clamp(12px, 3.1vh, 14.5px);
+  line-height: 1.42;
+  min-height: 36px;
+}
+
+body.mobile-landscape-mode #intro-navigation {
+  gap: 8px;
+  margin-top: 2px;
+}
+
+body.mobile-landscape-mode #prev-intro,
+body.mobile-landscape-mode #next-intro,
+body.mobile-landscape-mode #start-button,
+body.mobile-landscape-mode #results-window button {
+  min-height: clamp(32px, 8.5vh, 40px);
+  height: clamp(32px, 8.5vh, 40px);
+  font-size: clamp(10px, 2.5vh, 12px);
+  padding: 6px 12px;
+}
+
+body.mobile-landscape-mode #intro-counter {
+  margin-top: 0;
+  font-size: 9px;
+}
+
+body.mobile-landscape-mode #result-score {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+/* =================================
+   MOBILE ADJUSTMENTS (FALLBACK)
+================================= */
+
+@media (max-width: 600px) and (orientation: portrait) {
+
+#game-layout {
+  grid-template-columns: minmax(0, 1fr) 74px;
+  grid-template-rows: minmax(0, 1fr) 78px;
+}
+
+#game-area {
+  margin: 6px 4px 4px 6px;
+  border-radius: 8px;
+}
+
+#basket-container {
+  padding: 6px 4px;
+  margin: 6px 6px 4px 0;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+.basket {
+  width: clamp(42px, 11.5vw, 58px);
+  border-radius: 6px;
+}
+
+#character-banner {
+  margin: 0 6px 6px 6px;
+  padding: 6px 10px;
+  padding-right: 176px;
+  gap: 8px;
+  border-radius: 8px;
+}
+
+.banner-avatar-stage {
+  width: 50px;
+  height: 50px;
+  border-radius: 6px;
+}
+
+.banner-kicker {
+  font-size: 7px;
+}
+
+#mc-dialogue {
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+#action-buttons {
+  right: 10px;
+  bottom: 10px;
+  gap: 6px;
+}
+
+#finish-exam-button {
+  min-height: 36px;
+  padding: 6px 9px;
+  font-size: 7.5px;
+}
+
+#help-button {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+}
+
+#help-window {
+  right: 10px;
+  bottom: 66px;
+}
+
+.item {
+  width: clamp(38px, 9vw, 52px);
+  height: clamp(38px, 9vw, 52px);
+}
+
+#start-window {
+  padding: 18px;
+  width: min(95%, 500px);
+}
+
+#start-phoenix {
+  width: 90px;
+  height: 90px;
+}
+
+#intro-text {
+  font-size: 14.5px;
+}
+
+#intro-navigation {
+  gap: 10px;
+}
+
+}
+
+@media (max-width: 400px) {
+
+#finish-exam-button {
+  padding: 6px 7px;
+  font-size: 7px;
+}
+
+#action-buttons {
+  gap: 5px;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<!-- Portrait Rotation Prompt -->
+<div class="modal-overlay rotate-overlay" id="rotateOverlay" hidden>
+  <section
+    class="rotate-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="rotateTitle"
+  >
+    <div class="rotate-glyph" aria-hidden="true">↻</div>
+
+    <h2 id="rotateTitle" class="rotate-title">Gira tu dispositivo</h2>
+
+    <p class="rotate-text readable-text">
+      Este juego en móvil está diseñado para jugarse en horizontal. Gira tu teléfono o tablet de lado para continuar.
+    </p>
+  </section>
+</div>
+
+<!-- =================================
+     INITIAL WELCOME WINDOW
+================================= -->
+
+<div id="start-screen">
+
+  <div id="start-window" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+
+    <img
+      src="icons/phoenix.png"
+      alt="Phoenix"
+      id="start-phoenix"
+    >
+
+    <div id="intro-slide-animation" aria-hidden="true">
+
+      <img
+        src="icons/potion-dead.png"
+        alt=""
+        id="intro-anim-potion"
+      >
+
+      <div id="intro-anim-baskets">
+        <div class="intro-mini-basket basket-gray"></div>
+        <div class="intro-mini-basket basket-yellow"></div>
+        <div class="intro-mini-basket basket-red"></div>
+        <div id="intro-basket-purple" class="intro-mini-basket basket-purple"></div>
+      </div>
+
+      <svg id="intro-anim-cursor" viewBox="0 0 24 28">
+        <path
+          d="M3 2 L3 21 L8.5 16.5 L12.5 25 L16 23.5 L12 15 L18.5 15 Z"
+          fill="#fff6d6"
+          stroke="#111111"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+    </div>
+
+    <h1 id="intro-title">¡Hola, amigo!</h1>
+
+    <p id="intro-text" class="poem readable-text"></p>
+
+    <div id="intro-navigation">
+
+      <button id="prev-intro" class="arcade-btn" aria-label="Página anterior" disabled>←</button>
+
+      <button id="next-intro" class="arcade-btn" aria-label="Página siguiente">→</button>
+
+      <button id="start-button" class="arcade-btn" style="display:none;">
+        Comenzar prueba
+      </button>
+
+    </div>
+
+    <div id="intro-counter"></div>
+
+  </div>
+
+</div>
+
+<!-- =================================
+     MAIN GAME
+================================= -->
+
+<div id="game-layout">
+
+  <div id="game-area">
+
+    <!-- PURPLE OBJECTS -->
+
+    <img src="icons/potion-dead.png" class="item"
+         data-category="purple" data-magic="true"
+         style="top: 80%; left: 5%;" alt="Potion">
+
+    <img src="icons/magic-jewel.png" class="item"
+         data-category="purple" data-magic="true"
+         style="top: 88%; left: 60%;" alt="Jewel">
+
+    <img src="icons/potion-love.png" class="item"
+         data-category="purple" data-magic="true"
+         style="top: 85%; left: 90%;" alt="Love Potion">
+
+    <img src="icons/magic-gloves.png" class="item"
+         data-category="purple" data-magic="true"
+         style="top: 80%; left: 50%;" alt="Gloves">
+
+    <!-- RED OBJECTS -->
+
+    <img src="icons/bear-skin.png" class="item"
+         data-category="red" data-magic="true"
+         style="top: 70%; left: 15%;" alt="Skin rug">
+
+    <img src="icons/bear-bone.png" class="item"
+         data-category="red" data-magic="true"
+         style="top: 78%; left: 55%;" alt="Bear bone">
+
+    <img src="icons/sword.png" class="item"
+         data-category="red" data-magic="false"
+         style="top: 65%; left: 25%;" alt="Sword">
+
+    <img src="icons/book-fire.png" class="item"
+         data-category="red" data-magic="true"
+         style="top: 80%; left: 80%;" alt="Book Fire">
+
+    <!-- YELLOW OBJECTS -->
+
+    <img src="icons/christmas-sock.png" class="item"
+         data-category="yellow" data-magic="true"
+         style="top: 34%; left: 69%;" alt="Christmas sock">
+
+    <img src="icons/shield.png" class="item"
+         data-category="yellow" data-magic="true"
+         style="top: 64%; left: 80%;" alt="Shield">
+
+    <img src="icons/amulet.png" class="item"
+         data-category="yellow" data-magic="true"
+         style="top: 84%; left: 70%;" alt="Amulet">
+
+    <img src="icons/tint.png" class="item"
+         data-category="yellow" data-magic="true"
+         style="top: 60%; left: 39%;" alt="Tint">
+
+    <!-- GRAY OBJECTS -->
+
+    <img src="icons/ponche-crema.png" class="item"
+         data-category="gray" data-magic="false"
+         style="top: 85%; left: 20%;" alt="Ponche crema">
+
+    <img src="icons/panettone.png" class="item"
+         data-category="gray" data-magic="false"
+         style="top: 70%; left: 30%;" alt="Panettone">
+
+    <img src="icons/backpack.png" class="item"
+         data-category="gray" data-magic="false"
+         style="top: 48%; left: 50%;" alt="Backpack">
+
+    <img src="icons/keys.png" class="item"
+         data-category="gray" data-magic="false"
+         style="top: 45%; left: 30%;" alt="Keys">
+
+    <!-- OBJECTS THAT BELONG IN NO BASKET -->
+
+    <img src="icons/snowman.png" class="item"
+         data-category="none" data-magic="false"
+         style="top: 60%; left: 90%; width: 120px; height: 120px;"
+         alt="Snowman">
+
+    <img src="icons/ice-covered-bush.png" class="item"
+         data-category="none" data-magic="false"
+         style="top: 71%; left: 72%;"
+         alt="Ice-covered bush">
+
+    <img src="icons/rock.png" class="item"
+         data-category="none" data-magic="false"
+         style="top: 85%; left: 35%;"
+         alt="Rock">
+
+    <img src="icons/tree.png" class="item"
+         data-category="none" data-magic="false"
+         style="top: 20%; right: 84%; width: 240px; height: 380px;"
+         alt="Tree">
+
+  </div>
+
+  <!-- CLASSIFICATION BASKETS -->
+
+  <div id="basket-container" aria-label="Contenedores de clasificación">
+
+    <div class="basket basket-purple"
+         data-category="purple"></div>
+
+    <div class="basket basket-red"
+         data-category="red"></div>
+
+    <div class="basket basket-yellow"
+         data-category="yellow"></div>
+
+    <div class="basket basket-gray"
+         data-category="gray"></div>
+
+  </div>
+
+  <!-- MC DIALOGUE BANNER -->
+
+  <div id="character-banner">
+
+    <div class="banner-avatar-stage">
+      <img src="icons/phoenix.png"
+           id="mc-image" alt="Main character">
+    </div>
+
+    <div class="banner-copy">
+      <div class="banner-kicker">Fénix</div>
+      <div id="mc-dialogue">
+        Selecciona un objeto y veamos qué es.
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- BOTTOM RIGHT BUTTONS -->
+
+<div id="action-buttons">
+
+  <button id="finish-exam-button" class="arcade-btn">
+    Culminar Examen
+  </button>
+
+  <button id="help-button" class="arcade-btn" aria-label="Open help" title="¿Cómo jugar?">
+    ?
+  </button>
+
+</div>
+
+<!-- HELP WINDOW -->
+
+<div id="help-window" role="dialog" aria-modal="false" aria-labelledby="help-title">
+
+  <div id="help-header">
+
+    <span id="help-title">Dungeon Help</span>
+
+    <button id="help-close" aria-label="Close help">
+      ×
+    </button>
+
+  </div>
+
+  <div id="help-content">
+
+    <p><strong>Ayuda</strong></p>
+
+    <p>
+      Nuestra misión es ayudar a Voldy a clasificar
+      los objetos en los contenedores adecuados.
+    </p>
+
+    <p>
+      <strong>1.</strong> Selecciona un objeto.
+      Prometo darte un poco más de información
+      sobre cada uno.
+    </p>
+
+    <p>
+      <strong>2.</strong> Llévalo a los contenedores
+      ubicados a la derecha.
+    </p>
+
+    <p>
+      <strong>3.</strong> Colócalo en el contenedor
+      que le corresponde.
+    </p>
+
+    <p>
+      <strong>4.</strong> Los objetos que pertenecen al
+      dungeon y que NO son peligrosos no deben guardarse
+      en los contenedores. ¡Lo demás seguro lo aprendiste
+      en la Capacitación!
+    </p>
+
+    <p>
+      <strong>Calificación:</strong> Gana 1 punto por
+      cada respuesta correcta. Los cuatro objetos
+      que no pertenecen a ninguna cesta también
+      otorgan 1 punto cada uno si los dejas afuera.
+      ¡Voldy necesita 16 puntos para aprobar la prueba!
+    </p>
+
+    <p>¡Buena suerte!</p>
+
+  </div>
+
+</div>
+
+<!-- EXAM RESULTS WINDOW -->
+
+<div id="game-over">
+
+  <div id="results-window" role="dialog" aria-modal="true" aria-labelledby="result-title">
+
+    <img
+      src="icons/phoenix.png"
+      alt="Fénix"
+      id="result-visual-img"
+    >
+
+    <div id="result-header">
+      <span id="result-icon" aria-hidden="true">★</span>
+      <h2 id="result-title"></h2>
+    </div>
+
+    <p id="result-message" class="readable-text"></p>
+
+    <p id="result-score">
+      Calificación<br>
+      <span id="final-score">0/20</span>
+    </p>
+
+    <button id="continue-button" class="arcade-btn" style="display:none;">
+      Continuar leyendo
+    </button>
+
+    <button id="retry-button" class="arcade-btn">
+      Nuevo intento
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+/* =================================
+   MOBILE VIEWPORT & ORIENTATION CONFIG
+   (MATCHING Memoriagame.html)
+================================= */
+
+const rotateOverlay = document.getElementById('rotateOverlay');
+
+function updateAppViewportHeight() {
+  const vv = window.visualViewport;
+  const height = vv ? vv.height : window.innerHeight;
+  document.documentElement.style.setProperty('--app-height', `${Math.round(height)}px`);
+}
+
+function detectMobileDevice() {
+  const ua = navigator.userAgent || navigator.vendor || '';
+  const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
+  const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const hasCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const smallViewport = Math.min(window.innerWidth, window.innerHeight) <= 820;
+  const hasTouch = navigator.maxTouchPoints && navigator.maxTouchPoints > 0;
+  return Boolean(isMobileUA || isIPadOS || (hasCoarsePointer && smallViewport) || (hasTouch && smallViewport));
+}
+
+function isLandscapeViewport() {
+  if (window.matchMedia && window.matchMedia('(orientation: landscape)').matches) {
+    return true;
+  }
+  return window.innerWidth >= window.innerHeight;
+}
+
+function tryLockLandscapeOrientation() {
+  if (screen.orientation && typeof screen.orientation.lock === 'function') {
+    screen.orientation.lock('landscape').catch(() => {});
+  }
+}
+
+function syncAutomaticMobileLandscape() {
+  updateAppViewportHeight();
+  const mobileDevice = detectMobileDevice();
+  const landscape = isLandscapeViewport();
+  const activeMobileLandscape = mobileDevice && landscape;
+
+  document.body.classList.toggle('mobile-landscape-mode', activeMobileLandscape);
+  if (rotateOverlay) {
+    rotateOverlay.hidden = !(mobileDevice && !landscape);
+  }
+
+  if (activeMobileLandscape) {
+    tryLockLandscapeOrientation();
+  }
+}
+
+window.addEventListener('resize', syncAutomaticMobileLandscape);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncAutomaticMobileLandscape);
+  window.visualViewport.addEventListener('scroll', updateAppViewportHeight);
+}
+window.addEventListener('orientationchange', () => {
+  setTimeout(syncAutomaticMobileLandscape, 80);
+});
+
+syncAutomaticMobileLandscape();
+
+
+/* =================================
+   ELEMENTS
+================================= */
+
+const items = document.querySelectorAll('.item');
+
+const baskets = document.querySelectorAll('.basket');
+
+const gameArea = document.getElementById('game-area');
+
+const mcDialogue = document.getElementById('mc-dialogue');
+
+const urlParams = new URLSearchParams(window.location.search);
+
+const videoSkipped = urlParams.get('videoSkipped') === 'true';
+
+function decodeBase64Utf8(value) {
+  if (!value) return "";
+  try {
+    const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(normalized);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder("utf-8").decode(bytes).trim();
+  } catch {
+    return "";
+  }
+}
+
+const decodedU = decodeBase64Utf8(urlParams.get("u"));
+
+const greetingName = decodedU || "amigo";
+
+let score = 0;
+
+let examFinished = false;
+
+let noneObjectsScoreAdded = false;
+
+
+/* =================================
+   AUDIO SYSTEM
+================================= */
+
+const SOUND_PATHS = {
+  gameOver: 'music/game-over.mp3',
+  win: 'music/win.mp3',
+  pickup: 'music/item-pickup.mp3',
+  drop: 'music/item-drop.mp3',
+  collect: 'music/item-collect.mp3'
+};
+
+const bgMusic = new Audio('music/winter.mp3');
+bgMusic.preload = 'auto';
+bgMusic.volume = 0.10;
+
+function snapBlizzardLoop() {
+  if (examFinished || bgMusic.paused) return;
+  const duration = bgMusic.duration;
+  if (Number.isFinite(duration) && duration > 0.25 && bgMusic.currentTime >= duration - 0.06) {
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+  }
+}
+
+bgMusic.addEventListener('timeupdate', snapBlizzardLoop);
+bgMusic.addEventListener('ended', () => {
+  if (examFinished) return;
+  bgMusic.currentTime = 0;
+  bgMusic.play().catch(() => {});
+});
+
+function playSfx(soundKey, volume = 0.8) {
+  const src = SOUND_PATHS[soundKey];
+  if (!src) return;
+  const instance = new Audio(src);
+  instance.volume = volume;
+  instance.play().catch(() => {});
+}
+
+function startBgMusic() {
+  if (examFinished) return;
+  bgMusic.currentTime = 0;
+  bgMusic.play().catch(() => {});
+}
+
+function stopBgMusic() {
+  bgMusic.pause();
+  bgMusic.currentTime = 0;
+}
+
+
+/* =================================
+   DRAG AND DROP SYSTEM (SHARED HELPERS)
+================================= */
+
+const categoryGlowColors = {
+  gray: 'rgba(64, 64, 64, 1)',
+  yellow: 'rgba(255, 255, 0, 1)',
+  red: 'rgba(255, 0, 0, 1)',
+  purple: 'rgba(128, 0, 128, 1)'
+};
+
+const categoryBorderColors = {
+  gray: 'rgba(64, 64, 64, 1)',
+  yellow: 'rgba(255, 255, 0, 1)',
+  red: 'rgba(255, 0, 0, 1)',
+  purple: 'rgba(128, 0, 128, 1)'
+};
+
+const nonSkippedVideoContourSize = 2;
+
+const skippedVideoMagicContourSize = {
+  yellow: 1,
+  red: 2,
+  purple: 3
+};
+
+const skippedVideoOuterGlowRadius = {
+  yellow: 14,
+  red: 28,
+  purple: 42
+};
+
+function buildContourFilter(size, color) {
+
+  return [
+    `drop-shadow(${size}px 0 0 ${color})`,
+    `drop-shadow(-${size}px 0 0 ${color})`,
+    `drop-shadow(0 ${size}px 0 ${color})`,
+    `drop-shadow(0 -${size}px 0 ${color})`
+  ].join(' ');
+
+}
+
+function getBaseItemFilter(item) {
+
+  const category = item.dataset.category;
+
+  if (!videoSkipped) {
+
+    const borderColor = categoryBorderColors[category];
+
+    return borderColor
+      ? buildContourFilter(nonSkippedVideoContourSize, borderColor)
+      : 'none';
+
+  }
+
+  const isMagic = item.dataset.magic === 'true';
+
+  const contourSize = skippedVideoMagicContourSize[category];
+
+  if (videoSkipped && isMagic && contourSize) {
+
+    return buildContourFilter(contourSize, 'rgba(0, 255, 255, 1)');
+
+  }
+
+  return 'none';
+
+}
+
+
+/* =================================
+   INTRODUCTION PAGES
+================================= */
+
+const thirdIntroPage = videoSkipped
+  ? {
+      title: "¡Tu misión!",
+      text: `Voldy te muestra los resultados de su Test de Emisión Mágica. Recuerda que los objetos más brillantes son los más poderosos... ¡Sin olvidar que los objetos ordinarios también pueden ser peligrosos! Oriéntate con la emisión mágica y el sentido común para clasificar cada artículo.
+    ¡Ayuda a Voldy llevando los artículos al contenedor adecuado!`
+    }
+  : {
+      title: "¡Tu misión!",
+      text: `Gracias a las horas de estudio, tú y Voldy conocen muy bien el sistema de clasificación Pro CLEANERS ¡Sabes las respuestas con solo un vistazo a  cada objeto! 
+    ¡Ayuda a Voldy llevando los artículos al contenedor adecuado!`
+    };
+
+const introPages = [
+
+  {
+    title: `¡Hola, ${greetingName}!`,
+    text: `Voldy no puede escucharnos, ni tampoco vernos ¡Pero somos una presencia que levanta el corazón!`
+  },
+
+  {
+    title: "¡Una situación difícil!",
+    text: `Presentar una prueba para conseguir un trabajo ya es estresante ¡y que te desanimen lo hace peor! ¿Alguna vez has vivido una situación similar?
+    Motivemos a Voldy a cumplir su prueba para obtener su certificación de Limpiador de Dungeons.`
+  },
+
+  thirdIntroPage,
+
+  {
+    title: "¡Te ayudaré... hasta donde pueda!",
+    text: `Prometo darte pistas. Cuando selecciones un objeto, te contaré un poco más sobre él para ayudarte a tomar una decisión.
+    Pero si no estudiaste para el examen teórico no puedo ayudarte mucho. Necesitas conocimientos previos antes de hacer la prueba práctica.
+    Recuerda: cada respuesta correcta te dará 1 punto y la nota mínima aprobatoria es 16/20.`
+  },
+
+  {
+    title: "¿Listo para el desafío?",
+    text: `¡Juntos podemos ayudar a Voldy a conseguir su certificación de Limpiador de Dungeons!
+    ¡Adelante!`
+  }
+
+];
+
+
+/* =================================
+   INTRO NAVIGATION & SLIDE 3 ANIMATION
+================================= */
+
+const startScreen = document.getElementById('start-screen');
+
+const gameLayout = document.getElementById('game-layout');
+
+const startPhoenix = document.getElementById('start-phoenix');
+
+const introSlideAnimation = document.getElementById('intro-slide-animation');
+
+const introAnimPotion = document.getElementById('intro-anim-potion');
+
+const introBasketPurple = document.getElementById('intro-basket-purple');
+
+const introAnimCursor = document.getElementById('intro-anim-cursor');
+
+const introTitle = document.getElementById('intro-title');
+
+const introText = document.getElementById('intro-text');
+
+const introCounter = document.getElementById('intro-counter');
+
+const prevIntro = document.getElementById('prev-intro');
+
+const nextIntro = document.getElementById('next-intro');
+
+const startButton = document.getElementById('start-button');
+
+let currentIntroPage = 0;
+
+let introAnimRafId = null;
+
+gameLayout.style.visibility = 'hidden';
+
+function getIntroPotionFilter() {
+
+  if (videoSkipped) {
+
+    const contourSize = skippedVideoMagicContourSize.purple;
+
+    return buildContourFilter(contourSize, 'rgba(0, 255, 255, 1)');
+
+  }
+
+  const borderColor = categoryBorderColors.purple;
+
+  return buildContourFilter(nonSkippedVideoContourSize, borderColor);
+
+}
+
+function stopThirdSlideAnimation() {
+
+  if (introAnimRafId !== null) {
+
+    cancelAnimationFrame(introAnimRafId);
+
+    introAnimRafId = null;
+
+  }
+
+  introBasketPurple.classList.remove('highlight');
+
+  introAnimPotion.style.opacity = '1';
+
+  introAnimPotion.style.transform = 'translate(0px, 0px) scale(1)';
+
+  introAnimCursor.style.opacity = '1';
+
+  introAnimCursor.style.transform = 'translate(0px, 0px)';
+
+}
+
+function startThirdSlideAnimation() {
+
+  stopThirdSlideAnimation();
+
+  introAnimPotion.style.filter = getIntroPotionFilter();
+
+  const stageRect = introSlideAnimation.getBoundingClientRect();
+
+  const potionWidth = introAnimPotion.offsetWidth || 44;
+
+  const potionHeight = introAnimPotion.offsetHeight || 44;
+
+  const startX = Math.max(12, stageRect.width * 0.12);
+
+  const startY = 8;
+
+  const basketRect = introBasketPurple.getBoundingClientRect();
+
+  const basketCenterX = basketRect.left - stageRect.left + basketRect.width * 0.5;
+
+  const basketCenterY = basketRect.top - stageRect.top + basketRect.height * 0.5;
+
+  const targetX = basketCenterX - potionWidth * 0.5;
+
+  const targetY = basketCenterY - potionHeight * 0.5;
+
+  const cursorOffsetX = potionWidth * 0.55;
+
+  const cursorOffsetY = potionHeight * 0.55;
+
+  const approachDuration = 450;
+
+  const dragDuration = 1250;
+
+  const holdAfterDisappear = 550;
+
+  const cycleDuration = approachDuration + dragDuration + holdAfterDisappear;
+
+  const cycleStart = performance.now();
+
+  function step(now) {
+
+    if (currentIntroPage !== 2 || startScreen.style.display === 'none') {
+
+      stopThirdSlideAnimation();
+
+      return;
+
+    }
+
+    const elapsed = (now - cycleStart) % cycleDuration;
+
+    if (elapsed < approachDuration) {
+
+      const t = elapsed / approachDuration;
+
+      const eased = 1 - Math.pow(1 - t, 2);
+
+      const cx = startX + cursorOffsetX + (1 - eased) * 26;
+
+      const cy = startY + cursorOffsetY + (1 - eased) * 20;
+
+      introAnimPotion.style.opacity = '1';
+
+      introAnimPotion.style.transform = `translate(${startX}px, ${startY}px) scale(1)`;
+
+      introBasketPurple.classList.remove('highlight');
+
+      introAnimCursor.style.opacity = '1';
+
+      introAnimCursor.style.transform = `translate(${cx}px, ${cy}px)`;
+
+    } else if (elapsed < approachDuration + dragDuration) {
+
+      const t = (elapsed - approachDuration) / dragDuration;
+
+      const eased = t < 0.5
+        ? 2 * t * t
+        : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+      const px = startX + (targetX - startX) * eased;
+
+      const py = startY + (targetY - startY) * eased;
+
+      const potionCenterX = px + potionWidth * 0.5;
+
+      const potionCenterY = py + potionHeight * 0.5;
+
+      const distToCenter = Math.hypot(
+        potionCenterX - basketCenterX,
+        potionCenterY - basketCenterY
+      );
+
+      const isOverBasket =
+        potionCenterX >= basketRect.left - stageRect.left &&
+        potionCenterX <= basketRect.right - stageRect.left &&
+        potionCenterY >= basketRect.top - stageRect.top &&
+        potionCenterY <= basketRect.bottom - stageRect.top;
+
+      introBasketPurple.classList.toggle('highlight', isOverBasket);
+
+      const reachedCenter = distToCenter <= 4 || t >= 0.98;
+
+      if (reachedCenter) {
+
+        introAnimPotion.style.opacity = '0';
+
+        introAnimPotion.style.transform = `translate(${targetX}px, ${targetY}px) scale(0.85)`;
+
+      } else {
+
+        introAnimPotion.style.opacity = '1';
+
+        introAnimPotion.style.transform = `translate(${px}px, ${py}px) scale(1.12)`;
+
+      }
+
+      introAnimCursor.style.opacity = '1';
+
+      introAnimCursor.style.transform = `translate(${px + cursorOffsetX}px, ${py + cursorOffsetY}px)`;
+
+    } else {
+
+      introAnimPotion.style.opacity = '0';
+
+      introBasketPurple.classList.add('highlight');
+
+      introAnimCursor.style.opacity = '0.35';
+
+    }
+
+    introAnimRafId = requestAnimationFrame(step);
+
+  }
+
+  introAnimRafId = requestAnimationFrame(step);
+
+}
+
+
+/* =================================
+   DISPLAY INTRODUCTION PAGE
+================================= */
+
+function showIntroPage() {
+
+  const page = introPages[currentIntroPage];
+
+  introTitle.textContent = page.title;
+
+  introText.textContent = page.text;
+
+  introText.scrollTop = 0;
+
+  const isThirdSlide = currentIntroPage === 2;
+
+  startPhoenix.style.display = isThirdSlide ? 'none' : 'block';
+
+  introSlideAnimation.style.display = isThirdSlide ? 'block' : 'none';
+
+  if (isThirdSlide) {
+
+    requestAnimationFrame(() => {
+
+      startThirdSlideAnimation();
+
+    });
+
+  } else {
+
+    stopThirdSlideAnimation();
+
+  }
+
+  introCounter.textContent =
+    `${currentIntroPage + 1} / ${introPages.length}`;
+
+  prevIntro.disabled = currentIntroPage === 0;
+
+  const isLastPage =
+    currentIntroPage === introPages.length - 1;
+
+  nextIntro.style.display =
+    isLastPage ? 'none' : 'inline-flex';
+
+  startButton.style.display =
+    isLastPage ? 'inline-flex' : 'none';
+
+}
+
+
+nextIntro.addEventListener('click', () => {
+
+  if (currentIntroPage < introPages.length - 1) {
+
+    currentIntroPage++;
+
+    showIntroPage();
+
+  }
+
+});
+
+
+prevIntro.addEventListener('click', () => {
+
+  if (currentIntroPage > 0) {
+
+    currentIntroPage--;
+
+    showIntroPage();
+
+  }
+
+});
+
+
+startButton.addEventListener('click', () => {
+
+  stopThirdSlideAnimation();
+
+  startScreen.style.display = 'none';
+
+  gameLayout.style.visibility = 'visible';
+
+  startBgMusic();
+
+  mcDialogue.textContent =
+    "¡Juntos podemos ayudar a Voldy!";
+
+});
+
+
+showIntroPage();
+
+
+/* =================================
+   MC DIALOGUES
+================================= */
+
+const mcDialogues = {
+
+  "Potion": "Poción de la muerte.",
+
+  "Jewel": "Joya. Siento una fuerte presencia mágica desconocida aquí.",
+
+  "Love Potion": "Poción de amor. Parece inocente, pero elimina el libre albedrío",
+
+  "Gloves": "Guantes olvidados por un Hunter. Conservan encantamientos fuertes.",
+
+  "Skin rug": "Piel de oso polar. Peligrosa en malas manos.",
+
+  "Bear bone": "Hueso de oso polar. Puede ser usado para pociones de magia negra.",
+
+  "Book Fire": "¡Este libro está en llamas! El contenedor apagará su fuego, ¿pero cuál contenedor?",
+
+  "Sword": "Espada ordinaria.",
+
+  "Shield": "Escudo con hechizo mágico.",
+
+  "Tint": "Parece una tinta encantada.",
+
+  "Amulet": "Amuleto con un encantamiento mágico simple.",
+
+  "Christmas sock": "Media de navidad con un destello mágico.",
+
+  "Ponche crema": "Ponche crema, seguramente eso bebieron los Hunters.",
+
+  "Panettone": "Panettone de frutas confitadas. Pobre Voldy.",
+
+  "Backpack": "¡Un Hunter dejó su bolso! Envíalo a su contenedor, entregárselo a su dueño no es nuestra tarea.",
+
+  "Keys": "Qué pena, un Hunter olvidó sus llaves acá.",
+
+  "Snowman": "Parece estar agusto aquí.",
+
+  "Ice-covered bush": "Parece una bola de nieve pero en realidad es un arbusto cubierto de nieve.",
+
+  "Tree": "Todavía no es Navidad, no necesitamos el árbol.",
+
+  "Rock": "Piedra corriente.",
+
+  correct: "¡Muy bien! ¡Tú puedes, Voldy!",
+
+  wrong: "Creo que te has equivocado ¡Pero de los errores también se aprende!",
+
+  noneDropped: "¡Este objeto pertenece aquí! Es mejor dejarlo donde está."
+
+};
+
+
+/* =================================
+   DRAG AND DROP SYSTEM
+================================= */
+
+function applyMagicItemBorders() {
+
+  items.forEach(item => {
+
+    item.style.border = 'none';
+
+    item.style.borderRadius = '0';
+
+    item.style.filter = getBaseItemFilter(item);
+
+  });
+
+}
+
+applyMagicItemBorders();
+
+function applySelectionGlow(item) {
+
+  const category = item.dataset.category;
+
+  const baseFilter = getBaseItemFilter(item);
+
+  if (videoSkipped) {
+
+    const isMagic = item.dataset.magic === 'true';
+
+    const glowRadius = skippedVideoOuterGlowRadius[category];
+
+    if (!isMagic || !glowRadius) {
+
+      item.style.filter = 'none';
+
+    } else if (category === 'yellow') {
+
+      item.style.filter = `${baseFilter} drop-shadow(0 0 ${glowRadius}px rgba(0, 255, 255, 0.5))`;
+
+    } else if (category === 'red') {
+
+      item.style.filter = `${baseFilter} drop-shadow(0 0 ${glowRadius}px rgba(0, 255, 255, 1))`;
+
+    } else if (category === 'purple') {
+
+      item.style.filter = `${baseFilter} drop-shadow(0 0 ${glowRadius}px rgba(0, 255, 255, 1))`;
+
+    } else {
+
+      item.style.filter = baseFilter;
+
+    }
+
+  } else {
+
+    const glowColor = categoryGlowColors[category];
+
+    item.style.filter = glowColor
+      ? `${baseFilter} drop-shadow(0 0 12px ${glowColor})`
+      : 'none';
+
+  }
+
+}
+
+
+items.forEach(item => {
+
+  let isDragging = false;
+
+  let offsetX = 0;
+
+  let offsetY = 0;
+
+  let gameRect;
+
+  let originalParent;
+
+  let originalNextSibling;
+
+  let originalStyles;
+
+
+  item.addEventListener('pointerdown', (e) => {
+
+    if (examFinished || startScreen.style.display !== 'none') return;
+
+    e.preventDefault();
+
+    isDragging = true;
+
+    playSfx('pickup');
+
+    originalParent = item.parentNode;
+
+    originalNextSibling = item.nextSibling;
+
+    originalStyles = {
+      position: item.style.position,
+      left: item.style.left,
+      top: item.style.top,
+      width: item.style.width,
+      height: item.style.height,
+      zIndex: item.style.zIndex,
+      filter: getBaseItemFilter(item)
+    };
+
+    const rect = item.getBoundingClientRect();
+
+    offsetX = e.clientX - rect.left;
+
+    offsetY = e.clientY - rect.top;
+
+    gameRect = gameArea.getBoundingClientRect();
+
+    item.classList.add('dragging');
+
+    applySelectionGlow(item);
+
+    item.style.position = 'fixed';
+
+    item.style.left = rect.left + 'px';
+
+    item.style.top = rect.top + 'px';
+
+    item.style.width = rect.width + 'px';
+
+    item.style.height = rect.height + 'px';
+
+    item.style.zIndex = '99999';
+
+    document.body.appendChild(item);
+
+    mcDialogue.textContent =
+      mcDialogues[item.alt] || "I wonder where this belongs...";
+
+    window.addEventListener('pointermove', moveObject);
+
+    window.addEventListener('pointerup', releaseObject);
+
+    window.addEventListener('pointercancel', cancelObject);
+
+  });
+
+
+  function moveObject(e) {
+
+    if (!isDragging) return;
+
+    item.style.left =
+      (e.clientX - offsetX) + 'px';
+
+    item.style.top =
+      (e.clientY - offsetY) + 'px';
+
+    baskets.forEach(basket => {
+      basket.classList.remove('highlight');
+    });
+
+    baskets.forEach(basket => {
+
+      if (isOverlapping(item, basket)) {
+        basket.classList.add('highlight');
+      }
+
+    });
+
+  }
+
+
+  function releaseObject() {
+
+    if (!isDragging) return;
+
+    isDragging = false;
+
+    let droppedBasket = null;
+
+    baskets.forEach(basket => {
+
+      if (isOverlapping(item, basket)) {
+        droppedBasket = basket;
+      }
+
+    });
+
+    const rect = item.getBoundingClientRect();
+
+    const newLeft = rect.left - gameRect.left;
+
+    const newTop = rect.top - gameRect.top;
+
+    originalParent.insertBefore(item, originalNextSibling);
+
+    item.style.position = 'absolute';
+
+    item.style.left =
+      (newLeft / gameRect.width * 100) + '%';
+
+    item.style.top =
+      (newTop / gameRect.height * 100) + '%';
+
+    item.style.width = originalStyles.width;
+
+    item.style.height = originalStyles.height;
+
+    item.style.zIndex = '';
+
+    item.style.filter = originalStyles.filter;
+
+    item.classList.remove('dragging');
+
+    baskets.forEach(basket => {
+      basket.classList.remove('highlight');
+    });
+
+    removeDragListeners();
+
+    if (droppedBasket !== null) {
+      playSfx('collect');
+    } else {
+      playSfx('drop');
+    }
+
+    const objectCategory = item.dataset.category;
+
+    if (objectCategory === "none") {
+
+      if (droppedBasket === null) {
+
+        mcDialogue.textContent = mcDialogues.noneDropped;
+
+      } else {
+
+        wrongAnswer();
+
+      }
+
+    }
+
+    else if (droppedBasket !== null) {
+
+      const basketCategory =
+        droppedBasket.dataset.category;
+
+      if (objectCategory === basketCategory) {
+
+        correctAnswer(item);
+
+      } else {
+
+        wrongAnswer();
+
+      }
+
+    }
+
+  }
+
+
+  function cancelObject() {
+
+    if (!isDragging) return;
+
+    isDragging = false;
+
+    originalParent.insertBefore(item, originalNextSibling);
+
+    item.style.position = originalStyles.position;
+
+    item.style.left = originalStyles.left;
+
+    item.style.top = originalStyles.top;
+
+    item.style.width = originalStyles.width;
+
+    item.style.height = originalStyles.height;
+
+    item.style.zIndex = originalStyles.zIndex;
+
+    item.style.filter = originalStyles.filter;
+
+    item.classList.remove('dragging');
+
+    baskets.forEach(basket => {
+      basket.classList.remove('highlight');
+    });
+
+    removeDragListeners();
+
+  }
+
+
+  function removeDragListeners() {
+
+    window.removeEventListener('pointermove', moveObject);
+
+    window.removeEventListener('pointerup', releaseObject);
+
+    window.removeEventListener('pointercancel', cancelObject);
+
+  }
+
+});
+
+
+/* =================================
+   CORRECT ANSWER
+================================= */
+
+function correctAnswer(item) {
+
+  if (examFinished) return;
+
+  score += 1;
+
+  mcDialogue.textContent = mcDialogues.correct;
+
+  item.remove();
+
+}
+
+
+/* =================================
+   WRONG ANSWER
+================================= */
+
+function wrongAnswer() {
+
+  mcDialogue.textContent = mcDialogues.wrong;
+
+}
+
+
+/* =================================
+   CHECK WIN
+================================= */
+
+function playerWins() {
+
+  window.parent.postMessage(
+    "GAME_WON",
+    "*"
+  );
+
+}
+
+
+/* =================================
+   FINISH EXAM
+================================= */
+
+const finishExamButton =
+  document.getElementById('finish-exam-button');
+
+const gameOver =
+  document.getElementById('game-over');
+
+const resultIcon =
+  document.getElementById('result-icon');
+
+const resultTitle =
+  document.getElementById('result-title');
+
+const resultMessage =
+  document.getElementById('result-message');
+
+const finalScore =
+  document.getElementById('final-score');
+
+const retryButton =
+  document.getElementById('retry-button');
+
+const continueButton =
+  document.getElementById('continue-button');
+
+
+finishExamButton.addEventListener('click', () => {
+
+  if (examFinished) return;
+
+  examFinished = true;
+
+  stopBgMusic();
+
+
+  // AWARD POINTS FOR NONE OBJECTS LEFT OUTSIDE
+
+  if (!noneObjectsScoreAdded) {
+
+    const remainingNoneObjects =
+      document.querySelectorAll('.item[data-category="none"]');
+
+    score += remainingNoneObjects.length;
+
+    noneObjectsScoreAdded = true;
+
+  }
+
+
+  // UPDATE FINAL SCORE
+
+  finalScore.textContent = `${score}/20`;
+
+
+  // CHECK EXAM RESULT
+
+  if (score >= 16) {
+
+    playSfx('win');
+
+    gameOver.classList.remove('failed');
+    gameOver.classList.add('passed');
+
+    resultIcon.textContent = "★";
+
+    resultTitle.textContent = "¡APROBADO!";
+
+    resultMessage.textContent =
+      `¡Voldy logró aprobar el examen práctico de Limpiador de Dungeons! Gracias, ${greetingName}, por todo tu apoyo.`;
+
+    retryButton.style.display = 'none';
+
+    continueButton.style.display = 'inline-flex';
+
+  } else {
+
+    playSfx('gameOver');
+
+    gameOver.classList.remove('passed');
+    gameOver.classList.add('failed');
+
+    resultIcon.textContent = "✕";
+
+    resultTitle.textContent = "¡INTENTO FALLIDO!";
+
+    resultMessage.textContent =
+      "La historia de Voldy no puede terminar aquí ¡Inténtalo de nuevo!";
+
+    retryButton.style.display = 'inline-flex';
+
+    continueButton.style.display = 'none';
+
+  }
+
+  // DISPLAY RESULTS WINDOW
+
+  gameOver.style.display = 'flex';
+
+});
+
+/* =================================
+   PLAYER WINS - CONTINUE READING
+================================= */
+
+continueButton.addEventListener('click', () => {
+
+  playerWins();
+
+});
+
+/* =================================
+   COLLISION DETECTION
+================================= */
+
+function isOverlapping(el1, el2) {
+
+  const rect1 = el1.getBoundingClientRect();
+
+  const rect2 = el2.getBoundingClientRect();
+
+  return (
+
+    rect1.left < rect2.right &&
+
+    rect1.right > rect2.left &&
+
+    rect1.top < rect2.bottom &&
+
+    rect1.bottom > rect2.top
+
+  );
+
+}
+
+
+/* =================================
+   HELP WINDOW CONTROLS
+================================= */
+
+const helpButton =
+  document.getElementById('help-button');
+
+const helpWindow =
+  document.getElementById('help-window');
+
+const helpClose =
+  document.getElementById('help-close');
+
+
+helpButton.addEventListener('click', () => {
+
+  helpWindow.style.display =
+    helpWindow.style.display === 'block' ? 'none' : 'block';
+
+});
+
+
+helpClose.addEventListener('click', () => {
+
+  helpWindow.style.display = 'none';
+
+});
+
+
+/* =================================
+   RETRY GAME
+================================= */
+
+retryButton.addEventListener('click', () => {
+
+  location.reload();
+
+});
+
+</script>
+</body>
+</html>

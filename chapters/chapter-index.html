@@ -26,6 +26,23 @@
       position: relative;
     }
 
+    /* Pixel Art Snowfall Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      image-rendering: pixelated;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #snow-canvas {
+        display: none;
+      }
+    }
+
     /* Top Status Bar */
     .top-bar {
       position: fixed;
@@ -302,6 +319,7 @@
   </style>
 </head>
 <body>
+  <canvas id="snow-canvas"></canvas>
 
   <!-- TOP BAR -->
   <header class="top-bar">
@@ -355,6 +373,22 @@
         title: "Capítulo 2: Trivial",
         href: "Cap2/Capitulo2.html",
         rootPath: "chapters/Cap2/Capitulo2.html",
+        available: true
+      },
+      {
+        id: "Capitulo3",
+        aliases: ["Capitulo3", "cap3"],
+        title: "Capítulo 3: Prueba",
+        href: "Cap3/Capitulo3.html",
+        rootPath: "chapters/Cap3/Capitulo3.html",
+        available: true
+      },
+      {
+        id: "Capitulo4",
+        aliases: ["Capitulo4", "cap4"],
+        title: "Capítulo 4: Cleaner",
+        href: "Cap4/Capitulo4.html",
+        rootPath: "chapters/Cap4/Capitulo4.html",
         available: true
       }
     ];
@@ -537,6 +571,100 @@
         listEl.appendChild(btn);
       });
     });
+
+    /* --- Tiny Pixel Art Snowfall --- */
+    (() => {
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const FLAKE_COUNT = 140;
+      const TARGET_MIN_PX = 8;   // Smallest flake size on screen (in px)
+      const TARGET_MAX_PX = 18;  // Largest flake size on screen (in px)
+      const snowflakes = [];
+
+      const sprite = new Image();
+      sprite.src = "../icons/snowflake.png";
+
+      function createFlake(randomY = true) {
+        const targetSize =
+          Math.random() * (TARGET_MAX_PX - TARGET_MIN_PX) + TARGET_MIN_PX;
+
+        // Shrink 145px down proportionally to targetSize
+        const baseWidth = sprite.naturalWidth || 145;
+        const baseHeight = sprite.naturalHeight || 145;
+        const scale = targetSize / baseWidth;
+
+        const drawWidth = Math.max(4, Math.round(baseWidth * scale));
+        const drawHeight = Math.max(4, Math.round(baseHeight * scale));
+
+        // Smaller flakes fall slightly slower for a nicer depth effect
+        const depthFactor = (drawWidth - TARGET_MIN_PX) / (TARGET_MAX_PX - TARGET_MIN_PX || 1);
+        const speedY = 0.35 + depthFactor * 0.75;
+
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -drawHeight,
+          drawWidth,
+          drawHeight,
+          speedY,
+          swaySpeed: Math.random() * 0.02 + 0.005,
+          swayOffset: Math.random() * Math.PI * 2,
+          opacity: 0.35 + depthFactor * 0.55
+        };
+      }
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function updateAndDraw() {
+        if (prefersReducedMotion) return;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = false;
+
+        for (const flake of snowflakes) {
+          flake.y += flake.speedY;
+          flake.swayOffset += flake.swaySpeed;
+          flake.x += Math.sin(flake.swayOffset) * 0.5;
+
+          if (flake.x > width + flake.drawWidth) flake.x = -flake.drawWidth;
+          if (flake.x < -flake.drawWidth) flake.x = width + flake.drawWidth;
+          if (flake.y > height + flake.drawHeight) {
+            Object.assign(flake, createFlake(false));
+          }
+
+          ctx.globalAlpha = flake.opacity;
+          ctx.drawImage(
+            sprite,
+            Math.round(flake.x),
+            Math.round(flake.y),
+            flake.drawWidth,
+            flake.drawHeight
+          );
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(updateAndDraw);
+      }
+
+      sprite.onload = () => {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < FLAKE_COUNT; i++) {
+          snowflakes.push(createFlake(true));
+        }
+        updateAndDraw();
+      };
+
+      sprite.onerror = () => {
+        console.error("Could not load ../icons/snowflake.png.");
+      };
+    })();
   </script>
 </body>
 </html>

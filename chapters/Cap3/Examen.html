@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Examen de Formación Teórica</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --primary-hover: #09355c;
+      --border: #e2e8f0;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --bad-bg: #fef2f2;
+      --bad-border: #ef4444;
+      --bad-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px calc(28px + env(safe-area-inset-bottom));
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Start / Honor Verification Window */
+    .start-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 20px;
+      margin: 16px auto;
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 76, 129, 0.08);
+    }
+
+    .start-card h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.35rem, 4.5vw, 1.65rem);
+      color: var(--primary);
+    }
+
+    .honor-text {
+      color: var(--text);
+      font-size: clamp(0.95rem, 3.6vw, 1.02rem);
+      margin: 0 0 20px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 10px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 3 / 4;
+      margin: 0 auto 14px;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-wrapper video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: none;
+    }
+
+    .video-placeholder {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding: 16px;
+    }
+
+    .light-alert {
+      display: none;
+      max-width: 320px;
+      margin: 0 auto 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .camera-status {
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+      min-height: 22px;
+      color: var(--muted);
+    }
+
+    .camera-status.active {
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .camera-status.warning {
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    .camera-status.error {
+      color: var(--bad-text);
+      font-weight: 500;
+    }
+
+    .start-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    /* Exam Section */
+    #examSection {
+      display: none;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .header-info {
+      width: 100%;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.3rem, 4.4vw, 1.55rem);
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .proctor-pip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .proctor-pip video {
+      width: 72px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid var(--ok-border);
+      transform: scaleX(-1);
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .proctor-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--ok-border);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .question-title {
+      font-weight: 600;
+      margin: 0 0 12px;
+      font-size: clamp(0.96rem, 3.7vw, 1.02rem);
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+      font-size: clamp(0.92rem, 3.5vw, 0.98rem);
+    }
+
+    .option:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .option input[type="radio"] {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.incorrect {
+      display: block;
+      background: var(--bad-bg);
+      border: 1px solid var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 13px 20px;
+      min-height: 46px;
+      width: 100%;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: #059669;
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-reset {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-reset:hover {
+      background: #cbd5e1;
+    }
+
+    .result-banner {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+
+    .result-banner.win {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .result-message {
+      margin: 0 0 8px;
+    }
+
+    .result-score {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .result-actions {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding: 24px 16px;
+      }
+
+      .start-card {
+        padding: 36px 28px;
+        margin: 40px auto;
+      }
+
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 24px;
+      }
+
+      .header-info {
+        flex: 1 1 300px;
+      }
+
+      .proctor-pip {
+        flex-direction: column;
+        justify-content: center;
+        padding-top: 0;
+        border-top: none;
+        gap: 4px;
+      }
+
+      .question-card {
+        padding: 20px 24px;
+        margin-bottom: 16px;
+      }
+
+      .actions,
+      .result-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .actions button,
+      .result-actions button {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Pantalla de Inicio / Verificación de Honor -->
+    <section class="start-card" id="startScreen">
+      <h1>Pro CLEANERS<br>Examen de Formación Teórica</h1>
+      <p class="honor-text">
+        Para verificar el cumplimiento del Código de Honor, requerimos verificar que usted presentará este examen en solitario. Por favor, active su cámara.
+      </p>
+
+      <div class="video-wrapper">
+        <span class="video-placeholder" id="videoPlaceholder">Vista previa de cámara apagada</span>
+        <video id="previewVideo" autoplay playsinline muted></video>
+      </div>
+
+      <div class="light-alert" id="lightAlert">
+        La imagen está demasiado oscura. Por favor, encienda las luces para continuar.
+      </div>
+
+      <div class="camera-status" id="cameraStatus">
+        No se graba ni se almacena video; solo se requiere cámara activa durante la prueba.
+      </div>
+
+      <div class="start-actions">
+        <button type="button" class="btn-primary" id="activateCamBtn">Activar cámara</button>
+        <button type="button" class="btn-success" id="startExamBtn" disabled>Comenzar examen</button>
+      </div>
+    </section>
+
+    <!-- Sección del Examen -->
+    <section id="examSection">
+      <header>
+        <div class="header-info">
+          <h1>Pro CLEANERS: Examen de Formación Teórica</h1>
+          <p>Cada respuesta correcta vale <strong>2 puntos</strong> y se requieren <strong>16 puntos</strong> (8 respuestas correctas) para aprobar. Pulse <strong>Evaluar examen</strong> al terminar.</p>
+        </div>
+        <div class="proctor-pip" id="proctorPip">
+          <video id="examVideo" autoplay playsinline muted></video>
+          <span class="proctor-badge" id="proctorBadge">● Cámara activa</span>
+        </div>
+      </header>
+
+      <form id="examForm">
+        <!-- Pregunta 1 -->
+        <div class="question-card" data-correct="B">
+          <p class="question-title">1. Usted quiere acceder a un dungeon nave espacial para cumplir sus sueños de astronauta. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q1" value="A" />
+              <span>A) Intenta acceder a un portal sin autorización de los entes gubernamentales adscritos al Ministerio de Administración y Seguridad de Dungeons. Seguro durante la noche nadie está trabajando y entonces nadie se dará cuenta.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q1" value="B" />
+              <span>B) Aguarda su sueño de astronauta y mantiene su anhelo de ser asignado al dungeon nave espacial.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q1"></div>
+        </div>
+
+        <!-- Pregunta 2 -->
+        <div class="question-card" data-correct="A">
+          <p class="question-title">2. Usted detecta una amenaza no neutralizada por los Hunters. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q2" value="A" />
+              <span>A) Activa el protocolo de rescate y evacuación para un retorno de la campaña Hunters, los únicos aprobados para la eliminación de amenazas.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q2" value="B" />
+              <span>B) Procede a combatir la amenaza y luego a la labor de saneamiento.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q2"></div>
+        </div>
+
+        <!-- Pregunta 3 -->
+        <div class="question-card" data-correct="A">
+          <p class="question-title">3. Usted es informado por la campaña Hunters que puede comenzar el saneamiento en las zonas seguras antes de derrotar al Final Boss. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q3" value="A" />
+              <span>A) Se mantiene fuera del dungeon a la espera de la neutralización completa de amenazas e informa el incidente a sus superiores como atribución indebida de competencias por los Hunters.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q3" value="B" />
+              <span>B) Acepta la autorización, accede al portal y empieza el saneamiento en las zonas delimitadas como seguras por la campaña Hunter.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q3"></div>
+        </div>
+
+        <!-- Pregunta 4 -->
+        <div class="question-card" data-correct="A">
+          <p class="question-title">4. Usted es asignado para el saneamiento de una ciudad poblada por NPCs, incluyendo NPCs obreros de limpieza. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q4" value="A" />
+              <span>A) Utiliza su Equipo de Protección Personal obligatorio y opcional, aprobado y verificado por usted mismo antes del acceso al portal.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q4" value="B" />
+              <span>B) Utiliza la ropa de NPCs obreros de limpieza para mantener una experiencia más inmersiva y no alterar a los NPCs.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q4"></div>
+        </div>
+
+        <!-- Pregunta 5 -->
+        <div class="question-card" data-correct="B">
+          <p class="question-title">5. Usted encuentra una valiosa espada Pro Hunter con el sello del DREAM TEAM durante su jornada laboral. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q5" value="A" />
+              <span>A) Contacta de inmediato al DREAM TEAM para entregar la espada en persona, obtener un autógrafo y una fotografía con ALPHA, BETA y KAPPA.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q5" value="B" />
+              <span>B) La identifica y clasifica adecuadamente para su transporte fuera del dungeon. Los empleados de objetos perdidos verificarán su autenticidad para su retorno al dueño original.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q5"></div>
+        </div>
+
+        <!-- Pregunta 6 -->
+        <div class="question-card" data-correct="C">
+          <p class="question-title">6. Usted está limpiando un dungeon costero. Al finalizar su trabajo, su compañero obrero decide llevarse una concha marina sin carga mágica residual para su domicilio, como recuerdo de su jornada laboral. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q6" value="A" />
+              <span>A) Decide imitarlo y llevarse una concha marina como recuerdo de la playa simulada.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q6" value="B" />
+              <span>B) Toma una actitud indiferente.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q6" value="C" />
+              <span>C) Le recuerda a su compañero que los objetos del dungeon deben permanecer en el dungeon y no ser recolectados fuera de los casos de explotación de recursos. Si su compañero no sigue la normativa, reporta el incidente.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q6"></div>
+        </div>
+
+        <!-- Pregunta 7 -->
+        <div class="question-card" data-correct="C">
+          <p class="question-title">7. El Equipo de Protección Personal de su compañero presenta fallos durante una descarga eléctrica y muestra signos de contracción muscular tetánica. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q7" value="A" />
+              <span>A) Agarra la mano de su compañero para alejarlo de la fuente eléctrica y detener el contacto.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q7" value="B" />
+              <span>B) Intenta cortar el suministro eléctrico sin verificar si se trata de una fuente mágica u ordinaria.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q7" value="C" />
+              <span>C) Evita tocar a la víctima mientras haya contacto; si la fuente eléctrica es ordinaria, corta el suministro, aplica primeros auxilios y llama a emergencias mediante la APPro CLEANERS. Si la fuente es mágica, llama de inmediato a emergencias por la APPro CLEANERS para el rescate por personal especializado.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q7"></div>
+        </div>
+
+        <!-- Pregunta 8 -->
+        <div class="question-card" data-correct="D">
+          <p class="question-title">8. Usted es asignado a un dungeon con niveles superiores a la radioactividad natural de Nyx. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q8" value="A" />
+              <span>A) Verifica su Equipo de Protección Personal Especializado y el estado de su dosímetro ocupacional.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q8" value="B" />
+              <span>B) Verifica si el saneamiento requiere manipulación y transporte de objetos. Solo acepta la asignación si cuenta con el entrenamiento específico para manejo de materiales radioactivos; si no cuenta con él, rechaza la asignación y reporta el fallo del algoritmo de asignaciones.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q8" value="C" />
+              <span>C) Verifica el blindaje y controla distancia y tiempo de exposición según las normas para el Trabajador Ocupacionalmente Expuesto.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q8" value="D" />
+              <span>D) Todas las anteriores.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q8"></div>
+        </div>
+
+        <!-- Pregunta 9 -->
+        <div class="question-card" data-correct="B">
+          <p class="question-title">9. Usted tiene molestias digestivas durante su jornada laboral en el dungeon. Convenientemente, identifica una poción etiquetada para alivios digestivos entre los objetos de clasificación y recolección. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q9" value="A" />
+              <span>A) Bebe la poción para aliviar sus síntomas.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q9" value="B" />
+              <span>B) Revisa el kit Pro CLEANERS de Primeros Auxilios y utiliza los medicamentos y pociones disponibles siguiendo su etiquetado e indicaciones de uso.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q9" value="C" />
+              <span>C) Intenta soportar el dolor y continuar su trabajo sin quejarse.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q9"></div>
+        </div>
+
+        <!-- Pregunta 10 -->
+        <div class="question-card" data-correct="A">
+          <p class="question-title">10. Su compañero obrero no reacciona y parece presentar síntomas de paro cardíaco. Usted:</p>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="q10" value="A" />
+              <span>A) Utiliza su voz para activar el contacto de emergencias de la APPro CLEANERS, verifica el estado del paciente y procede a la reanimación cardiopulmonar según lo aprendido en la Formación Práctica.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="q10" value="B" />
+              <span>B) No ha obtenido la Autorización para uso de la magia como respuesta médica, pero decide usar magia de todas formas para reanimarlo, siguiendo los pasos explicados por su primo, un estudiante de primer año de Medicina.</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-q10"></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Evaluar examen</button>
+          <button type="button" class="btn-reset" id="resetBtn">Reiniciar</button>
+        </div>
+      </form>
+
+      <div class="result-banner" id="resultBanner">
+        <p class="result-message" id="resultMessage"></p>
+        <p class="result-score" id="resultScore"></p>
+        <div class="result-actions" id="resultActions">
+          <button type="button" class="btn-reset" id="bannerResetBtn">Reiniciar examen</button>
+          <button type="button" class="btn-success" id="continueReadingBtn" onclick="playerWins()">Continuar leyendo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    const POINTS_PER_QUESTION = 2;
+    const PASSING_SCORE = 16;
+
+    const startScreen = document.getElementById("startScreen");
+    const examSection = document.getElementById("examSection");
+    const activateCamBtn = document.getElementById("activateCamBtn");
+    const startExamBtn = document.getElementById("startExamBtn");
+    const previewVideo = document.getElementById("previewVideo");
+    const examVideo = document.getElementById("examVideo");
+    const videoPlaceholder = document.getElementById("videoPlaceholder");
+    const lightAlert = document.getElementById("lightAlert");
+    const cameraStatus = document.getElementById("cameraStatus");
+    const proctorBadge = document.getElementById("proctorBadge");
+
+    const form = document.getElementById("examForm");
+    const resetBtn = document.getElementById("resetBtn");
+    const bannerResetBtn = document.getElementById("bannerResetBtn");
+    const resultBanner = document.getElementById("resultBanner");
+    const resultMessage = document.getElementById("resultMessage");
+    const resultScore = document.getElementById("resultScore");
+    const resultActions = document.getElementById("resultActions");
+
+    const DARK_BRIGHTNESS_THRESHOLD = 16; // Average luminance (0-255) below which room is treated as too dark
+    const sampleCanvas = document.createElement("canvas");
+    sampleCanvas.width = 64;
+    sampleCanvas.height = 64;
+    const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+
+    let activeStream = null;
+    let lightCheckInterval = null;
+    let isRoomTooDark = false;
+
+    function stopLightMonitor() {
+      if (lightCheckInterval) {
+        clearInterval(lightCheckInterval);
+        lightCheckInterval = null;
+      }
+      isRoomTooDark = false;
+      lightAlert.style.display = "none";
+    }
+
+    function stopCamera() {
+      stopLightMonitor();
+      if (activeStream) {
+        activeStream.getTracks().forEach((track) => track.stop());
+        activeStream = null;
+      }
+      previewVideo.srcObject = null;
+      examVideo.srcObject = null;
+    }
+
+    function applyLightState(tooDark) {
+      isRoomTooDark = tooDark;
+      if (tooDark) {
+        lightAlert.style.display = "block";
+        cameraStatus.className = "camera-status warning";
+        cameraStatus.textContent = "Iluminación insuficiente. Encienda las luces para habilitar el inicio.";
+        startExamBtn.disabled = true;
+      } else {
+        lightAlert.style.display = "none";
+        cameraStatus.className = "camera-status active";
+        cameraStatus.textContent = "Cámara e iluminación verificadas. Ya es posible iniciar el examen.";
+        startExamBtn.disabled = false;
+      }
+    }
+
+    function evaluateFrameBrightness() {
+      if (!activeStream || previewVideo.readyState < 2) return;
+
+      try {
+        sampleCtx.drawImage(previewVideo, 0, 0, sampleCanvas.width, sampleCanvas.height);
+        const frame = sampleCtx.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
+
+        let luminanceSum = 0;
+        const pixelCount = frame.length / 4;
+
+        for (let i = 0; i < frame.length; i += 4) {
+          const r = frame[i];
+          const g = frame[i + 1];
+          const b = frame[i + 2];
+          luminanceSum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+
+        const avgBrightness = luminanceSum / pixelCount;
+        applyLightState(avgBrightness < DARK_BRIGHTNESS_THRESHOLD);
+      } catch (e) {
+        // Ignore transient frame read errors while stream warms up
+      }
+    }
+
+    function startLightMonitor() {
+      stopLightMonitor();
+      lightCheckInterval = setInterval(evaluateFrameBrightness, 400);
+    }
+
+    function resetExam() {
+      stopCamera();
+      form.reset();
+      document.querySelectorAll(".feedback").forEach((fb) => {
+        fb.className = "feedback";
+        fb.textContent = "";
+      });
+      resultBanner.style.display = "none";
+      resultBanner.classList.remove("win");
+      resultMessage.textContent = "";
+      resultScore.textContent = "";
+      resultActions.style.display = "none";
+
+      previewVideo.style.display = "none";
+      videoPlaceholder.style.display = "block";
+      activateCamBtn.disabled = false;
+      activateCamBtn.textContent = "Activar cámara";
+      startExamBtn.disabled = true;
+      cameraStatus.className = "camera-status";
+      cameraStatus.textContent = "No se graba ni se almacena video; solo se requiere cámara activa durante la prueba.";
+      proctorBadge.textContent = "● Cámara activa";
+      proctorBadge.style.color = "";
+      proctorBadge.style.background = "";
+      proctorBadge.style.borderColor = "";
+
+      examSection.style.display = "none";
+      startScreen.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    activateCamBtn.addEventListener("click", async function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraStatus.className = "camera-status error";
+        cameraStatus.textContent = "Su navegador no admite el acceso a la cámara.";
+        return;
+      }
+
+      activateCamBtn.disabled = true;
+      cameraStatus.className = "camera-status";
+      cameraStatus.textContent = "Solicitando permiso de cámara...";
+
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: false
+        });
+      } catch (err) {
+        activateCamBtn.disabled = false;
+        cameraStatus.className = "camera-status error";
+        cameraStatus.textContent = "No es posible activar la cámara. Por favor, conceda el permiso en su navegador e intente nuevamente.";
+        return;
+      }
+
+      previewVideo.srcObject = activeStream;
+      previewVideo.style.display = "block";
+      videoPlaceholder.style.display = "none";
+      previewVideo.play().catch(() => {});
+
+      cameraStatus.className = "camera-status active";
+      cameraStatus.textContent = "Cámara verificada. Comprobando iluminación...";
+      activateCamBtn.textContent = "Cámara activada";
+      startExamBtn.disabled = false;
+
+      startLightMonitor();
+      setTimeout(evaluateFrameBrightness, 250);
+    });
+
+    startExamBtn.addEventListener("click", function () {
+      if (!activeStream || isRoomTooDark) return;
+      stopLightMonitor();
+      examVideo.srcObject = activeStream;
+      examVideo.play().catch(() => {});
+      startScreen.style.display = "none";
+      examSection.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const cards = document.querySelectorAll(".question-card");
+      const maxScore = cards.length * POINTS_PER_QUESTION;
+      let correctCount = 0;
+      let score = 0;
+
+      cards.forEach((card, index) => {
+        const qNum = index + 1;
+        const correct = card.getAttribute("data-correct");
+        const selected = card.querySelector(`input[name="q${qNum}"]:checked`);
+        const fb = document.getElementById(`fb-q${qNum}`);
+
+        fb.classList.remove("correct", "incorrect");
+
+        if (selected && selected.value === correct) {
+          correctCount++;
+          score += POINTS_PER_QUESTION;
+          fb.classList.add("correct");
+          fb.textContent = `¡Correcto! (+${POINTS_PER_QUESTION} puntos) Respuesta correcta: ${correct}`;
+        } else {
+          fb.classList.add("incorrect");
+          const chosenText = selected ? `Tu respuesta: ${selected.value}. ` : "Sin responder. ";
+          fb.textContent = `${chosenText}Respuesta correcta: ${correct}`;
+        }
+      });
+
+      stopCamera();
+      proctorBadge.textContent = "Examen finalizado";
+      proctorBadge.style.color = "#64748b";
+      proctorBadge.style.background = "#f1f5f9";
+      proctorBadge.style.borderColor = "#cbd5e1";
+
+      const passed = score >= PASSING_SCORE;
+      resultBanner.style.display = "block";
+      resultScore.textContent = `Puntuación: ${score} / ${maxScore} puntos (${correctCount} / ${cards.length} correctas — Mínimo para aprobar: ${PASSING_SCORE} puntos)`;
+
+      if (passed) {
+        resultBanner.classList.add("win");
+        resultMessage.textContent = "¡Enhorabuena! Usted ha aprobado el Examen Final de la Formación Teórica PRO CLEANERS. Puede reiniciar su examen o Continuar leyendo.";
+        resultActions.style.display = "flex";
+      } else {
+        resultBanner.classList.remove("win");
+        resultMessage.textContent = `Usted no ha alcanzado la nota mínima de ${PASSING_SCORE} puntos para aprobar. Intente nuevamente.`;
+        resultActions.style.display = "none";
+      }
+
+      resultBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    resetBtn.addEventListener("click", resetExam);
+    bannerResetBtn.addEventListener("click", resetExam);
+  </script>
+</body>
+</html>

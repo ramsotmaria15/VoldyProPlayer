@@ -40,5 +40,54 @@
       "name": "Lynora y su perro Echo",
       "job": "Pro Hunter",
       "image": "character-image/LynoraEcho.png"
+    },
+    {
+      "id": "phaestria-spectra",
+      "chapter": 3,
+      "name": "Phaestria y su gata Spectra",
+      "job": "Orientadora - Maestra - ???",
+      "image": "character-image/PhaestriaSpectra.png"
+    },
+    {
+      "id": "nymelia",
+      "chapter": 4,
+      "name": "Nymelia",
+      "job": "Estudiante - Pro Cleaner",
+      "image": "character-image/Nymelia.png"
+    },
+    {
+      "id": "scath",
+      "chapter": 4,
+      "name": "Scath",
+      "job": "Estudiante - Pro Cleaner",
+      "image": "character-image/Scath.png"
+    },
+    {
+      "id": "carbo",
+      "chapter": 4,
+      "name": "Carbo",
+      "job": "Instructor Pro Cleaner",
+      "image": "character-image/Carbo.png"
+    },
+    {
+      "id": "paetr",
+      "chapter": 4,
+      "name": "Paetr",
+      "job": "Pro Hunter",
+      "image": "character-image/PaetrSanta.png"
+    },
+    {
+      "id": "dominique-forfex",
+      "chapter": 5,
+      "name": "Dominique Forfex",
+      "job": "Pro Hunter - Directora del Instituto de Trabajadores de Dungeons",
+      "image": "character-image/DominiqueForfex.png"
+    },
+    {
+      "id": "olimpia-bastet",
+      "chapter": 5,
+      "name": "Olimpia Bastet",
+      "job": "Pro Hunter - Ministra de Dungeons",
+      "image": "character-image/OlimpiaBastet.png"
     }
   ]

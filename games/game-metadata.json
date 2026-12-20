@@ -22,5 +22,29 @@
     "orientation": "portrait",
     "game": "./chapters/Cap2/Paseogame.html",
     "image": "game-image/paseo.png"
+  },
+  {
+    "id": "ciempiés",
+    "chapter": 3,
+    "name": "Ciempiés mágico",
+    "orientation": "portrait",
+    "game": "./chapters/Cap3/Ciempiesgame.html",
+    "image": "game-image/ciempies.png"
+  },
+  {
+    "id": "examen",
+    "chapter": 3,
+    "name": "Examen teórico",
+    "orientation": "portrait",
+    "game": "./chapters/Cap3/Examen.html",
+    "image": "game-image/examen-teorico.png"
+  },
+  {
+    "id": "limpieza",
+    "chapter": 4,
+    "name": "Limpia el dungeon",
+    "orientation": "landscape",
+    "game": "./chapters/Cap4/Cleanergame.html?videoSkipped=true",
+    "image": "game-image/dungeon-cleaner.png"
   }
 ]

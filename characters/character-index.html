@@ -26,6 +26,23 @@
       position: relative;
     }
 
+    /* Pixel Art Snowfall Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      image-rendering: pixelated;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #snow-canvas {
+        display: none;
+      }
+    }
+
     /* Top Status Bar */
     .top-bar {
       position: fixed;
@@ -75,22 +92,6 @@
       color: #fff;
     }
 
-    @media (max-width: 720px) {
-      .top-bar {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 12px 16px;
-        gap: 10px;
-      }
-
-      .stats-group {
-        justify-content: center;
-        gap: 12px;
-        font-size: 9px;
-      }
-    }
-
     /* Main Container */
     .main-container {
       width: 100%;
@@ -105,10 +106,104 @@
       font-size: 15px;
       color: #ff9d2e;
       text-shadow: 2px 2px 0 #3d1200;
-      margin-bottom: 32px;
+      margin-bottom: 24px;
       letter-spacing: 1px;
       line-height: 1.5;
       text-align: center;
+    }
+
+    /* Search & Sort Controls */
+    .controls-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: flex-end;
+      background-color: #0d0d0d;
+      border: 2px solid #333;
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 0 #1a1a1a;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .control-label {
+      font-size: 9px;
+      color: #ff9d2e;
+      letter-spacing: 0.5px;
+    }
+
+    .retro-input,
+    .retro-select {
+      width: 100%;
+      background-color: #000000;
+      color: #fff6d6;
+      border: 2px solid #ffe28a;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .retro-input::placeholder {
+      color: #666;
+    }
+
+    .retro-input:focus,
+    .retro-select:focus {
+      border-color: #ff9d2e;
+      box-shadow: 0 0 10px rgba(255, 157, 46, 0.4);
+    }
+
+    .retro-select {
+      cursor: pointer;
+    }
+
+    .retro-select option {
+      background-color: #0d0d0d;
+      color: #fff6d6;
+    }
+
+    /* Results Container */
+    .characters-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .chapter-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chapter-heading {
+      font-size: 12px;
+      color: #ffe28a;
+      text-shadow: 2px 2px 0 #3d1200;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #4d1600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chapter-count {
+      font-size: 9px;
+      color: #ff9d2e;
     }
 
     /* 200px-tall Character Grid */
@@ -296,9 +391,65 @@
     .hidden {
       display: none !important;
     }
+
+    /* Mobile Responsive Styles */
+    @media (max-width: 720px) {
+      .top-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+
+      .stats-group {
+        justify-content: center;
+        gap: 12px;
+        font-size: 9px;
+      }
+
+      /* Extra breathing room under the stacked top bar */
+      .main-container {
+        padding: 120px 16px 40px;
+      }
+
+      /* Allow full-width controls on narrow phones */
+      .controls-bar {
+        padding: 12px;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .control-group {
+        min-width: 100%;
+      }
+
+      /* Slightly smaller headers on mobile */
+      .page-title {
+        font-size: 13px;
+        margin-bottom: 18px;
+      }
+
+      .chapter-heading {
+        font-size: 10px;
+      }
+
+      /* Fit 2 cards per row on phones instead of 1 giant card */
+      .character-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        grid-auto-rows: 170px;
+        gap: 12px;
+      }
+
+      .character-card {
+        height: 170px;
+        padding: 8px;
+      }
+    }
   </style>
 </head>
 <body>
+  <canvas id="snow-canvas"></canvas>
 
   <!-- TOP BAR -->
   <header class="top-bar">
@@ -313,7 +464,31 @@
   <!-- MAIN CONTENT -->
   <main class="main-container">
     <h1 class="page-title">INVENTARIO DE PERSONAJES</h1>
-    <div id="characterGrid" class="character-grid"></div>
+
+    <!-- SEARCH & SORT BAR -->
+    <section class="controls-bar">
+      <div class="control-group">
+        <label for="searchInput" class="control-label">BUSCAR POR NOMBRE</label>
+        <input
+          type="text"
+          id="searchInput"
+          class="retro-input"
+          placeholder="Ej: Varosa..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="control-group">
+        <label for="sortSelect" class="control-label">ORDENAR POR</label>
+        <select id="sortSelect" class="retro-select">
+          <option value="chapter-asc">Capítulo (Creciente)</option>
+          <option value="chapter-desc">Capítulo (Decreciente)</option>
+          <option value="name-asc">Nombre (A - Z)</option>
+          <option value="name-desc">Nombre (Z - A)</option>
+        </select>
+      </div>
+    </section>
+
+    <div id="charactersContainer" class="characters-container"></div>
     <p id="statusMessage" class="status-message hidden"></p>
   </main>
 
@@ -341,6 +516,9 @@
       2: ["2", 2, "cap2", "Capitulo2"],
       3: ["3", 3, "cap3", "Capitulo3"]
     };
+
+    let allCharacters = [];
+    let currentSavedData = null;
 
     function encodeBase64User(username) {
       return btoa(unescape(encodeURIComponent(String(username || "Player1"))));
@@ -437,6 +615,140 @@
       document.getElementById("characterModal").classList.add("hidden");
     }
 
+    function createCharacterCard(char, unlocked) {
+      const card = document.createElement("article");
+      card.className = `character-card ${unlocked ? "unlocked" : "locked"}`;
+
+      const imgWrap = document.createElement("div");
+      imgWrap.className = "char-img-wrap";
+
+      const img = document.createElement("img");
+
+      const nameEl = document.createElement("h2");
+      nameEl.className = "char-name";
+
+      if (unlocked) {
+        img.src = char.image;
+        img.alt = char.name;
+        imgWrap.appendChild(img);
+
+        nameEl.textContent = char.name;
+        card.addEventListener("click", () => openCharacterModal(char));
+      } else {
+        img.src = LOCKED_IMAGE_URL;
+        img.alt = "Bloqueado";
+        imgWrap.appendChild(img);
+
+        nameEl.textContent = "BLOQUEADO";
+      }
+
+      card.appendChild(imgWrap);
+      card.appendChild(nameEl);
+      return card;
+    }
+
+    function getChapterTitle(chapterNum) {
+      const num = Number(chapterNum);
+      if (num === 0) return "PRÓLOGO";
+      if (Number.isNaN(num)) return "OTROS";
+      return `CAPÍTULO ${num}`;
+    }
+
+    function renderCharacters() {
+      const container = document.getElementById("charactersContainer");
+      const statusEl = document.getElementById("statusMessage");
+      const searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sortMode = document.getElementById("sortSelect").value;
+
+      container.innerHTML = "";
+      statusEl.classList.add("hidden");
+
+      // Filter characters (only unlocked characters match name search to avoid spoilers)
+      const filtered = allCharacters.filter((char) => {
+        if (!searchQuery) return true;
+        const unlocked = isCharacterUnlocked(char, currentSavedData);
+        if (!unlocked) return false;
+        return String(char.name || "").toLowerCase().includes(searchQuery);
+      });
+
+      if (filtered.length === 0) {
+        statusEl.textContent = searchQuery
+          ? `No se encontraron personajes desbloqueados con "${searchQuery}".`
+          : "No hay personajes registrados en character-metadata.json.";
+        statusEl.classList.remove("hidden");
+        return;
+      }
+
+      if (sortMode === "chapter-asc" || sortMode === "chapter-desc") {
+        // Group characters by chapter
+        const groups = new Map();
+        filtered.forEach((char) => {
+          const chKey = char.chapter !== undefined && char.chapter !== null ? Number(char.chapter) : 999;
+          if (!groups.has(chKey)) {
+            groups.set(chKey, []);
+          }
+          groups.get(chKey).push(char);
+        });
+
+        const sortedChapters = Array.from(groups.keys()).sort((a, b) =>
+          sortMode === "chapter-asc" ? a - b : b - a
+        );
+
+        sortedChapters.forEach((chKey) => {
+          const charsInChapter = groups.get(chKey);
+          const unlockedCount = charsInChapter.filter((c) => isCharacterUnlocked(c, currentSavedData)).length;
+
+          const section = document.createElement("section");
+          section.className = "chapter-section";
+
+          const heading = document.createElement("h2");
+          heading.className = "chapter-heading";
+          heading.innerHTML = `
+            <span>${getChapterTitle(chKey)}</span>
+            <span class="chapter-count">${unlockedCount}/${charsInChapter.length}</span>
+          `;
+
+          const grid = document.createElement("div");
+          grid.className = "character-grid";
+
+          charsInChapter.forEach((char) => {
+            const unlocked = isCharacterUnlocked(char, currentSavedData);
+            grid.appendChild(createCharacterCard(char, unlocked));
+          });
+
+          section.appendChild(heading);
+          section.appendChild(grid);
+          container.appendChild(section);
+        });
+      } else {
+        // Sort alphabetically by Name (keep locked cards at the end)
+        const sorted = [...filtered].sort((a, b) => {
+          const aUnlocked = isCharacterUnlocked(a, currentSavedData);
+          const bUnlocked = isCharacterUnlocked(b, currentSavedData);
+
+          if (aUnlocked !== bUnlocked) {
+            return aUnlocked ? -1 : 1;
+          }
+
+          const nameA = String(a.name || "");
+          const nameB = String(b.name || "");
+          return sortMode === "name-asc"
+            ? nameA.localeCompare(nameB, "es", { sensitivity: "base" })
+            : nameB.localeCompare(nameA, "es", { sensitivity: "base" });
+        });
+
+        const grid = document.createElement("div");
+        grid.className = "character-grid";
+
+        sorted.forEach((char) => {
+          const unlocked = isCharacterUnlocked(char, currentSavedData);
+          grid.appendChild(createCharacterCard(char, unlocked));
+        });
+
+        container.appendChild(grid);
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
       const urlParams = new URLSearchParams(window.location.search);
       const hasUParam =
@@ -445,13 +757,13 @@
         urlParams.get("u").trim() !== "";
       const urlUser = hasUParam ? decodeBase64User(urlParams.get("u")) : null;
 
-      let saved = getSaveData();
+      currentSavedData = getSaveData();
       const username =
         urlUser ||
-        (saved && saved.username && saved.username.trim()) ||
+        (currentSavedData && currentSavedData.username && currentSavedData.username.trim()) ||
         "Player1";
-      const role = (saved && saved.role) || "Lector";
-      const exp = (saved && typeof saved.exp === "number") ? saved.exp : 0;
+      const role = (currentSavedData && currentSavedData.role) || "Lector";
+      const exp = (currentSavedData && typeof currentSavedData.exp === "number") ? currentSavedData.exp : 0;
 
       document.getElementById("displayUser").textContent = username;
       document.getElementById("displayRole").textContent = role;
@@ -467,7 +779,9 @@
         if (e.target === modal) closeCharacterModal();
       });
 
-      const gridEl = document.getElementById("characterGrid");
+      document.getElementById("searchInput").addEventListener("input", renderCharacters);
+      document.getElementById("sortSelect").addEventListener("change", renderCharacters);
+
       const statusEl = document.getElementById("statusMessage");
 
       try {
@@ -483,49 +797,112 @@
           return;
         }
 
-        if (saved) {
-          saved = syncUnlockedCharactersToSave(characters, saved);
+        if (currentSavedData) {
+          currentSavedData = syncUnlockedCharactersToSave(characters, currentSavedData);
         }
 
-        characters.forEach((char) => {
-          const unlocked = isCharacterUnlocked(char, saved);
-
-          const card = document.createElement("article");
-          card.className = `character-card ${unlocked ? "unlocked" : "locked"}`;
-
-          const imgWrap = document.createElement("div");
-          imgWrap.className = "char-img-wrap";
-
-          const img = document.createElement("img");
-
-          const nameEl = document.createElement("h2");
-          nameEl.className = "char-name";
-
-          if (unlocked) {
-            img.src = char.image;
-            img.alt = char.name;
-            imgWrap.appendChild(img);
-
-            nameEl.textContent = char.name;
-            card.addEventListener("click", () => openCharacterModal(char));
-          } else {
-            img.src = LOCKED_IMAGE_URL;
-            img.alt = "Bloqueado";
-            imgWrap.appendChild(img);
-
-            nameEl.textContent = "BLOQUEADO";
-          }
-
-          card.appendChild(imgWrap);
-          card.appendChild(nameEl);
-          gridEl.appendChild(card);
-        });
+        allCharacters = characters;
+        renderCharacters();
       } catch (err) {
         console.error("Failed to load character metadata:", err);
         statusEl.textContent = "No se pudo cargar character-metadata.json.";
         statusEl.classList.remove("hidden");
       }
     });
+
+    /* --- Tiny Pixel Art Snowfall --- */
+    (() => {
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const FLAKE_COUNT = 140;
+      const TARGET_MIN_PX = 8;   // Smallest flake size on screen (in px)
+      const TARGET_MAX_PX = 18;  // Largest flake size on screen (in px)
+      const snowflakes = [];
+
+      const sprite = new Image();
+      sprite.src = "../icons/snowflake.png";
+
+      function createFlake(randomY = true) {
+        const targetSize =
+          Math.random() * (TARGET_MAX_PX - TARGET_MIN_PX) + TARGET_MIN_PX;
+
+        // Shrink 145px down proportionally to targetSize
+        const baseWidth = sprite.naturalWidth || 145;
+        const baseHeight = sprite.naturalHeight || 145;
+        const scale = targetSize / baseWidth;
+
+        const drawWidth = Math.max(4, Math.round(baseWidth * scale));
+        const drawHeight = Math.max(4, Math.round(baseHeight * scale));
+
+        // Smaller flakes fall slightly slower for a nicer depth effect
+        const depthFactor = (drawWidth - TARGET_MIN_PX) / (TARGET_MAX_PX - TARGET_MIN_PX || 1);
+        const speedY = 0.35 + depthFactor * 0.75;
+
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -drawHeight,
+          drawWidth,
+          drawHeight,
+          speedY,
+          swaySpeed: Math.random() * 0.02 + 0.005,
+          swayOffset: Math.random() * Math.PI * 2,
+          opacity: 0.35 + depthFactor * 0.55
+        };
+      }
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function updateAndDraw() {
+        if (prefersReducedMotion) return;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = false;
+
+        for (const flake of snowflakes) {
+          flake.y += flake.speedY;
+          flake.swayOffset += flake.swaySpeed;
+          flake.x += Math.sin(flake.swayOffset) * 0.5;
+
+          if (flake.x > width + flake.drawWidth) flake.x = -flake.drawWidth;
+          if (flake.x < -flake.drawWidth) flake.x = width + flake.drawWidth;
+          if (flake.y > height + flake.drawHeight) {
+            Object.assign(flake, createFlake(false));
+          }
+
+          ctx.globalAlpha = flake.opacity;
+          ctx.drawImage(
+            sprite,
+            Math.round(flake.x),
+            Math.round(flake.y),
+            flake.drawWidth,
+            flake.drawHeight
+          );
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(updateAndDraw);
+      }
+
+      sprite.onload = () => {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < FLAKE_COUNT; i++) {
+          snowflakes.push(createFlake(true));
+        }
+        updateAndDraw();
+      };
+
+      sprite.onerror = () => {
+        console.error("Could not load ../icons/snowflake.png.");
+      };
+    })();
   </script>
 </body>
 </html>
