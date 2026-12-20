@@ -1,0 +1,2792 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Pasea con Voldy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #000000;
+      --panel-dark: #0d0d0d;
+      --panel-surface: #0b0b0b;
+      --modal-bg: #111111;
+      --ink-cream: #fff6d6;
+      --ink-muted: #d6c9a3;
+      --gold-border: #ffe28a;
+      --subtle-border: #2b2b2b;
+      --accent-orange: #ff9d2e;
+      --accent-rust: #c9510c;
+      --accent-deep: #8a2c04;
+      --accent-shadow: #4d1600;
+      --text-shadow-arcade: 2px 2px 0 #3d1200;
+      --card-glow: rgba(255, 157, 46, 0.28);
+      --pill-bg: #17140e;
+      --fail-red: #ff4d4d;
+      --match-green: #4ade80;
+      --font-arcade: "Press Start 2P", monospace;
+      --font-readable: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      position: relative;
+      background-color: var(--bg-void);
+      color: var(--ink-cream);
+      font-family: var(--font-arcade);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    .readable-text {
+      font-family: var(--font-readable);
+      color: var(--ink-cream);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    button {
+      font-family: var(--font-arcade);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease, background-color 150ms ease, opacity 150ms ease, box-shadow 150ms ease, filter 140ms ease, border-color 140ms ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--gold-border);
+      outline-offset: 2px;
+    }
+
+    /* FULL-SCREEN VERTICAL STACK (UPPER GAME VIEW + LOWER SLIDE PAD) */
+    .vertical-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* FRAMED GAME SHELL */
+    .game-shell {
+      position: relative;
+      z-index: 2;
+      aspect-ratio: 1 / 1;
+      width: auto;
+      height: min(680px, 100%);
+      max-width: 100%;
+      max-height: 100%;
+      background: var(--panel-dark);
+      border: 3px solid var(--gold-border);
+      border-radius: 12px;
+      padding: clamp(8px, 1.2vh, 12px);
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* PLAYFIELD WINDOW */
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 9px;
+      border: 2px solid var(--subtle-border);
+      background: var(--bg-void);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+      touch-action: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: #2b2b2b;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    /* LOWER 4-WAY FINGER SLIDE PAD (NON-BUTTON DIRECTIONAL ARROWS) */
+    .lower-slide-pad {
+      display: none;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 132px;
+      background: linear-gradient(180deg, rgba(17, 17, 17, 0.92) 0%, rgba(9, 9, 9, 0.98) 100%);
+      border: 2px solid rgba(255, 226, 138, 0.45);
+      border-radius: 14px;
+      box-shadow: inset 0 0 22px rgba(255, 157, 46, 0.08);
+      touch-action: none;
+      position: relative;
+      overflow: hidden;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      user-select: none;
+    }
+
+    body.mobile-vertical-mode {
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(8px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+    }
+
+    body.mobile-vertical-mode .vertical-stage {
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    body.mobile-vertical-mode .game-shell {
+      width: min(100%, calc((100dvh - max(14px, env(safe-area-inset-top) + env(safe-area-inset-bottom))) * 0.62));
+      height: auto;
+      aspect-ratio: 1 / 1;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    body.mobile-vertical-mode .lower-slide-pad {
+      display: flex;
+    }
+
+    .pad-caption {
+      font-family: var(--font-arcade);
+      font-size: 8px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .pad-compass {
+      position: relative;
+      width: 176px;
+      height: 104px;
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr;
+      grid-template-rows: 32px 36px 32px;
+      align-items: center;
+      justify-items: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .pad-arrow {
+      font-family: var(--font-arcade);
+      font-size: 16px;
+      line-height: 1;
+      color: rgba(255, 246, 214, 0.58);
+      pointer-events: none;
+      transition: transform 90ms ease, color 110ms ease, text-shadow 110ms ease;
+    }
+
+    .pad-arrow[data-pad-dir="north"] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .pad-arrow[data-pad-dir="west"] {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .pad-center-ring {
+      grid-column: 2;
+      grid-row: 2;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1.5px dashed rgba(255, 226, 138, 0.35);
+      background: rgba(255, 157, 46, 0.06);
+    }
+
+    .pad-arrow[data-pad-dir="east"] {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .pad-arrow[data-pad-dir="south"] {
+      grid-column: 2;
+      grid-row: 3;
+    }
+
+    .pad-arrow.is-lit {
+      color: var(--accent-orange);
+      text-shadow: 0 0 12px rgba(255, 157, 46, 0.9);
+      transform: scale(1.25);
+    }
+
+    /* MODAL OVERLAYS & WINDOWS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vw, 28px);
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(3px);
+      overflow-y: auto;
+      touch-action: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(500px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      color: var(--ink-cream);
+      border: 3px solid var(--gold-border);
+      border-radius: 10px;
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 45px rgba(0, 0, 0, 0.85);
+      padding: clamp(18px, 3.2vw, 30px) clamp(18px, 3.6vw, 28px) 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: clamp(12px, 2vh, 18px);
+      animation: appear 0.2s ease-out;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-visual-img {
+      width: clamp(86px, 19vh, 144px);
+      height: clamp(86px, 19vh, 144px);
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      align-self: center;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+    }
+
+    /* SLIDE 2 SPRITE + ARROW PAD STAGE */
+    .move-demo-stage {
+      align-self: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(20px, 4vw, 32px);
+      padding: 4px 0;
+    }
+
+    #introSpriteCanvas {
+      width: clamp(88px, 15vh, 108px);
+      height: clamp(88px, 15vh, 108px);
+      display: block;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
+      flex-shrink: 0;
+    }
+
+    .arrow-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 38px);
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .demo-key-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 6px;
+      border: 2px solid #574a2c;
+      background: #191713;
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1;
+      box-shadow: 0 3px 0 #090806;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arrow-glyph {
+      display: inline-block;
+      line-height: 1;
+    }
+
+    .arrow-glyph.rot-left {
+      transform: rotate(-90deg);
+    }
+
+    .arrow-glyph.rot-down {
+      transform: rotate(180deg);
+    }
+
+    .arrow-glyph.rot-right {
+      transform: rotate(90deg);
+    }
+
+    .demo-key-btn[data-dir="north"] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .demo-key-btn[data-dir="west"] {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .demo-key-btn[data-dir="south"] {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .demo-key-btn[data-dir="east"] {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .demo-key-btn.is-active {
+      border-color: var(--gold-border);
+      color: var(--ink-cream);
+      background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 65%, var(--accent-deep) 100%);
+      box-shadow:
+        0 3px 0 var(--accent-shadow),
+        0 0 12px rgba(255, 157, 46, 0.55);
+    }
+
+    .demo-key-btn.is-active.is-pressed {
+      transform: translateY(2px) scale(0.95);
+      box-shadow:
+        0 1px 0 var(--accent-shadow),
+        0 0 16px rgba(255, 226, 138, 0.75);
+      filter: brightness(1.15);
+    }
+
+    /* SLIDE 3 SHORT ROAD + SIDEWALK DEMO */
+    #obstacleDemoCanvas {
+      width: min(320px, 100%);
+      height: 108px;
+      align-self: center;
+      display: block;
+      border-radius: 8px;
+      border: 2px solid var(--subtle-border);
+      background-color: #1f242b;
+      image-rendering: pixelated;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    /* SLIDE 4 WATER + SEA CREATURE + IDLE VOLDY DEMO */
+    #waterDemoCanvas {
+      width: min(320px, 100%);
+      height: 92px;
+      align-self: center;
+      display: block;
+      border-radius: 8px;
+      border: 2px solid var(--subtle-border);
+      background-color: #0284c7;
+      image-rendering: pixelated;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .modal-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-border);
+      font-size: clamp(16px, 2.8vh, 22px);
+      line-height: 1;
+    }
+
+    .modal-icon.fail-icon {
+      color: var(--fail-red);
+      text-shadow: 2px 2px 0 #3b0808;
+    }
+
+    .modal-title {
+      font-family: var(--font-arcade);
+      color: var(--accent-orange);
+      font-size: clamp(14px, 2.5vh, 19px);
+      line-height: 1.45;
+      text-shadow: var(--text-shadow-arcade);
+      text-align: center;
+    }
+
+    .modal-title.fail-title {
+      color: var(--fail-red);
+      text-shadow: 2px 2px 0 #3b0808;
+    }
+
+    .modal-text {
+      font-family: var(--font-readable);
+      color: var(--ink-cream);
+      font-size: clamp(14.5px, 2.2vh, 16.5px);
+      line-height: 1.62;
+      font-weight: 400;
+      text-align: left;
+      width: 100%;
+    }
+
+    .modal-text p + p {
+      margin-top: 10px;
+    }
+
+    .result-stats {
+      width: 100%;
+      background: var(--panel-surface);
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-family: var(--font-arcade);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--ink-cream);
+      text-align: center;
+    }
+
+    .result-stats span strong {
+      display: block;
+      color: var(--match-green);
+      font-size: clamp(14px, 2.4vh, 17px);
+      margin-bottom: 4px;
+    }
+
+    .result-stats.fail-stats span strong {
+      color: var(--fail-red);
+    }
+
+    .intro-controls {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      width: 60px;
+      height: 44px;
+      padding: 0;
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 55%, var(--accent-deep) 100%);
+      color: var(--ink-cream);
+      font-size: 16px;
+      line-height: 1;
+      text-shadow: var(--text-shadow-arcade);
+      box-shadow:
+        0 4px 0 var(--accent-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-shadow);
+    }
+
+    .nav-btn:disabled {
+      background: #242424;
+      border-color: #555555;
+      color: #777777;
+      text-shadow: none;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .cta-btn {
+      min-height: 44px;
+      padding: 10px 20px;
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 55%, var(--accent-deep) 100%);
+      color: var(--ink-cream);
+      font-size: clamp(11px, 1.8vh, 13px);
+      line-height: 1.3;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: var(--text-shadow-arcade);
+      box-shadow:
+        0 4px 0 var(--accent-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .cta-btn.full-width {
+      width: 100%;
+    }
+
+    .cta-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .cta-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-shadow);
+    }
+
+    .step-indicator {
+      color: var(--gold-border);
+      font-size: 10px;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--gold-border);
+      border-radius: 5px;
+      color: var(--ink-cream);
+      background: #1a1a1a;
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-button:hover {
+      background: var(--accent-rust);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="vertical-stage">
+    <main class="game-shell">
+      <!-- Upper playfield window -->
+      <section class="board-wrap" aria-label="Tablero de Voldy Hopper">
+        <canvas id="gameCanvas" width="600" height="600"></canvas>
+      </section>
+    </main>
+
+    <!-- Lower 4-way finger slide pad with non-button directional indicators -->
+    <section class="lower-slide-pad" id="lowerSlidePad" aria-label="Pad inferior para deslizar el dedo">
+      <span class="pad-caption">Desliza el dedo</span>
+      <div class="pad-compass" aria-hidden="true">
+        <span class="pad-arrow" data-pad-dir="north">↑</span>
+        <span class="pad-arrow" data-pad-dir="west">←</span>
+        <span class="pad-center-ring"></span>
+        <span class="pad-arrow" data-pad-dir="east">→</span>
+        <span class="pad-arrow" data-pad-dir="south">↓</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5-Part Start Modal Window -->
+  <div class="modal-overlay" id="introOverlay">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="introTitle"
+    >
+      <img
+        id="introVisualImg"
+        src="icons/phoenix.png"
+        alt="Fénix"
+        class="modal-visual-img"
+      />
+
+      <div id="moveDemoStage" class="move-demo-stage" hidden>
+        <canvas id="introSpriteCanvas" width="108" height="108" aria-hidden="true"></canvas>
+
+        <div class="arrow-dpad" role="group" aria-label="Demostración de teclas de flecha">
+          <button type="button" class="demo-key-btn" data-dir="north" aria-label="Arriba">
+            <span class="arrow-glyph">↑</span>
+          </button>
+          <button type="button" class="demo-key-btn" data-dir="west" aria-label="Izquierda">
+            <span class="arrow-glyph rot-left">↑</span>
+          </button>
+          <button type="button" class="demo-key-btn" data-dir="south" aria-label="Abajo">
+            <span class="arrow-glyph rot-down">↑</span>
+          </button>
+          <button type="button" class="demo-key-btn" data-dir="east" aria-label="Derecha">
+            <span class="arrow-glyph rot-right">↑</span>
+          </button>
+        </div>
+      </div>
+
+      <canvas id="obstacleDemoCanvas" width="320" height="108" aria-hidden="true" hidden></canvas>
+
+      <canvas id="waterDemoCanvas" width="320" height="92" aria-hidden="true" hidden></canvas>
+
+      <h1 id="introTitle" class="modal-title">¡Hola, amigo!</h1>
+
+      <p id="introContent" class="modal-text readable-text"></p>
+
+      <div class="intro-controls">
+        <button
+          id="previousPage"
+          class="nav-btn"
+          type="button"
+          aria-label="Página anterior"
+          disabled
+        >
+          ←
+        </button>
+
+        <button
+          id="nextPage"
+          class="nav-btn"
+          type="button"
+          aria-label="Página siguiente"
+        >
+          →
+        </button>
+
+        <button
+          id="startButton"
+          class="cta-btn"
+          type="button"
+          hidden
+        >
+          ¡Comenzar!
+        </button>
+      </div>
+
+      <span class="step-indicator" id="pageIndicator">1 / 5</span>
+    </section>
+  </div>
+
+  <!-- Help Modal Window -->
+  <div class="modal-overlay" id="helpOverlay" hidden>
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="helpTitle"
+    >
+      <button
+        class="close-button"
+        id="closeHelp"
+        type="button"
+        aria-label="Cerrar ayuda"
+      >
+        ×
+      </button>
+
+      <img
+        src="icons/phoenix.png"
+        alt="Guía de juego"
+        class="modal-visual-img"
+      />
+
+      <h2 id="helpTitle" class="modal-title">¿Cómo jugar?</h2>
+
+      <div class="modal-text readable-text">
+        <p>Usa las teclas de flecha o WASD para mover a Voldy fila por fila hasta llegar a la zona de destino al final, o desliza el dedo en el pad inferior.</p>
+        <p>Esquiva los autos en la carretera, los unicornios y hechiceras en las aceras, y salta sobre tortugas y dragones marinos en el agua.</p>
+        <p>Los árboles bloquean el paso en el césped; las flores se pueden atravesar.</p>
+      </div>
+
+      <button
+        class="cta-btn full-width"
+        id="closeHelpButton"
+        type="button"
+      >
+        ¡Entendido!
+      </button>
+    </section>
+  </div>
+
+  <!-- Victory Modal Window -->
+  <div class="modal-overlay" id="winOverlay" hidden>
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="winTitle"
+    >
+      <img
+        src="icons/phoenix.png"
+        alt="Fénix feliz"
+        class="modal-visual-img"
+      />
+
+      <div class="modal-header">
+        <span class="modal-icon" aria-hidden="true">★</span>
+        <h2 id="winTitle" class="modal-title">¡Ganamos!</h2>
+      </div>
+
+      <p id="winSubtitle" class="modal-text readable-text">
+        ¡Voldy llegó a la floristería! Ahora puede comprar su girasol.
+      </p>
+
+      <div class="result-stats">
+        <span><strong>30 / 30</strong>Filas completadas</span>
+      </div>
+
+      <button
+        class="cta-btn full-width"
+        id="continueReadingButton"
+        type="button"
+      >
+        Continuar leyendo
+      </button>
+
+      <button
+        class="cta-btn full-width"
+        id="playAgainButton"
+        type="button"
+      >
+        Jugar de nuevo
+      </button>
+    </section>
+  </div>
+
+  <!-- Failure Modal Window -->
+  <div class="modal-overlay" id="failOverlay" hidden>
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="failTitle"
+    >
+      <img
+        src="icons/phoenix.png"
+        alt="Fénix"
+        class="modal-visual-img"
+      />
+
+      <div class="modal-header">
+        <span class="modal-icon fail-icon" aria-hidden="true">✕</span>
+        <h2 id="failTitle" class="modal-title fail-title">¡Fallaste!</h2>
+      </div>
+
+      <p id="failSubtitle" class="modal-text readable-text">
+        ¡Un obstáculo detuvo a Voldy en el camino!
+      </p>
+
+      <div class="result-stats fail-stats">
+        <span><strong id="failRowStat">0 / 30</strong>Fila alcanzada</span>
+      </div>
+
+      <button
+        class="cta-btn full-width"
+        id="retryButton"
+        type="button"
+      >
+        Intentar de nuevo
+      </button>
+    </section>
+  </div>
+
+  <script>
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    function decodeBase64Utf8(value) {
+      if (!value) return "";
+      try {
+        const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(normalized);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder("utf-8").decode(bytes).trim();
+      } catch {
+        return "";
+      }
+    }
+
+    (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const lowerSlidePad = document.getElementById('lowerSlidePad');
+      const padArrows = Array.from(document.querySelectorAll('.pad-arrow'));
+
+      const introOverlay = document.getElementById('introOverlay');
+      const introVisualImg = document.getElementById('introVisualImg');
+      const moveDemoStage = document.getElementById('moveDemoStage');
+      const introSpriteCanvas = document.getElementById('introSpriteCanvas');
+      const introSpriteCtx = introSpriteCanvas.getContext('2d');
+      const obstacleDemoCanvas = document.getElementById('obstacleDemoCanvas');
+      const obstacleDemoCtx = obstacleDemoCanvas.getContext('2d');
+      const waterDemoCanvas = document.getElementById('waterDemoCanvas');
+      const waterDemoCtx = waterDemoCanvas.getContext('2d');
+      const demoKeyButtons = Array.from(document.querySelectorAll('.demo-key-btn'));
+      const introTitle = document.getElementById('introTitle');
+      const introContent = document.getElementById('introContent');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const previousPageButton = document.getElementById('previousPage');
+      const nextPageButton = document.getElementById('nextPage');
+      const startButton = document.getElementById('startButton');
+
+      const helpOverlay = document.getElementById('helpOverlay');
+      const winOverlay = document.getElementById('winOverlay');
+      const winTitle = document.getElementById('winTitle');
+      const winSubtitleEl = document.getElementById('winSubtitle');
+      const failOverlay = document.getElementById('failOverlay');
+      const failSubtitleEl = document.getElementById('failSubtitle');
+      const failRowStatEl = document.getElementById('failRowStat');
+
+      const rawU = new URLSearchParams(window.location.search).get("u");
+      const decodedU = decodeBase64Utf8(rawU);
+      const introGreetingName = decodedU || "amigo";
+
+      if (winTitle) {
+        winTitle.textContent = decodedU ? `¡Ganamos, ${decodedU}!` : "¡Ganamos!";
+      }
+
+      const instructionPages = [
+        {
+          media: "icons/phoenix.png",
+          alt: "Fénix",
+          title: `¡Hola, ${introGreetingName}!`,
+          text: "Voldy no puede escucharnos, ni tampoco vernos ¡Pero somos una presencia que se dirige hacia adelante!"
+        },
+        {
+          mode: "sprite-arrows",
+          title: "¿Cómo moverte?",
+          text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en el pad inferior para guiar a Voldy en las 4 direcciones."
+        },
+        {
+          mode: "road-sidewalk",
+          title: "¡Cuidado con los obstáculos!",
+          text: "No choques con los peatones y mira a ambos lados antes de cruzar la calle."
+        },
+        {
+          mode: "water-creatures",
+          title: "¡Pide ayuda!",
+          text: "Para cruzar el río, súbete a las criaturas marinas."
+        },
+        {
+          media: "backgrounds/destination.png",
+          alt: "Floristería de destino",
+          title: "Llega a tu destino",
+          text: "Entra a la floristería para ganar ¿Listo para conocer la capital de Pruna con Voldy?"
+        }
+      ];
+
+      // Audio system
+      const soundEffects = {
+        footstep: new Audio('music/footstep.mp3'),
+        gameOver: new Audio('music/game-over.mp3'),
+        win: new Audio('music/win.mp3')
+      };
+      soundEffects.footstep.preload = 'auto';
+      soundEffects.footstep.volume = 0.75;
+
+      soundEffects.gameOver.preload = 'auto';
+      soundEffects.gameOver.loop = false;
+      soundEffects.gameOver.volume = 0.9;
+
+      soundEffects.win.preload = 'auto';
+      soundEffects.win.loop = false;
+      soundEffects.win.volume = 0.9;
+
+      const bgMusic = new Audio('music/city.mp3');
+      bgMusic.preload = 'auto';
+      bgMusic.loop = true;
+      bgMusic.volume = 0.45;
+
+      function stopEndSounds() {
+        for (const sfx of [soundEffects.gameOver, soundEffects.win]) {
+          sfx.pause();
+          try {
+            sfx.currentTime = 0;
+          } catch (_) {}
+        }
+      }
+
+      function syncBackgroundMusic() {
+        const shouldPlayBg = gameState === 'playing' && helpOverlay.hidden;
+        if (!shouldPlayBg) {
+          bgMusic.pause();
+          return;
+        }
+        if (bgMusic.paused) {
+          bgMusic.play().catch(() => {});
+        }
+      }
+
+      function playFootstepSound() {
+        try {
+          const stepClip = soundEffects.footstep.cloneNode(true);
+          stepClip.volume = soundEffects.footstep.volume;
+          stepClip.play().catch(() => {});
+        } catch (_) {
+          soundEffects.footstep.currentTime = 0;
+          soundEffects.footstep.play().catch(() => {});
+        }
+      }
+
+      function playLoseSound() {
+        bgMusic.pause();
+        stopEndSounds();
+        soundEffects.gameOver.currentTime = 0;
+        soundEffects.gameOver.play().catch(() => {});
+      }
+
+      function playWinSound() {
+        bgMusic.pause();
+        stopEndSounds();
+        soundEffects.win.currentTime = 0;
+        soundEffects.win.play().catch(() => {});
+      }
+
+      // Grid & World Configuration
+      const TILE_SIZE = 60;
+      const COLS = Math.floor(canvas.width / TILE_SIZE);
+      const MAX_ROADS = 30;
+      const ENDING_GRASS_ROWS = 2;
+      const PRE_DESTINATION_GRASS_ROWS = 0;
+      const TOTAL_ROWS = MAX_ROADS + PRE_DESTINATION_GRASS_ROWS + ENDING_GRASS_ROWS;
+      const START_COL = Math.floor(COLS / 2);
+
+      const destination = {
+        startCol: START_COL - 1,
+        endCol: START_COL,
+        startRow: TOTAL_ROWS - 2,
+        endRow: TOTAL_ROWS - 1
+      };
+
+      const FALLBACK_SPRITE_META = {
+        spritesheet: {
+          cell_size: { width: 80, height: 80 },
+          rows: [
+            { row: 0, type: "rotations", frame_count: 8, directions: ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"] },
+            { row: 1, type: "animation", frame_count: 6, animation: "Running", direction: "south" },
+            { row: 2, type: "animation", frame_count: 6, animation: "Running", direction: "east" },
+            { row: 3, type: "animation", frame_count: 6, animation: "Running", direction: "north" },
+            { row: 4, type: "animation", frame_count: 6, animation: "Running", direction: "west" }
+          ]
+        }
+      };
+
+      const FALLBACK_UNICORN_META = {
+        spritesheet: {
+          cell_size: { width: 80, height: 80 },
+          rows: [
+            { row: 0, type: "rotations", frame_count: 8, directions: ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"] },
+            { row: 1, type: "animation", frame_count: 6, animation: "Walk", direction: "east" },
+            { row: 2, type: "animation", frame_count: 6, animation: "Walk", direction: "west" }
+          ]
+        }
+      };
+
+      const FALLBACK_SORCERESS_META = {
+        spritesheet: {
+          cell_size: { width: 80, height: 80 },
+          rows: [
+            { row: 0, type: "rotations", frame_count: 8, directions: ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"] },
+            { row: 1, type: "animation", frame_count: 6, animation: "Walking", direction: "east" },
+            { row: 2, type: "animation", frame_count: 6, animation: "Walking", direction: "west" }
+          ]
+        }
+      };
+
+      const assets = {
+        grass: new Image(),
+        water: new Image(),
+        road: new Image(),
+        sidewalk: new Image(),
+        destination: new Image(),
+        cyanCar: new Image(),
+        crimsonCar: new Image(),
+        tree: new Image(),
+        pinkTree: new Image(),
+        flowers: new Image(),
+        purpleflowers: new Image(),
+        greenTurtle: new Image(),
+        seaDragon: new Image(),
+        unicornSheet: new Image(),
+        unicornMeta: null,
+        sorceressSheet: new Image(),
+        sorceressMeta: null,
+        spriteSheet: new Image(),
+        spriteMeta: null
+      };
+
+      let lanes = [];
+      let cameraY = 0;
+      let gameState = 'intro'; // 'intro', 'playing', 'gameover', 'win'
+      let lastTime = 0;
+      let elapsedTime = 0;
+      let introPage = 0;
+      let victorySent = false;
+
+      // 4-way finger-slide state
+      const SWIPE_INITIAL_THRESHOLD = 12;
+      const SWIPE_REPEAT_THRESHOLD = 15;
+      let padLitTimer = null;
+
+      const swipeState = {
+        active: false,
+        pointerId: null,
+        anchorX: 0,
+        anchorY: 0,
+        lastDir: null,
+        queuedDir: null
+      };
+
+      const DEMO_DIRECTIONS = ['north', 'west', 'south', 'east'];
+      const demoAnim = {
+        dirIndex: 0,
+        cycleTimer: 0,
+        cycleDuration: 0.95,
+        pressDuration: 0.34,
+        frameTimer: 0,
+        frame: 0
+      };
+
+      const obstacleDemo = {
+        carX: 56,
+        carSpeed: 96,
+        carDir: 1,
+        sorceressX: obstacleDemoCanvas.width - 56,
+        sorceressSpeed: 64,
+        sorceressDir: -1,
+        animTimer: 0,
+        animFrame: 0
+      };
+
+      const waterDemo = {
+        creatures: [
+          { x: 160, width: 68, height: 48, radius: 32, platformType: 'greenTurtle', direction: 1, ridesVoldy: true }
+        ],
+        speed: 54
+      };
+
+      const player = {
+        x: START_COL * TILE_SIZE + TILE_SIZE / 2,
+        y: 0,
+        row: 0,
+        col: START_COL,
+        direction: 'north',
+        isMoving: false,
+        moveProgress: 0,
+        moveDuration: 0.14,
+        hopCooldown: 0,
+        startX: 0,
+        startY: 0,
+        targetX: 0,
+        targetY: 0,
+        targetPlatform: null,
+        ridingPlatform: null,
+        animTimer: 0,
+        animFrame: 0
+      };
+
+      function detectMobileDevice() {
+        const ua = navigator.userAgent || navigator.vendor || "";
+        const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
+        const isIPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+        const hasCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        const smallViewport = Math.min(window.innerWidth, window.innerHeight) <= 820;
+        const hasTouch = navigator.maxTouchPoints && navigator.maxTouchPoints > 0;
+        return Boolean(isMobileUA || isIPadOS || (hasCoarsePointer && smallViewport) || (hasTouch && smallViewport));
+      }
+
+      function isVerticalViewport() {
+        return window.innerHeight >= window.innerWidth;
+      }
+
+      function lightPadArrow(dir) {
+        if (padLitTimer) {
+          clearTimeout(padLitTimer);
+          padLitTimer = null;
+        }
+        padArrows.forEach((el) => {
+          el.classList.toggle('is-lit', Boolean(dir) && el.dataset.padDir === dir);
+        });
+        if (dir) {
+          padLitTimer = setTimeout(() => {
+            padArrows.forEach((el) => el.classList.remove('is-lit'));
+          }, 190);
+        }
+      }
+
+      function resetSwipeState() {
+        swipeState.active = false;
+        swipeState.pointerId = null;
+        swipeState.lastDir = null;
+        swipeState.queuedDir = null;
+        lightPadArrow(null);
+      }
+
+      function syncMobileVerticalLayout() {
+        const useVerticalMobile = detectMobileDevice() && isVerticalViewport();
+        document.body.classList.toggle("mobile-vertical-mode", useVerticalMobile);
+        syncBackgroundMusic();
+      }
+
+      function triggerDemoDirection(dir, restartCycle = true) {
+        const idx = DEMO_DIRECTIONS.indexOf(dir);
+        if (idx === -1) return;
+        demoAnim.dirIndex = idx;
+        if (restartCycle) {
+          demoAnim.cycleTimer = 0;
+          demoAnim.frame = 0;
+          demoAnim.frameTimer = 0;
+        }
+        syncDemoKeyVisuals(true);
+      }
+
+      function syncDemoKeyVisuals(forcePressed = false) {
+        const currentDir = DEMO_DIRECTIONS[demoAnim.dirIndex];
+        const isPressed = forcePressed || demoAnim.cycleTimer <= demoAnim.pressDuration;
+
+        demoKeyButtons.forEach((btn) => {
+          const matchesDir = btn.dataset.dir === currentDir;
+          btn.classList.toggle('is-active', matchesDir);
+          btn.classList.toggle('is-pressed', matchesDir && isPressed);
+        });
+      }
+
+      function resetObstacleDemo() {
+        obstacleDemo.carX = 56;
+        obstacleDemo.carDir = 1;
+        obstacleDemo.sorceressX = obstacleDemoCanvas.width - 56;
+        obstacleDemo.sorceressDir = -1;
+        obstacleDemo.animTimer = 0;
+        obstacleDemo.animFrame = 0;
+      }
+
+      function updateObstacleDemo(dt) {
+        if (gameState !== 'intro' || instructionPages[introPage]?.mode !== 'road-sidewalk') {
+          return;
+        }
+
+        const w = obstacleDemoCanvas.width;
+        const carHalfW = 28;
+        obstacleDemo.carX += obstacleDemo.carSpeed * obstacleDemo.carDir * dt;
+        if (obstacleDemo.carDir > 0 && obstacleDemo.carX - carHalfW > w) {
+          obstacleDemo.carX = -carHalfW;
+        } else if (obstacleDemo.carDir < 0 && obstacleDemo.carX + carHalfW < 0) {
+          obstacleDemo.carX = w + carHalfW;
+        }
+
+        const walkerHalfW = 22;
+        obstacleDemo.sorceressX += obstacleDemo.sorceressSpeed * obstacleDemo.sorceressDir * dt;
+        if (obstacleDemo.sorceressDir > 0 && obstacleDemo.sorceressX - walkerHalfW > w) {
+          obstacleDemo.sorceressX = -walkerHalfW;
+        } else if (obstacleDemo.sorceressDir < 0 && obstacleDemo.sorceressX + walkerHalfW < 0) {
+          obstacleDemo.sorceressX = w + walkerHalfW;
+        }
+
+        const frameCount = getSidewalkFrameCount('sorceress');
+        obstacleDemo.animTimer += dt;
+        if (obstacleDemo.animTimer >= 0.09) {
+          obstacleDemo.animTimer = 0;
+          obstacleDemo.animFrame = (obstacleDemo.animFrame + 1) % frameCount;
+        }
+
+        drawObstacleDemo();
+      }
+
+      function drawObstacleDemo() {
+        const w = obstacleDemoCanvas.width;
+        const h = obstacleDemoCanvas.height;
+        const roadH = Math.floor(h * 0.54);
+        const sidewalkH = h - roadH;
+
+        obstacleDemoCtx.clearRect(0, 0, w, h);
+
+        const roadTileW = roadH;
+        for (let x = 0; x < w; x += roadTileW) {
+          if (assets.road.complete && assets.road.naturalWidth > 0) {
+            obstacleDemoCtx.drawImage(assets.road, x, 0, roadTileW, roadH);
+          } else {
+            obstacleDemoCtx.fillStyle = '#374151';
+            obstacleDemoCtx.fillRect(x, 0, roadTileW, roadH);
+          }
+        }
+
+        const swTileW = sidewalkH;
+        for (let x = 0; x < w; x += swTileW) {
+          if (assets.sidewalk.complete && assets.sidewalk.naturalWidth > 0) {
+            obstacleDemoCtx.drawImage(assets.sidewalk, x, roadH, swTileW, sidewalkH);
+          } else {
+            obstacleDemoCtx.fillStyle = '#9ca3af';
+            obstacleDemoCtx.fillRect(x, roadH, swTileW, sidewalkH);
+          }
+        }
+
+        const carCenterY = roadH / 2;
+        const carW = 54;
+        const carH = 32;
+        obstacleDemoCtx.save();
+        obstacleDemoCtx.translate(obstacleDemo.carX, carCenterY);
+        obstacleDemoCtx.scale(obstacleDemo.carDir, 1);
+
+        obstacleDemoCtx.beginPath();
+        obstacleDemoCtx.ellipse(0, 10, carW * 0.4, 5.5, 0, 0, Math.PI * 2);
+        obstacleDemoCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        obstacleDemoCtx.fill();
+
+        if (assets.cyanCar.complete && assets.cyanCar.naturalWidth > 0) {
+          obstacleDemoCtx.shadowColor = 'rgba(34, 211, 238, 0.85)';
+          obstacleDemoCtx.shadowBlur = 10;
+          obstacleDemoCtx.drawImage(assets.cyanCar, -carW / 2, -carH / 2 - 3, carW, carH);
+        } else {
+          obstacleDemoCtx.fillStyle = '#06b6d4';
+          obstacleDemoCtx.beginPath();
+          obstacleDemoCtx.roundRect(-carW / 2, -carH / 2 - 3, carW, carH, 6);
+          obstacleDemoCtx.fill();
+        }
+        obstacleDemoCtx.restore();
+
+        const meta = (assets.sorceressMeta || FALLBACK_SORCERESS_META).spritesheet;
+        const cellW = meta.cell_size.width;
+        const cellH = meta.cell_size.height;
+        const walkDir = obstacleDemo.sorceressDir < 0 ? 'west' : 'east';
+        const animRowObj = meta.rows.find(
+          (r) => r.type === 'animation' && r.direction === walkDir
+        );
+        const rowIdx = animRowObj ? animRowObj.row : (walkDir === 'west' ? 2 : 1);
+        const frameCount = animRowObj ? animRowObj.frame_count : 6;
+        const colIdx = obstacleDemo.animFrame % frameCount;
+        const walkerCenterY = roadH + sidewalkH / 2;
+        const drawSize = Math.min(sidewalkH * 1.12, 54);
+
+        obstacleDemoCtx.save();
+        obstacleDemoCtx.shadowColor = 'rgba(168, 85, 247, 0.75)';
+        obstacleDemoCtx.shadowBlur = 8;
+        if (assets.sorceressSheet.complete && assets.sorceressSheet.naturalWidth > 0) {
+          obstacleDemoCtx.drawImage(
+            assets.sorceressSheet,
+            colIdx * cellW,
+            rowIdx * cellH,
+            cellW,
+            cellH,
+            obstacleDemo.sorceressX - drawSize / 2,
+            walkerCenterY - drawSize / 2,
+            drawSize,
+            drawSize
+          );
+        } else {
+          obstacleDemoCtx.beginPath();
+          obstacleDemoCtx.arc(obstacleDemo.sorceressX, walkerCenterY, 14, 0, Math.PI * 2);
+          obstacleDemoCtx.fillStyle = '#a855f7';
+          obstacleDemoCtx.fill();
+        }
+        obstacleDemoCtx.restore();
+      }
+
+      function resetWaterDemo() {
+        waterDemo.creatures[0].x = waterDemoCanvas.width / 2;
+      }
+
+      function updateWaterDemo(dt) {
+        if (gameState !== 'intro' || instructionPages[introPage]?.mode !== 'water-creatures') {
+          return;
+        }
+
+        const w = waterDemoCanvas.width;
+        for (const c of waterDemo.creatures) {
+          c.x += waterDemo.speed * c.direction * dt;
+          if (c.direction > 0 && c.x - c.radius > w) {
+            c.x = -c.radius;
+          } else if (c.direction < 0 && c.x + c.radius < 0) {
+            c.x = w + c.radius;
+          }
+        }
+
+        drawWaterDemo();
+      }
+
+      function drawWaterDemo() {
+        const w = waterDemoCanvas.width;
+        const h = waterDemoCanvas.height;
+        const centerY = h / 2 + 4;
+
+        waterDemoCtx.clearRect(0, 0, w, h);
+
+        for (let x = 0; x < w; x += h) {
+          if (assets.water.complete && assets.water.naturalWidth > 0) {
+            waterDemoCtx.drawImage(assets.water, x, 0, h, h);
+          } else {
+            waterDemoCtx.fillStyle = '#0284c7';
+            waterDemoCtx.fillRect(x, 0, h, h);
+          }
+        }
+
+        let riderX = null;
+        let riderY = null;
+
+        for (const c of waterDemo.creatures) {
+          const img = c.platformType === 'seaDragon' ? assets.seaDragon : assets.greenTurtle;
+          const facingLeft = c.direction < 0;
+
+          const ripplePhase = (elapsedTime * 0.85 + c.x * 0.01) % 1;
+          const rippleRx = c.width * (0.46 + ripplePhase * 0.22);
+          const rippleRy = c.height * (0.44 + ripplePhase * 0.14);
+          const rippleAlpha = (1 - ripplePhase) * 0.55;
+
+          waterDemoCtx.save();
+          waterDemoCtx.beginPath();
+          waterDemoCtx.ellipse(c.x, centerY + 2, rippleRx, rippleRy, 0, 0, Math.PI * 2);
+          waterDemoCtx.strokeStyle = `rgba(186, 230, 253, ${rippleAlpha.toFixed(3)})`;
+          waterDemoCtx.lineWidth = 2;
+          waterDemoCtx.stroke();
+          waterDemoCtx.restore();
+
+          waterDemoCtx.save();
+          waterDemoCtx.translate(c.x, centerY);
+          if (facingLeft) {
+            waterDemoCtx.scale(-1, 1);
+          }
+
+          if (img && img.complete && img.naturalWidth > 0) {
+            waterDemoCtx.shadowColor = 'rgba(56, 189, 248, 0.85)';
+            waterDemoCtx.shadowBlur = 12;
+            waterDemoCtx.drawImage(img, -c.width / 2, -c.height / 2, c.width, c.height);
+          } else {
+            waterDemoCtx.beginPath();
+            waterDemoCtx.ellipse(0, 0, c.width / 2, c.height / 2, 0, 0, Math.PI * 2);
+            waterDemoCtx.fillStyle = c.platformType === 'seaDragon' ? '#38bdf8' : '#22c55e';
+            waterDemoCtx.fill();
+          }
+          waterDemoCtx.restore();
+
+          if (c.ridesVoldy) {
+            riderX = c.x;
+            riderY = centerY - 12;
+          }
+        }
+
+        if (riderX !== null && riderY !== null) {
+          const meta = (assets.spriteMeta || FALLBACK_SPRITE_META).spritesheet;
+          const cellW = meta.cell_size.width;
+          const cellH = meta.cell_size.height;
+          const rotRowObj = meta.rows.find((r) => r.type === 'rotations');
+          const dirIdx = rotRowObj ? rotRowObj.directions.indexOf('north') : 4;
+          const srcX = (dirIdx >= 0 ? dirIdx : 4) * cellW;
+          const drawSize = cellW * 0.82;
+
+          if (assets.spriteSheet.complete && assets.spriteSheet.naturalWidth > 0) {
+            waterDemoCtx.drawImage(
+              assets.spriteSheet,
+              srcX,
+              0,
+              cellW,
+              cellH,
+              riderX - drawSize / 2,
+              riderY - drawSize / 2,
+              drawSize,
+              drawSize
+            );
+          } else {
+            waterDemoCtx.beginPath();
+            waterDemoCtx.arc(riderX, riderY, 14, 0, Math.PI * 2);
+            waterDemoCtx.fillStyle = '#4ade80';
+            waterDemoCtx.fill();
+          }
+        }
+      }
+
+      function updateIntroDemo(dt) {
+        if (gameState !== 'intro') return;
+
+        const mode = instructionPages[introPage]?.mode;
+        if (mode === 'sprite-arrows') {
+          demoAnim.cycleTimer += dt;
+          if (demoAnim.cycleTimer >= demoAnim.cycleDuration) {
+            demoAnim.cycleTimer %= demoAnim.cycleDuration;
+            demoAnim.dirIndex = (demoAnim.dirIndex + 1) % DEMO_DIRECTIONS.length;
+          }
+
+          const isPressed = demoAnim.cycleTimer <= demoAnim.pressDuration;
+          if (isPressed) {
+            demoAnim.frameTimer += dt;
+            if (demoAnim.frameTimer >= 0.065) {
+              demoAnim.frameTimer = 0;
+              demoAnim.frame = (demoAnim.frame + 1) % 6;
+            }
+          } else {
+            demoAnim.frame = 0;
+            demoAnim.frameTimer = 0;
+          }
+
+          syncDemoKeyVisuals(false);
+          drawIntroSpriteDemo(isPressed);
+        } else if (mode === 'road-sidewalk') {
+          updateObstacleDemo(dt);
+        } else if (mode === 'water-creatures') {
+          updateWaterDemo(dt);
+        }
+      }
+
+      function drawIntroSpriteDemo(isPressed) {
+        introSpriteCtx.clearRect(0, 0, introSpriteCanvas.width, introSpriteCanvas.height);
+
+        const meta = (assets.spriteMeta || FALLBACK_SPRITE_META).spritesheet;
+        const cellW = meta.cell_size.width;
+        const cellH = meta.cell_size.height;
+        const dir = DEMO_DIRECTIONS[demoAnim.dirIndex];
+
+        let srcX = 0;
+        let srcY = 0;
+
+        if (isPressed) {
+          const animRowObj = meta.rows.find(
+            (r) => r.type === 'animation' && r.direction === dir
+          );
+          const rowIdx = animRowObj ? animRowObj.row : 3;
+          srcX = demoAnim.frame * cellW;
+          srcY = rowIdx * cellH;
+        } else {
+          const rotRowObj = meta.rows.find((r) => r.type === 'rotations');
+          const dirIdx = rotRowObj ? rotRowObj.directions.indexOf(dir) : 4;
+          srcX = (dirIdx >= 0 ? dirIdx : 4) * cellW;
+          srcY = 0;
+        }
+
+        const drawSize = 90;
+        const hopOffset = isPressed
+          ? -Math.sin(Math.min(1, demoAnim.cycleTimer / demoAnim.pressDuration) * Math.PI) * 5
+          : 0;
+        const drawX = (introSpriteCanvas.width - drawSize) / 2;
+        const drawY = (introSpriteCanvas.height - drawSize) / 2 + hopOffset;
+
+        if (assets.spriteSheet.complete && assets.spriteSheet.naturalWidth > 0) {
+          introSpriteCtx.drawImage(
+            assets.spriteSheet,
+            srcX,
+            srcY,
+            cellW,
+            cellH,
+            drawX,
+            drawY,
+            drawSize,
+            drawSize
+          );
+        } else {
+          introSpriteCtx.beginPath();
+          introSpriteCtx.arc(
+            introSpriteCanvas.width / 2,
+            introSpriteCanvas.height / 2 + hopOffset,
+            24,
+            0,
+            Math.PI * 2
+          );
+          introSpriteCtx.fillStyle = '#4ade80';
+          introSpriteCtx.fill();
+        }
+      }
+
+      function showIntroPage() {
+        const page = instructionPages[introPage];
+        const isLastSlide = introPage === instructionPages.length - 1;
+        const isSpriteArrowsSlide = page.mode === "sprite-arrows";
+        const isRoadSidewalkSlide = page.mode === "road-sidewalk";
+        const isWaterCreaturesSlide = page.mode === "water-creatures";
+
+        introVisualImg.hidden = isSpriteArrowsSlide || isRoadSidewalkSlide || isWaterCreaturesSlide;
+        moveDemoStage.hidden = !isSpriteArrowsSlide;
+        obstacleDemoCanvas.hidden = !isRoadSidewalkSlide;
+        waterDemoCanvas.hidden = !isWaterCreaturesSlide;
+
+        if (isSpriteArrowsSlide) {
+          triggerDemoDirection('north', true);
+          drawIntroSpriteDemo(true);
+        } else if (isRoadSidewalkSlide) {
+          resetObstacleDemo();
+          drawObstacleDemo();
+        } else if (isWaterCreaturesSlide) {
+          resetWaterDemo();
+          drawWaterDemo();
+        } else {
+          introVisualImg.src = page.media || "icons/phoenix.png";
+          introVisualImg.alt = page.alt || "Guía";
+        }
+
+        introTitle.textContent = page.title;
+        introContent.innerHTML = page.text;
+
+        pageIndicator.textContent = `${introPage + 1} / ${instructionPages.length}`;
+        previousPageButton.disabled = introPage === 0;
+
+        nextPageButton.hidden = isLastSlide;
+        startButton.hidden = !isLastSlide;
+      }
+
+      async function loadAssets() {
+        const loadImage = (img, src) => new Promise((resolve) => {
+          img.onload = () => resolve(true);
+          img.onerror = () => {
+            console.warn(`Could not load ${src}, using fallback.`);
+            resolve(false);
+          };
+          img.src = src;
+        });
+
+        await Promise.all([
+          loadImage(assets.grass, 'backgrounds/grass-tile.png'),
+          loadImage(assets.water, 'backgrounds/water-tile.png'),
+          loadImage(assets.road, 'backgrounds/road-tile.jpg'),
+          loadImage(assets.sidewalk, 'backgrounds/sidewalk-tile.jpg'),
+          loadImage(assets.destination, 'backgrounds/destination.png'),
+          loadImage(assets.tree, 'backgrounds/autumn-tree.png'),
+          loadImage(assets.pinkTree, 'backgrounds/pink-tree.png'),
+          loadImage(assets.flowers, 'backgrounds/flowers.png'),
+          loadImage(assets.purpleflowers, 'backgrounds/purple-flowers.png'),
+          loadImage(assets.cyanCar, 'sprites/cyan-car.png'),
+          loadImage(assets.crimsonCar, 'sprites/crimson-car.png'),
+          loadImage(assets.greenTurtle, 'sprites/green-turtle.png'),
+          loadImage(assets.seaDragon, 'sprites/sea-dragon.png'),
+          loadImage(assets.unicornSheet, 'sprites/unicorn.png'),
+          loadImage(assets.sorceressSheet, 'sprites/sorceress.png'),
+          loadImage(assets.spriteSheet, 'sprites/voldy-running.png')
+        ]);
+
+        try {
+          const res = await fetch('sprites/voldy-running.json');
+          if (!res.ok) throw new Error('JSON fetch failed');
+          assets.spriteMeta = await res.json();
+        } catch (e) {
+          assets.spriteMeta = FALLBACK_SPRITE_META;
+        }
+
+        try {
+          const res = await fetch('sprites/unicorn.json');
+          if (!res.ok) throw new Error('Unicorn JSON fetch failed');
+          assets.unicornMeta = await res.json();
+        } catch (e) {
+          assets.unicornMeta = FALLBACK_UNICORN_META;
+        }
+
+        try {
+          const res = await fetch('sprites/sorceress.json');
+          if (!res.ok) throw new Error('Sorceress JSON fetch failed');
+          assets.sorceressMeta = await res.json();
+        } catch (e) {
+          assets.sorceressMeta = FALLBACK_SORCERESS_META;
+        }
+
+        prepareWorldState();
+        requestAnimationFrame(gameLoop);
+      }
+
+      function isDestinationTile(rowIndex, colIndex) {
+        return (
+          rowIndex >= destination.startRow &&
+          rowIndex <= destination.endRow &&
+          colIndex >= destination.startCol &&
+          colIndex <= destination.endCol
+        );
+      }
+
+      function generateWorld() {
+        lanes = [];
+        const mandatoryPreDestGrassRow = TOTAL_ROWS - ENDING_GRASS_ROWS - 1;
+        const firstEndingGrassRow = TOTAL_ROWS - ENDING_GRASS_ROWS;
+        let r = 0;
+
+        while (r < TOTAL_ROWS) {
+          if (r === 0 || r === mandatoryPreDestGrassRow || r >= firstEndingGrassRow) {
+            lanes.push(createLane(r, 'grass'));
+            r++;
+            continue;
+          }
+
+          const remainingBeforePreDest = mandatoryPreDestGrassRow - r;
+          const hazardType = Math.random() < 0.5 ? 'road' : 'water';
+
+          if (hazardType === 'road' && remainingBeforePreDest >= 3) {
+            lanes.push(createLane(r, 'sidewalk', { flipHalf: false }));
+            r++;
+
+            const roadCount = remainingBeforePreDest >= 4 && Math.random() < 0.5 ? 2 : 1;
+            for (let i = 0; i < roadCount; i++) {
+              lanes.push(createLane(r, 'road'));
+              r++;
+            }
+
+            lanes.push(createLane(r, 'sidewalk', { flipHalf: true }));
+            r++;
+          } else {
+            const blockLength = Math.min(Math.floor(Math.random() * 2) + 1, remainingBeforePreDest);
+            const chosenType = remainingBeforePreDest < 3 ? 'water' : hazardType;
+
+            for (let i = 0; i < blockLength; i++) {
+              const prevLane = lanes[lanes.length - 1];
+              const forcedDir = (chosenType === 'water' && prevLane && prevLane.type === 'water')
+                ? -prevLane.direction
+                : null;
+              lanes.push(createLane(r, chosenType, { direction: forcedDir }));
+              r++;
+            }
+          }
+
+          if (r < mandatoryPreDestGrassRow && lanes[lanes.length - 1].type !== 'grass') {
+            lanes.push(createLane(r, 'grass'));
+            r++;
+          }
+        }
+      }
+
+      function createGrassObstacles(rowIndex) {
+        const obstacles = [];
+        const types = ['tree', 'pinkTree', 'flowers', 'purpleflowers'];
+
+        for (let c = 0; c < COLS; c++) {
+          if (rowIndex === 0) continue;
+          if (isDestinationTile(rowIndex, c)) continue;
+
+          if (Math.random() < 0.35) {
+            const type = types[Math.floor(Math.random() * types.length)];
+            const isTree = type === 'tree' || type === 'pinkTree';
+
+            if (isTree) {
+              const width = Math.round(TILE_SIZE * 1.42);
+              const height = Math.round(TILE_SIZE * 1.45);
+
+              obstacles.push({
+                col: c,
+                type: type,
+                width: width,
+                height: height,
+                offsetX: 0,
+                offsetY: 0,
+                blocking: true
+              });
+            } else {
+              const width = TILE_SIZE * (0.95 + Math.random() * 0.17);
+              const height = TILE_SIZE * (0.64 + Math.random() * 0.1);
+              const maxOffsetX = Math.max(0, (TILE_SIZE - width) * 0.15);
+              const maxOffsetY = Math.max(0, (TILE_SIZE - height) * 0.2);
+              const offsetX = (Math.random() * 2 - 1) * maxOffsetX;
+              const offsetY = (Math.random() * 2 - 1) * maxOffsetY;
+
+              obstacles.push({
+                col: c,
+                type: type,
+                width: width,
+                height: height,
+                offsetX: offsetX,
+                offsetY: offsetY,
+                blocking: false
+              });
+            }
+          }
+        }
+
+        return obstacles;
+      }
+
+      function pickWithMaxStreak(options, state, maxStreak = 2) {
+        let chosen;
+        if (state.lastType && state.streak >= maxStreak) {
+          const alternatives = options.filter((opt) => opt !== state.lastType);
+          chosen = alternatives[Math.floor(Math.random() * alternatives.length)];
+        } else {
+          chosen = options[Math.floor(Math.random() * options.length)];
+        }
+
+        state.streak = chosen === state.lastType ? state.streak + 1 : 1;
+        state.lastType = chosen;
+        return chosen;
+      }
+
+      function getSidewalkFrameCount(walkerType) {
+        const meta = walkerType === 'sorceress'
+          ? (assets.sorceressMeta || FALLBACK_SORCERESS_META).spritesheet
+          : (assets.unicornMeta || FALLBACK_UNICORN_META).spritesheet;
+        const walkRow = meta.rows.find((r) => r.type === 'animation');
+        return walkRow ? walkRow.frame_count : 6;
+      }
+
+      function createLane(rowIndex, type, options = {}) {
+        const direction = options.direction || (Math.random() < 0.5 ? 1 : -1);
+        const lane = {
+          row: rowIndex,
+          type: type,
+          flipHalf: Boolean(options.flipHalf),
+          entities: [],
+          obstacles: type === 'grass' ? createGrassObstacles(rowIndex) : [],
+          speed: 0,
+          direction: direction
+        };
+
+        if (type === 'sidewalk') {
+          lane.speed = (52 + Math.random() * 62) * direction;
+          const count = 2 + Math.floor(Math.random() * 2);
+          const spacing = canvas.width / count;
+          const walkerTypes = ['unicorn', 'sorceress'];
+          const streakState = { lastType: null, streak: 0 };
+
+          for (let i = 0; i < count; i++) {
+            const walkerType = pickWithMaxStreak(walkerTypes, streakState, 2);
+            const frameCount = getSidewalkFrameCount(walkerType);
+            const radius = 14;
+            const offset = Math.random() * (spacing * 0.45);
+            lane.entities.push({
+              x: i * spacing + offset,
+              radius: radius,
+              walkerType: walkerType,
+              direction: direction,
+              animTimer: Math.random() * 0.1,
+              animFrame: Math.floor(Math.random() * frameCount)
+            });
+          }
+        } else if (type === 'road') {
+          lane.speed = (80 + Math.random() * 105) * direction;
+          const count = 2 + Math.floor(Math.random() * 2);
+          const spacing = canvas.width / count;
+          const carTypes = ['cyanCar', 'crimsonCar'];
+          const streakState = { lastType: null, streak: 0 };
+          for (let i = 0; i < count; i++) {
+            const carType = pickWithMaxStreak(carTypes, streakState, 2);
+            const width = 56;
+            const height = 34;
+            const radius = 18;
+            const offset = Math.random() * (spacing * 0.35);
+            lane.entities.push({
+              x: i * spacing + offset,
+              width: width,
+              height: height,
+              radius: radius,
+              carType: carType,
+              direction: direction
+            });
+          }
+        } else if (type === 'water') {
+          lane.speed = (58 + Math.random() * 64) * direction;
+          const count = 2 + Math.floor(Math.random() * 2);
+          const spacing = canvas.width / count;
+          const platformTypes = ['greenTurtle', 'seaDragon'];
+          const streakState = { lastType: null, streak: 0 };
+
+          for (let i = 0; i < count; i++) {
+            const platformType = pickWithMaxStreak(platformTypes, streakState, 2);
+            const isDragon = platformType === 'seaDragon';
+            const radius = isDragon ? 38 : 33;
+            const width = isDragon ? 82 : 70;
+            const height = isDragon ? 58 : 52;
+            const offset = Math.random() * (spacing * 0.25);
+
+            lane.entities.push({
+              x: i * spacing + offset,
+              radius: radius,
+              width: width,
+              height: height,
+              platformType: platformType,
+              direction: direction
+            });
+          }
+        }
+
+        return lane;
+      }
+
+      function rowToWorldY(rowIndex) {
+        return (TOTAL_ROWS - 1 - rowIndex) * TILE_SIZE;
+      }
+
+      function prepareWorldState() {
+        generateWorld();
+        resetSwipeState();
+        stopEndSounds();
+
+        player.row = 0;
+        player.col = START_COL;
+        player.direction = 'north';
+        player.x = START_COL * TILE_SIZE + TILE_SIZE / 2;
+        player.y = rowToWorldY(0) + TILE_SIZE / 2;
+        player.isMoving = false;
+        player.moveProgress = 0;
+        player.hopCooldown = 0;
+        player.targetPlatform = null;
+        player.ridingPlatform = null;
+        player.animFrame = 0;
+
+        cameraY = getTargetCameraY();
+        victorySent = false;
+      }
+
+      function startGame() {
+        prepareWorldState();
+        gameState = 'playing';
+        introOverlay.hidden = true;
+        helpOverlay.hidden = true;
+        winOverlay.hidden = true;
+        failOverlay.hidden = true;
+        syncBackgroundMusic();
+      }
+
+      function getTargetCameraY() {
+        const worldHeight = TOTAL_ROWS * TILE_SIZE;
+        const maxCamY = Math.max(0, worldHeight - canvas.height);
+        const spawnRowCamY = maxCamY;
+        if (player.row <= 2) {
+          return spawnRowCamY;
+        }
+        const playerTopY = player.y - TILE_SIZE / 2;
+        const desiredScreenY = canvas.height - (2.2 * TILE_SIZE);
+        const rawCamY = playerTopY - desiredScreenY;
+        return Math.max(0, Math.min(rawCamY, spawnRowCamY));
+      }
+
+      function triggerEndGame(won, reason) {
+        if (gameState === 'win' || gameState === 'gameover') return;
+        resetSwipeState();
+
+        if (won) {
+          gameState = 'win';
+          playWinSound();
+          winSubtitleEl.textContent = reason;
+          winOverlay.hidden = false;
+        } else {
+          gameState = 'gameover';
+          playLoseSound();
+          const reachedRow = Math.min(player.row, MAX_ROADS);
+          failSubtitleEl.textContent = reason;
+          failRowStatEl.textContent = `${reachedRow} / ${MAX_ROADS}`;
+          failOverlay.hidden = false;
+        }
+      }
+
+      function checkHazardCollisionAt(xPos, rowIndex) {
+        const lane = lanes[rowIndex];
+        if (!lane || (lane.type !== 'road' && lane.type !== 'sidewalk')) {
+          return false;
+        }
+
+        const playerHitRadius = 13;
+        for (const ent of lane.entities) {
+          const halfReach = lane.type === 'road' && ent.width
+            ? Math.max(ent.radius * 0.92, ent.width * 0.44)
+            : ent.radius * 0.92;
+          const dist = Math.abs(xPos - ent.x);
+          if (dist < playerHitRadius + halfReach) {
+            const msg = lane.type === 'road'
+              ? '¡Cuidado, Voldy! Mira a los lados antes cruzar.'
+              : ent.walkerType === 'sorceress'
+                ? '¡Voldy chocó con una hechicera en la acera!'
+                : '¡Voldy chocó con un unicornio en la acera!';
+            triggerEndGame(false, msg);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function findPlatformOnLane(lane, xPos, maxReach) {
+        let bestPlat = null;
+        let bestDist = Infinity;
+
+        for (const plat of lane.entities) {
+          const dist = Math.abs(xPos - plat.x);
+          if (dist <= maxReach && dist < bestDist) {
+            bestDist = dist;
+            bestPlat = plat;
+          }
+        }
+
+        return bestPlat;
+      }
+
+      function checkWaterLanding() {
+        const currentLane = lanes[player.row];
+        if (!currentLane || currentLane.type !== 'water') return true;
+
+        if (!player.ridingPlatform) {
+          const plat = findPlatformOnLane(currentLane, player.x, 28);
+          if (plat) {
+            player.ridingPlatform = plat;
+          }
+        }
+
+        if (!player.ridingPlatform) {
+          triggerEndGame(false, '¡Voldy cayó al agua! Menos mal sabe nadar.');
+          return false;
+        }
+
+        player.x = player.ridingPlatform.x;
+        player.col = Math.max(0, Math.min(COLS - 1, Math.floor(player.x / TILE_SIZE)));
+        if (player.x < 16 || player.x > canvas.width - 16) {
+          triggerEndGame(false, '¡¡¡Perdimos a Voldy!!!');
+          return false;
+        }
+
+        return true;
+      }
+
+      function dirToDelta(dir) {
+        switch (dir) {
+          case 'north':
+            return { dRow: 1, dCol: 0 };
+          case 'south':
+            return { dRow: -1, dCol: 0 };
+          case 'west':
+            return { dRow: 0, dCol: -1 };
+          case 'east':
+            return { dRow: 0, dCol: 1 };
+          default:
+            return null;
+        }
+      }
+
+      function tryStepPlayer(dRow, dCol, newDir) {
+        if (
+          gameState !== 'playing' ||
+          !helpOverlay.hidden ||
+          player.isMoving ||
+          player.hopCooldown > 0
+        ) {
+          return false;
+        }
+
+        player.direction = newDir;
+        lightPadArrow(newDir);
+
+        const nextRow = player.row + dRow;
+        if (nextRow < 0 || nextRow >= TOTAL_ROWS) return false;
+
+        const targetLane = lanes[nextRow];
+        let nextCol = Math.max(0, Math.min(COLS - 1, Math.floor(player.x / TILE_SIZE) + dCol));
+        let nextX = nextCol * TILE_SIZE + TILE_SIZE / 2;
+        let targetPlatform = null;
+
+        if (targetLane.type === 'water') {
+          const searchX = dRow === 0 ? player.x + dCol * TILE_SIZE : player.x;
+          const predictedEntities = targetLane.entities.map((plat) => ({
+            plat,
+            x: plat.x + targetLane.speed * player.moveDuration
+          }));
+
+          let bestEntry = null;
+          let bestDist = Infinity;
+          for (const entry of predictedEntities) {
+            if (dRow === 0 && entry.plat === player.ridingPlatform) continue;
+            const dist = Math.abs(searchX - entry.x);
+            const catchRange = entry.plat.radius * 0.78;
+
+            if (dist <= catchRange && dist < bestDist) {
+              bestDist = dist;
+              bestEntry = entry;
+            }
+          }
+
+          if (bestEntry) {
+            targetPlatform = bestEntry.plat;
+            nextX = bestEntry.x;
+            nextCol = Math.max(0, Math.min(COLS - 1, Math.floor(nextX / TILE_SIZE)));
+          } else {
+            nextX = dRow === 0 ? player.x + dCol * TILE_SIZE : player.x;
+            if (nextX < TILE_SIZE / 2 || nextX > canvas.width - TILE_SIZE / 2) return false;
+          }
+        } else {
+          const rawCol = Math.floor(player.x / TILE_SIZE) + dCol;
+          if (rawCol < 0 || rawCol >= COLS) return false;
+          nextCol = rawCol;
+          nextX = nextCol * TILE_SIZE + TILE_SIZE / 2;
+
+          if (targetLane.type === 'grass') {
+            const hasBlockingTree = targetLane.obstacles.some(
+              (obs) => obs.col === nextCol && obs.blocking
+            );
+            if (hasBlockingTree) return false;
+          }
+        }
+
+        player.isMoving = true;
+        player.moveProgress = 0;
+        player.startX = player.x;
+        player.startY = player.y;
+        player.targetX = nextX;
+        player.targetY = rowToWorldY(nextRow) + TILE_SIZE / 2 + (targetPlatform ? -6 : 0);
+        player.targetPlatform = targetPlatform;
+        player.ridingPlatform = null;
+        player.row = nextRow;
+        player.col = nextCol;
+        playFootstepSound();
+
+        const midX = (player.startX + player.targetX) / 2;
+        if (checkHazardCollisionAt(midX, nextRow)) {
+          return true;
+        }
+        return true;
+      }
+
+      function executeDirection(dir) {
+        const delta = dirToDelta(dir);
+        if (!delta) return false;
+        return tryStepPlayer(delta.dRow, delta.dCol, dir);
+      }
+
+      function isAnyModalOpen() {
+        return !introOverlay.hidden || !helpOverlay.hidden || !winOverlay.hidden || !failOverlay.hidden;
+      }
+
+      function consumeSwipeSteps(clientX, clientY) {
+        if (!swipeState.active) return;
+
+        if (gameState !== 'playing' || isAnyModalOpen()) {
+          resetSwipeState();
+          return;
+        }
+
+        const dx = clientX - swipeState.anchorX;
+        const dy = clientY - swipeState.anchorY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        const requiredThreshold = swipeState.lastDir
+          ? SWIPE_REPEAT_THRESHOLD
+          : SWIPE_INITIAL_THRESHOLD;
+
+        if (Math.max(absX, absY) < requiredThreshold) {
+          return;
+        }
+
+        const dir = absY >= absX
+          ? (dy < 0 ? 'north' : 'south')
+          : (dx < 0 ? 'west' : 'east');
+
+        swipeState.anchorX = clientX;
+        swipeState.anchorY = clientY;
+        swipeState.lastDir = dir;
+        lightPadArrow(dir);
+
+        if (!executeDirection(dir)) {
+          swipeState.queuedDir = dir;
+        } else {
+          swipeState.queuedDir = null;
+        }
+      }
+
+      function beginPadOrBoardSwipe(e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (gameState !== 'playing' || isAnyModalOpen()) return;
+        if (e.target && e.target.closest('button')) return;
+
+        e.preventDefault();
+        swipeState.active = true;
+        swipeState.pointerId = e.pointerId;
+        swipeState.anchorX = e.clientX;
+        swipeState.anchorY = e.clientY;
+        swipeState.lastDir = null;
+        swipeState.queuedDir = null;
+      }
+
+      lowerSlidePad.addEventListener('pointerdown', beginPadOrBoardSwipe, { passive: false });
+      canvas.addEventListener('pointerdown', beginPadOrBoardSwipe, { passive: false });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!swipeState.active || e.pointerId !== swipeState.pointerId) return;
+        e.preventDefault();
+        consumeSwipeSteps(e.clientX, e.clientY);
+      }, { passive: false });
+
+      function endPointerSwipe(e) {
+        if (!swipeState.active || (e && e.pointerId !== swipeState.pointerId)) return;
+        resetSwipeState();
+      }
+
+      window.addEventListener('pointerup', endPointerSwipe);
+      window.addEventListener('pointercancel', endPointerSwipe);
+
+      window.addEventListener('keydown', (e) => {
+        if (
+          gameState !== 'playing' ||
+          isAnyModalOpen() ||
+          player.isMoving ||
+          player.hopCooldown > 0
+        ) {
+          return;
+        }
+
+        let dRow = 0;
+        let dCol = 0;
+        let newDir = player.direction;
+
+        switch (e.key) {
+          case 'ArrowUp':
+          case 'w':
+          case 'W':
+            dRow = 1;
+            newDir = 'north';
+            break;
+          case 'ArrowDown':
+          case 's':
+          case 'S':
+            dRow = -1;
+            newDir = 'south';
+            break;
+          case 'ArrowLeft':
+          case 'a':
+          case 'A':
+            dCol = -1;
+            newDir = 'west';
+            break;
+          case 'ArrowRight':
+          case 'd':
+          case 'D':
+            dCol = 1;
+            newDir = 'east';
+            break;
+          default:
+            return;
+        }
+
+        e.preventDefault();
+        tryStepPlayer(dRow, dCol, newDir);
+      });
+
+      function update(dt) {
+        updateIntroDemo(dt);
+
+        if (gameState !== 'playing' || isAnyModalOpen()) return;
+
+        if (player.hopCooldown > 0) {
+          player.hopCooldown = Math.max(0, player.hopCooldown - dt);
+        }
+
+        if (!player.isMoving && player.hopCooldown === 0 && swipeState.queuedDir) {
+          const pending = swipeState.queuedDir;
+          swipeState.queuedDir = null;
+          executeDirection(pending);
+        }
+
+        for (const lane of lanes) {
+          if (lane.type === 'grass') continue;
+
+          for (const ent of lane.entities) {
+            ent.x += lane.speed * dt;
+            if (lane.speed > 0 && ent.x - ent.radius > canvas.width) {
+              ent.x = -ent.radius;
+            } else if (lane.speed < 0 && ent.x + ent.radius < 0) {
+              ent.x = canvas.width + ent.radius;
+            }
+
+            if (lane.type === 'sidewalk') {
+              const frameCount = getSidewalkFrameCount(ent.walkerType);
+              ent.animTimer = (ent.animTimer || 0) + dt;
+              if (ent.animTimer >= 0.09) {
+                ent.animTimer = 0;
+                ent.animFrame = ((ent.animFrame || 0) + 1) % frameCount;
+              }
+            }
+          }
+        }
+
+        if (player.isMoving) {
+          player.moveProgress += dt / player.moveDuration;
+          player.animTimer += dt;
+
+          if (player.animTimer >= 0.045) {
+            player.animTimer = 0;
+            player.animFrame = (player.animFrame + 1) % 6;
+          }
+
+          if (player.targetPlatform) {
+            player.targetX = player.targetPlatform.x;
+          }
+
+          if (player.moveProgress >= 1) {
+            player.moveProgress = 1;
+            player.isMoving = false;
+            player.hopCooldown = 0.035;
+            player.animFrame = 0;
+            if (player.targetPlatform) {
+              player.ridingPlatform = player.targetPlatform;
+              player.x = player.targetPlatform.x;
+              player.targetPlatform = null;
+            }
+
+            const t = player.moveProgress;
+            player.x = player.startX + (player.targetX - player.startX) * t;
+            player.y = player.startY + (player.targetY - player.startY) * t;
+
+            if (checkHazardCollisionAt(player.x, player.row)) {
+              return;
+            }
+
+            if (isDestinationTile(player.row, player.col)) {
+              triggerEndGame(true, '¡Voldy llegó a la floristería! Ahora puede comprar su girasol.');
+              return;
+            }
+
+            if (!checkWaterLanding()) {
+              return;
+            }
+          } else {
+            const t = player.moveProgress;
+            player.x = player.startX + (player.targetX - player.startX) * t;
+            player.y = player.startY + (player.targetY - player.startY) * t;
+
+            if (checkHazardCollisionAt(player.x, player.row)) {
+              return;
+            }
+          }
+        }
+
+        const targetCamY = getTargetCameraY();
+        cameraY += (targetCamY - cameraY) * Math.min(1, dt * 11);
+
+        if (!player.isMoving) {
+          const currentLane = lanes[player.row];
+
+          if (isDestinationTile(player.row, player.col)) {
+            triggerEndGame(true, '¡Voldy llegó a la floristería! Ahora puede comprar su girasol.');
+            return;
+          }
+
+          if (currentLane.type === 'road' || currentLane.type === 'sidewalk') {
+            if (checkHazardCollisionAt(player.x, player.row)) {
+              return;
+            }
+          } else if (currentLane.type === 'water') {
+            if (!checkWaterLanding()) {
+              return;
+            }
+          }
+        }
+      }
+
+      function drawObstacle(obs, laneY) {
+        const tileLeft = obs.col * TILE_SIZE;
+        const isTree = obs.type === 'tree' || obs.type === 'pinkTree';
+        const pinkTreeBottomOverlap = obs.type === 'pinkTree' ? 10 : 0;
+
+        const drawX = isTree
+          ? tileLeft + (TILE_SIZE - obs.width) / 2
+          : tileLeft + (TILE_SIZE - obs.width) / 2 + obs.offsetX;
+        const drawY = isTree
+          ? laneY + TILE_SIZE - obs.height + pinkTreeBottomOverlap
+          : laneY + (TILE_SIZE - obs.height) / 2 + obs.offsetY;
+
+        const imgMap = {
+          tree: assets.tree,
+          pinkTree: assets.pinkTree,
+          flowers: assets.flowers,
+          purpleflowers: assets.purpleflowers
+        };
+        const img = imgMap[obs.type];
+
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, drawX, drawY, obs.width, obs.height);
+        } else {
+          const fallbackColors = {
+            tree: '#c2410c',
+            pinkTree: '#db2777',
+            flowers: '#f472b6',
+            purpleflowers: '#a855f7'
+          };
+          ctx.fillStyle = fallbackColors[obs.type] || '#6b7280';
+          ctx.beginPath();
+          ctx.ellipse(
+            drawX + obs.width / 2,
+            drawY + obs.height / 2,
+            obs.width / 2,
+            obs.height / 2,
+            0, 0, Math.PI * 2
+          );
+          ctx.fill();
+        }
+      }
+
+      function drawDestination() {
+        const destX = destination.startCol * TILE_SIZE;
+        const destY = rowToWorldY(destination.endRow);
+        const destW = (destination.endCol - destination.startCol + 1) * TILE_SIZE;
+        const destH = (destination.endRow - destination.startRow + 1) * TILE_SIZE;
+
+        if (assets.destination.complete && assets.destination.naturalWidth > 0) {
+          ctx.drawImage(assets.destination, destX, destY, destW, destH);
+        } else {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+          ctx.fillRect(destX, destY, destW, destH);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#facc15';
+          ctx.strokeRect(destX + 1.5, destY + 1.5, destW - 3, destH - 3);
+        }
+      }
+
+      function drawSidewalkEntity(walker, centerY) {
+        const isSorceress = walker.walkerType === 'sorceress';
+        const fallbackMeta = isSorceress ? FALLBACK_SORCERESS_META : FALLBACK_UNICORN_META;
+        const meta = (isSorceress ? assets.sorceressMeta : assets.unicornMeta || fallbackMeta).spritesheet;
+        const sheet = isSorceress ? assets.sorceressSheet : assets.unicornSheet;
+
+        const cellW = meta.cell_size.width;
+        const cellH = meta.cell_size.height;
+        const walkDir = walker.direction < 0 ? 'west' : 'east';
+        const animRowObj = meta.rows.find(
+          (r) => r.type === 'animation' && r.direction === walkDir
+        );
+        const rowIdx = animRowObj ? animRowObj.row : (walkDir === 'west' ? 2 : 1);
+        const frameCount = animRowObj ? animRowObj.frame_count : 6;
+        const colIdx = (walker.animFrame || 0) % frameCount;
+
+        const srcX = colIdx * cellW;
+        const srcY = rowIdx * cellH;
+        const drawW = isSorceress ? TILE_SIZE * 1.35 : cellW * 0.85;
+        const drawH = isSorceress ? TILE_SIZE * 1.35 : cellH * 0.85;
+        const glowColor = isSorceress
+          ? 'rgba(168, 85, 247, 0.75)'
+          : 'rgba(244, 114, 182, 0.75)';
+
+        if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+          ctx.save();
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = 8;
+          ctx.drawImage(
+            sheet,
+            srcX,
+            srcY,
+            cellW,
+            cellH,
+            walker.x - drawW / 2,
+            centerY - drawH / 2,
+            drawW,
+            drawH
+          );
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(walker.x, centerY, walker.radius, 0, Math.PI * 2);
+          ctx.fillStyle = isSorceress ? '#a855f7' : '#f472b6';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawHoverCar(car, centerY) {
+        const hoverLift = -5;
+        const dirSign = car.direction < 0 ? -1 : 1;
+        const isCrimson = car.carType === 'crimsonCar';
+        const carImg = isCrimson ? assets.crimsonCar : assets.cyanCar;
+        const glowColor = isCrimson ? 'rgba(239, 68, 68, 0.9)' : 'rgba(34, 211, 238, 0.9)';
+        const fallbackColor = isCrimson ? '#ef4444' : '#06b6d4';
+
+        ctx.save();
+        ctx.translate(car.x, centerY);
+        ctx.scale(dirSign, 1);
+
+        ctx.beginPath();
+        ctx.ellipse(0, 11, car.width * 0.42, 6.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.fill();
+
+        ctx.translate(0, hoverLift);
+        if (carImg && carImg.complete && carImg.naturalWidth > 0) {
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = 14;
+          ctx.drawImage(carImg, -car.width / 2, -car.height / 2, car.width, car.height);
+          ctx.shadowBlur = 7;
+          ctx.drawImage(carImg, -car.width / 2, -car.height / 2, car.width, car.height);
+        } else {
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = fallbackColor;
+          ctx.beginPath();
+          ctx.roundRect(-car.width / 2, -car.height / 2, car.width, car.height, 6);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawWaterPlatform(plat, centerY, rowIndex) {
+        const img = plat.platformType === 'seaDragon' ? assets.seaDragon : assets.greenTurtle;
+        const facingLeft = plat.direction < 0;
+
+        const hasNonWaterAbove = rowIndex + 1 < TOTAL_ROWS && lanes[rowIndex + 1].type !== 'water';
+        const hasNonWaterBelow = rowIndex - 1 >= 0 && lanes[rowIndex - 1].type !== 'water';
+        const maxHalfHeight = (TILE_SIZE / 2) - 3;
+        const clampedBaseRy = Math.min(plat.height * 0.48, maxHalfHeight * 0.78);
+        const outerTravelY = (hasNonWaterAbove || hasNonWaterBelow) ? 0.08 : 0.24;
+        const midTravelY = (hasNonWaterAbove || hasNonWaterBelow) ? 0.065 : 0.19;
+        const innerTravelY = (hasNonWaterAbove || hasNonWaterBelow) ? 0.05 : 0.14;
+
+        const ripplePhase = (elapsedTime * 0.85 + plat.x * 0.01) % 1;
+        const rippleRx = plat.width * (0.46 + ripplePhase * 0.24);
+        const rippleRy = Math.min(
+          plat.height * (0.48 + ripplePhase * outerTravelY),
+          maxHalfHeight
+        );
+        const rippleAlpha = (1 - ripplePhase) * 0.55;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(plat.x, centerY + 2, rippleRx, rippleRy, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(186, 230, 253, ${rippleAlpha.toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        const midPhase = (ripplePhase + 0.22) % 1;
+        const midRx = plat.width * (0.44 + midPhase * 0.19);
+        const midRy = Math.min(
+          clampedBaseRy + plat.height * (midPhase * midTravelY),
+          maxHalfHeight - 0.5
+        );
+        const midAlpha = (1 - midPhase) * 0.72;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(plat.x, centerY + 2, midRx, midRy, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${midAlpha.toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        const innerPhase = (ripplePhase + 0.45) % 1;
+        const innerRx = plat.width * (0.42 + innerPhase * 0.14);
+        const innerRy = Math.min(
+          clampedBaseRy + plat.height * (innerPhase * innerTravelY),
+          maxHalfHeight - 1
+        );
+        const innerAlpha = (1 - innerPhase) * 0.65;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(plat.x, centerY + 2, innerRx, innerRy, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(2, 132, 199, ${innerAlpha.toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(plat.x, centerY);
+        if (facingLeft) {
+          ctx.scale(-1, 1);
+        }
+
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
+          ctx.shadowBlur = 14;
+          ctx.drawImage(img, -plat.width / 2, -plat.height / 2, plat.width, plat.height);
+          ctx.shadowBlur = 6;
+          ctx.drawImage(img, -plat.width / 2, -plat.height / 2, plat.width, plat.height);
+        } else {
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, plat.width / 2, plat.height / 2, 0, 0, Math.PI * 2);
+          ctx.fillStyle = plat.platformType === 'seaDragon' ? '#38bdf8' : '#22c55e';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (!lanes.length) return;
+
+        ctx.save();
+        ctx.translate(0, -cameraY);
+
+        for (let r = TOTAL_ROWS - 1; r >= 0; r--) {
+          const lane = lanes[r];
+          const y = rowToWorldY(lane.row);
+
+          if (y + TILE_SIZE < cameraY - TILE_SIZE || y > cameraY + canvas.height + TILE_SIZE) continue;
+
+          let tileImg = assets.grass;
+          let fallbackColor = '#2e7d32';
+
+          if (lane.type === 'road') {
+            tileImg = assets.road;
+            fallbackColor = '#374151';
+          } else if (lane.type === 'water') {
+            tileImg = assets.water;
+            fallbackColor = '#0284c7';
+          } else if (lane.type === 'sidewalk') {
+            tileImg = assets.sidewalk;
+            fallbackColor = '#9ca3af';
+          }
+
+          for (let c = 0; c < COLS; c++) {
+            const x = c * TILE_SIZE;
+            if (tileImg.complete && tileImg.naturalWidth > 0) {
+              if (lane.type === 'sidewalk' && lane.flipHalf) {
+                ctx.save();
+                ctx.translate(x + TILE_SIZE / 2, y + TILE_SIZE / 2);
+                ctx.rotate(Math.PI);
+                ctx.drawImage(tileImg, -TILE_SIZE / 2, -TILE_SIZE / 2, TILE_SIZE, TILE_SIZE);
+                ctx.restore();
+              } else {
+                ctx.drawImage(tileImg, x, y, TILE_SIZE, TILE_SIZE);
+              }
+            } else {
+              ctx.fillStyle = fallbackColor;
+              ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+            }
+          }
+
+          if (lane.type === 'road' && r > 0 && lanes[r - 1].type === 'road') {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(0, y + TILE_SIZE);
+            ctx.lineTo(canvas.width, y + TILE_SIZE);
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        drawDestination();
+
+        const playerVisualRow = Math.round((TOTAL_ROWS - 1) - (player.y - TILE_SIZE / 2) / TILE_SIZE);
+        let playerDrawn = false;
+
+        for (let r = TOTAL_ROWS - 1; r >= 0; r--) {
+          const lane = lanes[r];
+          const y = rowToWorldY(lane.row);
+
+          if (y + TILE_SIZE < cameraY - TILE_SIZE || y > cameraY + canvas.height + TILE_SIZE) {
+            if (r === playerVisualRow && !playerDrawn) {
+              drawPlayer();
+              playerDrawn = true;
+            }
+            continue;
+          }
+
+          if (lane.type === 'grass') {
+            for (const obs of lane.obstacles) {
+              drawObstacle(obs, y);
+            }
+          } else if (lane.type === 'water') {
+            const centerY = y + TILE_SIZE / 2;
+            for (const plat of lane.entities) {
+              drawWaterPlatform(plat, centerY, r);
+            }
+          } else if (lane.type === 'road') {
+            const centerY = y + TILE_SIZE / 2;
+            for (const car of lane.entities) {
+              drawHoverCar(car, centerY);
+            }
+          } else if (lane.type === 'sidewalk') {
+            const centerY = y + TILE_SIZE / 2;
+            for (const walker of lane.entities) {
+              drawSidewalkEntity(walker, centerY);
+            }
+          }
+
+          if (r === playerVisualRow && !playerDrawn) {
+            drawPlayer();
+            playerDrawn = true;
+          }
+        }
+
+        if (!playerDrawn) {
+          drawPlayer();
+        }
+
+        ctx.restore();
+      }
+
+      function drawPlayer() {
+        const meta = (assets.spriteMeta || FALLBACK_SPRITE_META).spritesheet;
+        const cellW = meta.cell_size.width;
+        const cellH = meta.cell_size.height;
+
+        let srcX = 0;
+        let srcY = 0;
+
+        if (player.isMoving) {
+          const animRowObj = meta.rows.find(
+            (r) => r.type === 'animation' && r.direction === player.direction
+          );
+          const rowIdx = animRowObj ? animRowObj.row : 3;
+          srcX = player.animFrame * cellW;
+          srcY = rowIdx * cellH;
+        } else {
+          const rotRowObj = meta.rows.find((r) => r.type === 'rotations');
+          const dirIdx = rotRowObj ? rotRowObj.directions.indexOf(player.direction) : 4;
+          srcX = (dirIdx >= 0 ? dirIdx : 4) * cellW;
+          srcY = 0;
+        }
+
+        const scale = 0.85;
+        const drawW = cellW * scale;
+        const drawH = cellH * scale;
+        const hopArc = player.isMoving ? Math.sin(player.moveProgress * Math.PI) * 4 : 0;
+        const rideLift = player.ridingPlatform ? -13 : 0;
+
+        if (assets.spriteSheet.complete && assets.spriteSheet.naturalWidth > 0) {
+          ctx.drawImage(
+            assets.spriteSheet,
+            srcX,
+            srcY,
+            cellW,
+            cellH,
+            player.x - drawW / 2,
+            player.y - drawH / 2 + rideLift - hopArc,
+            drawW,
+            drawH
+          );
+        } else {
+          ctx.beginPath();
+          ctx.arc(player.x, player.y + rideLift - hopArc, 16, 0, Math.PI * 2);
+          ctx.fillStyle = '#4ade80';
+          ctx.fill();
+        }
+      }
+
+      function gameLoop(timestamp) {
+        const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
+        lastTime = timestamp;
+        elapsedTime += dt;
+
+        update(dt);
+        draw();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      demoKeyButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          triggerDemoDirection(btn.dataset.dir, true);
+          drawIntroSpriteDemo(true);
+        });
+      });
+
+      window.addEventListener("resize", syncMobileVerticalLayout);
+      window.addEventListener("orientationchange", () => {
+        setTimeout(syncMobileVerticalLayout, 80);
+      });
+
+      previousPageButton.addEventListener("click", () => {
+        if (introPage > 0) {
+          introPage -= 1;
+          showIntroPage();
+        }
+      });
+
+      nextPageButton.addEventListener("click", () => {
+        if (introPage < instructionPages.length - 1) {
+          introPage += 1;
+          showIntroPage();
+        }
+      });
+
+      startButton.addEventListener("click", startGame);
+
+      function closeHelpModal() {
+        helpOverlay.hidden = true;
+        syncBackgroundMusic();
+      }
+
+      document.getElementById("closeHelp").addEventListener("click", closeHelpModal);
+      document.getElementById("closeHelpButton").addEventListener("click", closeHelpModal);
+
+      document.getElementById("continueReadingButton").addEventListener("click", () => {
+        if (gameState !== 'win' || victorySent) return;
+        victorySent = true;
+        playerWins();
+      });
+
+      document.getElementById("playAgainButton").addEventListener("click", startGame);
+      document.getElementById("retryButton").addEventListener("click", startGame);
+
+      syncMobileVerticalLayout();
+      showIntroPage();
+      loadAssets();
+    })();
+  </script>
+</body>
+</html>
