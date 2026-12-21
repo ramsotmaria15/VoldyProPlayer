@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta para Santa - Voldy Pro Player</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b0b0b;
+      color: #fff6d6;
+      font-family: "Press Start 2P", monospace;
+      min-height: 100vh;
+      padding: 24px 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      line-height: 1.9;
+      font-size: 11px;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 620px;
+      background: #141414;
+      border: 3px solid #ffe28a;
+      border-radius: 8px;
+      padding: 24px 22px;
+      box-shadow: 0 6px 0 #4d1600, 0 0 24px rgba(255, 157, 46, 0.2);
+    }
+
+    .greeting {
+      color: #ff9d2e;
+      margin-bottom: 18px;
+      font-size: 12px;
+    }
+
+    p {
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .signature {
+      margin-top: 20px;
+      margin-bottom: 24px;
+      color: #ffe28a;
+      text-align: right;
+    }
+
+    .photo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 2px dashed #444;
+    }
+
+    .photo-box img {
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      border: 3px solid #ffe28a;
+      border-radius: 6px;
+      background: #000;
+      image-rendering: pixelated;
+      box-shadow: 0 4px 0 #000;
+    }
+
+    .photo-caption {
+      font-size: 9px;
+      color: #ccc;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        font-size: 10px;
+        padding: 16px 12px;
+      }
+
+      .letter-card {
+        padding: 18px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <article class="letter-card">
+    <h1 class="greeting">Querido Santa:</h1>
+
+    <p>Sé que siempre me quejo cuando me llaman elfo de Santa.</p>
+    <p>¡En realidad, estoy muy orgulloso de quien soy!</p>
+    <p>No necesito regalos así que no te preocupes.</p>
+    <p>Pero, por favor, llévate esta foto contigo. </p>
+    <p>Quizás algún elfo del Polo me reconocerá.</p>
+    <p>Sigo buscando a mi familia y a mis amigos.</p>
+    <p>Muchas gracias ¡Y feliz navidad!</p>
+
+    <div class="signature">-Voldy el elfo.</div>
+
+    <div class="photo-box">
+      <img src="FotoVoldy.png" alt="Foto de Voldy el elfo" />
+      <span class="photo-caption">Voldy</span>
+    </div>
+  </article>
+</body>
+</html>
