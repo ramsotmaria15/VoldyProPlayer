@@ -221,33 +221,19 @@
       box-shadow: 0 7px 0 #000, 0 8px 16px rgba(255, 226, 138, 0.2);
     }
 
-    /* Smaller Main Menu Button */
-    .small-main-menu-btn {
-      margin-top: 6px;
-      padding: 9px 16px;
-      width: auto;
-      font-family: "Press Start 2P", monospace;
-      font-size: 9px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      color: #ffe28a;
-      background: #141414;
-      border: 2px solid #666;
-      border-radius: 5px;
-      box-shadow: 0 3px 0 #000;
-      cursor: pointer;
-      transition: transform 80ms ease, border-color 140ms ease, background 140ms ease;
+    .btn-with-bows {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
     }
 
-    .small-main-menu-btn:hover {
-      border-color: #ffe28a;
-      background: #222;
-      transform: translateY(-1px);
-    }
-
-    .small-main-menu-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #000;
+    .btn-bow-icon {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      flex-shrink: 0;
     }
 
     /* Config & Info Modals */
@@ -277,35 +263,11 @@
       text-align: center;
     }
 
-    /* Letter Modal Window */
-    .modal-box.letter-modal {
-      max-width: 720px;
-      width: 100%;
-      height: 80vh;
-      max-height: 680px;
-      display: flex;
-      flex-direction: column;
-      padding: 18px;
-      gap: 14px;
-    }
-
-    .letter-frame {
-      flex: 1;
-      width: 100%;
-      border: 2px solid #555;
-      border-radius: 4px;
-      background: #000;
-    }
-
     .modal-title {
       font-size: 14px;
       color: #ff9d2e;
       margin-bottom: 20px;
       text-align: center;
-    }
-
-    .modal-box.letter-modal .modal-title {
-      margin-bottom: 0;
     }
 
     .modal-message {
@@ -421,11 +383,6 @@
       .game-start-button:active {
         transform: translateY(3px);
       }
-
-      .modal-box.letter-modal {
-        height: 85vh;
-        padding: 12px;
-      }
     }
 
     .hidden {
@@ -459,22 +416,16 @@
     <div id="returningView" class="menu-stack hidden">
       <button id="btnContinueReading" class="arcade-menu-btn">Continuar leyendo</button>
       <button id="btnChapters" class="arcade-menu-btn secondary">Menú de capítulos</button>
+      <button id="btnSantaLetter" class="arcade-menu-btn secondary btn-with-bows">
+        <img src="icons/christmas-bow.png" alt="" aria-hidden="true" class="btn-bow-icon" />
+        <span>Navidad</span>
+        <img src="icons/christmas-bow.png" alt="" aria-hidden="true" class="btn-bow-icon" />
+      </button>
       <button id="btnCharacters" class="arcade-menu-btn secondary">Inventario de personajes</button>
       <button id="btnMinigames" class="arcade-menu-btn secondary">Colección de minijuegos</button>
-      <button id="btnSantaLetter" class="arcade-menu-btn secondary"> ✉️ Carta para Santa ✉️</button>
       <button id="btnAbout" class="arcade-menu-btn secondary">Sobre Voldy Pro Player</button>
-      <button id="btnMainMenu" class="small-main-menu-btn">Menú principal</button>
     </div>
   </main>
-
-  <!-- SANTA LETTER MODAL -->
-  <div id="santaLetterModal" class="modal-overlay hidden">
-    <div class="modal-box letter-modal">
-      <h2 class="modal-title">Carta para Santa</h2>
-      <iframe id="santaLetterFrame" class="letter-frame" title="Carta para Santa"></iframe>
-      <button id="closeSantaLetterBtn" class="modal-btn">Cerrar</button>
-    </div>
-  </div>
 
   <!-- COMING SOON MODAL -->
   <div id="comingSoonModal" class="modal-overlay hidden">
@@ -524,7 +475,7 @@
       chaptersMenu: "chapters/chapter-index.html",
       characters: "characters/character-index.html",
       minigames: "games/game-index.html",
-      santaLetter: "letters/cartadevoldy.html",
+      santaLetter: "letters/christmas-index.html",
       about: "sobrevoldy/sobre.html"
     };
 
@@ -696,8 +647,6 @@
       const firstVisitView = document.getElementById("firstVisitView");
       const returningView = document.getElementById("returningView");
       const comingSoonModal = document.getElementById("comingSoonModal");
-      const santaLetterModal = document.getElementById("santaLetterModal");
-      const santaLetterFrame = document.getElementById("santaLetterFrame");
 
       const displayUser = document.getElementById("displayUser");
       const displayRole = document.getElementById("displayRole");
@@ -710,16 +659,6 @@
       comingSoonModal.addEventListener("click", (e) => {
         if (e.target === comingSoonModal) {
           comingSoonModal.classList.add("hidden");
-        }
-      });
-
-      document.getElementById("closeSantaLetterBtn").addEventListener("click", () => {
-        santaLetterModal.classList.add("hidden");
-      });
-
-      santaLetterModal.addEventListener("click", (e) => {
-        if (e.target === santaLetterModal) {
-          santaLetterModal.classList.add("hidden");
         }
       });
 
@@ -785,20 +724,13 @@
         });
 
         document.getElementById("btnSantaLetter").addEventListener("click", () => {
-          if (!santaLetterFrame.getAttribute("src")) {
-            santaLetterFrame.setAttribute("src", ROUTES.santaLetter);
-          }
-          santaLetterModal.classList.remove("hidden");
+          const latestData = getSaveData() || playerData;
+          navigateWithUser(ROUTES.santaLetter, getActiveUsername(latestData));
         });
 
         document.getElementById("btnAbout").addEventListener("click", () => {
           const latestData = getSaveData() || playerData;
           navigateWithUser(ROUTES.about, getActiveUsername(latestData));
-        });
-
-        document.getElementById("btnMainMenu").addEventListener("click", () => {
-          const latestData = getSaveData() || playerData;
-          navigateWithUser(ROUTES.mainMenu, getActiveUsername(latestData));
         });
       }
 

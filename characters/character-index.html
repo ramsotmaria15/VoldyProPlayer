@@ -262,6 +262,7 @@
     }
 
     .char-img-wrap {
+      position: relative;
       flex: 1;
       width: 100%;
       min-height: 0;
@@ -273,6 +274,8 @@
       border-radius: 4px;
       padding: 4px;
       margin-bottom: 8px;
+      overflow: hidden;
+      touch-action: pan-y;
     }
 
     .char-img-wrap img {
@@ -280,11 +283,73 @@
       max-height: 100%;
       object-fit: contain;
       image-rendering: pixelated;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .character-card.locked .char-img-wrap {
       background-color: #000000;
       border-color: #3a0c0c;
+    }
+
+    /* Multi-image Arrow Buttons — Vertically Centered */
+    .img-arrow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      background: rgba(13, 13, 13, 0.88);
+      color: #ffe28a;
+      border: 2px solid #ffe28a;
+      border-radius: 3px;
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      padding: 0;
+      transition: background 0.12s, color 0.12s, transform 0.12s;
+      touch-action: manipulation;
+    }
+
+    .img-arrow-btn:hover {
+      background: #c9510c;
+      color: #ffffff;
+    }
+
+    .img-arrow-btn:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    .img-arrow-btn.prev {
+      left: 6px;
+      padding-right: 1px;
+    }
+
+    .img-arrow-btn.next {
+      right: 6px;
+      padding-left: 1px;
+    }
+
+    /* Small Image Counter Pill */
+    .img-counter-pill {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(13, 13, 13, 0.88);
+      color: #ff9d2e;
+      border: 1px solid #ffe28a;
+      border-radius: 3px;
+      padding: 2px 5px;
+      font-size: 7px;
+      line-height: 1.2;
+      z-index: 2;
+      pointer-events: none;
+      letter-spacing: 0.5px;
     }
 
     .char-name {
@@ -337,6 +402,7 @@
     }
 
     .modal-img-frame {
+      position: relative;
       width: 100%;
       height: 280px;
       background-color: #000000;
@@ -347,6 +413,8 @@
       justify-content: center;
       padding: 12px;
       margin-bottom: 20px;
+      overflow: hidden;
+      touch-action: pan-y;
     }
 
     .modal-img-frame img {
@@ -354,6 +422,35 @@
       max-height: 100%;
       object-fit: contain;
       image-rendering: pixelated;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .modal-img-frame .img-arrow-btn {
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      font-size: 11px;
+    }
+
+    .modal-img-frame .img-arrow-btn:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    .modal-img-frame .img-arrow-btn.prev {
+      left: 10px;
+    }
+
+    .modal-img-frame .img-arrow-btn.next {
+      right: 10px;
+    }
+
+    .modal-img-frame .img-counter-pill {
+      right: 10px;
+      bottom: 10px;
+      padding: 3px 7px;
+      font-size: 8px;
     }
 
     .modal-title {
@@ -445,6 +542,18 @@
         height: 170px;
         padding: 8px;
       }
+
+      .char-img-wrap .img-arrow-btn {
+        top: 50%;
+        transform: translateY(-50%);
+        width: 26px;
+        height: 26px;
+        font-size: 10px;
+      }
+
+      .char-img-wrap .img-arrow-btn:active {
+        transform: translateY(-50%) scale(0.94);
+      }
     }
   </style>
 </head>
@@ -511,14 +620,20 @@
     const LOCKED_IMAGE_URL = "../icons/locked.png";
 
     const CHAPTER_ALIASES_BY_NUMBER = {
-      0: ["0", 0, "prologo", "ReadyBookwormOne"],
-      1: ["1", 1, "cap1", "Capitulo1"],
-      2: ["2", 2, "cap2", "Capitulo2"],
-      3: ["3", 3, "cap3", "Capitulo3"]
+      0: ["0", 0, "prologo", "Prologo", "ReadyBookwormOne"],
+      1: ["1", 1, "cap1", "cap_1", "Capitulo1", "capitulo1", "Capitulo 1"],
+      2: ["2", 2, "cap2", "cap_2", "Capitulo2", "capitulo2", "Capitulo 2"],
+      3: ["3", 3, "cap3", "cap_3", "Capitulo3", "capitulo3", "Capitulo 3"],
+      4: ["4", 4, "cap4", "cap_4", "Capitulo4", "capitulo4", "Capitulo 4"],
+      5: ["5", 5, "cap5", "cap_5", "Capitulo5", "capitulo5", "Capitulo 5"],
+      6: ["6", 6, "cap6", "cap_6", "Capitulo6", "capitulo6", "Capitulo 6"],
+      7: ["7", 7, "cap7", "cap_7", "Capitulo7", "capitulo7", "Capitulo 7"]
     };
 
     let allCharacters = [];
     let currentSavedData = null;
+    let modalImages = [];
+    let modalImageIndex = 0;
 
     function encodeBase64User(username) {
       return btoa(unescape(encodeURIComponent(String(username || "Player1"))));
@@ -564,7 +679,10 @@
         num,
         String(num),
         `cap${num}`,
-        `Capitulo${num}`
+        `cap_${num}`,
+        `Capitulo${num}`,
+        `capitulo${num}`,
+        `Capitulo ${num}`
       ];
       return aliases.some((alias) => readList.includes(alias));
     }
@@ -597,17 +715,192 @@
       return unlockedList.includes(char.id);
     }
 
-    function openCharacterModal(char) {
-      const modal = document.getElementById("characterModal");
+    function getNormalizedImages(char) {
+      if (!char) return [];
+      const defaultChapter =
+        char.chapter !== undefined && char.chapter !== null ? char.chapter : null;
+
+      let rawList = [];
+      if (Array.isArray(char.images) && char.images.length > 0) {
+        rawList = char.images;
+      } else if (Array.isArray(char.image) && char.image.length > 0) {
+        rawList = char.image;
+      } else if (typeof char.image === "string" && char.image.trim() !== "") {
+        rawList = [char.image.trim()];
+      }
+
+      return rawList
+        .map((entry) => {
+          if (typeof entry === "string" && entry.trim() !== "") {
+            return { src: entry.trim(), chapter: defaultChapter };
+          }
+          if (
+            entry &&
+            typeof entry === "object" &&
+            typeof entry.src === "string" &&
+            entry.src.trim() !== ""
+          ) {
+            const imgChapter =
+              entry.chapter !== undefined && entry.chapter !== null
+                ? entry.chapter
+                : defaultChapter;
+            return { src: entry.src.trim(), chapter: imgChapter };
+          }
+          return null;
+        })
+        .filter(Boolean);
+    }
+
+    function getUnlockedCharacterImages(char, saved) {
+      const normalized = getNormalizedImages(char);
+      if (normalized.length === 0) return [];
+
+      const readList = saved && Array.isArray(saved.chaptersRead) ? saved.chaptersRead : [];
+      const charUnlocked = isCharacterUnlocked(char, saved);
+
+      const unlockedUrls = normalized
+        .filter((item) => {
+          if (item.chapter !== null && item.chapter !== undefined) {
+            return isChapterReadByNumber(item.chapter, readList);
+          }
+          return charUnlocked;
+        })
+        .map((item) => item.src);
+
+      if (unlockedUrls.length === 0 && charUnlocked) {
+        const baseChapter =
+          char.chapter !== undefined && char.chapter !== null ? Number(char.chapter) : null;
+        const matchingBase = normalized
+          .filter((item) => item.chapter === null || Number(item.chapter) === baseChapter)
+          .map((item) => item.src);
+        return matchingBase.length > 0 ? matchingBase : [normalized[0].src];
+      }
+
+      return unlockedUrls;
+    }
+
+    function bindImageFallback(imgEl, src) {
+      imgEl.onerror = () => {
+        console.error("Failed to load character image:", src);
+        imgEl.style.opacity = "0.25";
+      };
+      imgEl.onload = () => {
+        imgEl.style.opacity = "1";
+      };
+      imgEl.src = src || "";
+    }
+
+    function createArrowButton(direction, onCycle) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `img-arrow-btn ${direction}`;
+      btn.textContent = direction === "prev" ? "◀" : "▶";
+      btn.setAttribute(
+        "aria-label",
+        direction === "prev" ? "Imagen anterior" : "Siguiente imagen"
+      );
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onCycle(direction === "prev" ? -1 : 1);
+      });
+      return btn;
+    }
+
+    function attachSwipeHandler(element, onSwipe, onSwipeStateChange) {
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+      const SWIPE_THRESHOLD = 32;
+
+      element.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          tracking = true;
+          if (onSwipeStateChange) onSwipeStateChange(false);
+        },
+        { passive: true }
+      );
+
+      element.addEventListener(
+        "touchend",
+        (e) => {
+          if (!tracking || e.changedTouches.length !== 1) return;
+          tracking = false;
+          const deltaX = e.changedTouches[0].clientX - startX;
+          const deltaY = e.changedTouches[0].clientY - startY;
+
+          if (Math.abs(deltaX) >= SWIPE_THRESHOLD && Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (onSwipeStateChange) onSwipeStateChange(true);
+            onSwipe(deltaX < 0 ? 1 : -1);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    function renderModalImage() {
       const imgEl = document.getElementById("modalImage");
+      const counterEl = document.getElementById("modalImgCounter");
+      const charName = document.getElementById("modalName").textContent || "";
+
+      if (!modalImages.length) {
+        imgEl.src = "";
+        imgEl.alt = "";
+        return;
+      }
+
+      const currentSrc = modalImages[modalImageIndex] || "";
+      imgEl.alt =
+        modalImages.length > 1
+          ? `${charName} (${modalImageIndex + 1}/${modalImages.length})`
+          : charName;
+      bindImageFallback(imgEl, currentSrc);
+
+      if (counterEl) {
+        counterEl.textContent = `${modalImageIndex + 1}/${modalImages.length}`;
+      }
+    }
+
+    function openCharacterModal(char, startIndex = 0) {
+      const modal = document.getElementById("characterModal");
+      const frameEl = modal.querySelector(".modal-img-frame");
       const nameEl = document.getElementById("modalName");
       const roleEl = document.getElementById("modalRole");
 
-      imgEl.src = char.image;
-      imgEl.alt = char.name;
+      modalImages = getUnlockedCharacterImages(char, currentSavedData);
+      modalImageIndex =
+        modalImages.length > 0
+          ? ((startIndex % modalImages.length) + modalImages.length) % modalImages.length
+          : 0;
+
       nameEl.textContent = char.name;
       roleEl.textContent = char.job || char.role || "";
 
+      const freshFrame = frameEl.cloneNode(false);
+      freshFrame.innerHTML = '<img id="modalImage" src="" alt="" />';
+      frameEl.replaceWith(freshFrame);
+
+      if (modalImages.length > 1) {
+        const counterPill = document.createElement("span");
+        counterPill.id = "modalImgCounter";
+        counterPill.className = "img-counter-pill";
+        freshFrame.appendChild(counterPill);
+
+        const stepModal = (delta) => {
+          modalImageIndex =
+            (modalImageIndex + delta + modalImages.length) % modalImages.length;
+          renderModalImage();
+        };
+
+        freshFrame.appendChild(createArrowButton("prev", stepModal));
+        freshFrame.appendChild(createArrowButton("next", stepModal));
+        attachSwipeHandler(freshFrame, stepModal);
+      }
+
+      renderModalImage();
       modal.classList.remove("hidden");
     }
 
@@ -628,12 +921,52 @@
       nameEl.className = "char-name";
 
       if (unlocked) {
-        img.src = char.image;
-        img.alt = char.name;
+        const images = getUnlockedCharacterImages(char, currentSavedData);
+        let currentIndex = 0;
+        let justSwiped = false;
+        let counterPill = null;
+
+        const updateCardImage = () => {
+          const currentSrc = images[currentIndex] || "";
+          img.alt =
+            images.length > 1
+              ? `${char.name} (${currentIndex + 1}/${images.length})`
+              : char.name;
+          bindImageFallback(img, currentSrc);
+          if (counterPill) {
+            counterPill.textContent = `${currentIndex + 1}/${images.length}`;
+          }
+        };
+
         imgWrap.appendChild(img);
 
+        if (images.length > 1) {
+          counterPill = document.createElement("span");
+          counterPill.className = "img-counter-pill";
+          imgWrap.appendChild(counterPill);
+
+          const stepCard = (delta) => {
+            currentIndex = (currentIndex + delta + images.length) % images.length;
+            updateCardImage();
+          };
+
+          imgWrap.appendChild(createArrowButton("prev", stepCard));
+          imgWrap.appendChild(createArrowButton("next", stepCard));
+          attachSwipeHandler(imgWrap, stepCard, (swiped) => {
+            justSwiped = swiped;
+          });
+        }
+
+        updateCardImage();
+
         nameEl.textContent = char.name;
-        card.addEventListener("click", () => openCharacterModal(char));
+        card.addEventListener("click", () => {
+          if (justSwiped) {
+            justSwiped = false;
+            return;
+          }
+          openCharacterModal(char, currentIndex);
+        });
       } else {
         img.src = LOCKED_IMAGE_URL;
         img.alt = "Bloqueado";
@@ -663,7 +996,6 @@
       container.innerHTML = "";
       statusEl.classList.add("hidden");
 
-      // Filter characters (only unlocked characters match name search to avoid spoilers)
       const filtered = allCharacters.filter((char) => {
         if (!searchQuery) return true;
         const unlocked = isCharacterUnlocked(char, currentSavedData);
@@ -680,7 +1012,6 @@
       }
 
       if (sortMode === "chapter-asc" || sortMode === "chapter-desc") {
-        // Group characters by chapter
         const groups = new Map();
         filtered.forEach((char) => {
           const chKey = char.chapter !== undefined && char.chapter !== null ? Number(char.chapter) : 999;
@@ -721,7 +1052,6 @@
           container.appendChild(section);
         });
       } else {
-        // Sort alphabetically by Name (keep locked cards at the end)
         const sorted = [...filtered].sort((a, b) => {
           const aUnlocked = isCharacterUnlocked(a, currentSavedData);
           const bUnlocked = isCharacterUnlocked(b, currentSavedData);
@@ -831,7 +1161,6 @@
         const targetSize =
           Math.random() * (TARGET_MAX_PX - TARGET_MIN_PX) + TARGET_MIN_PX;
 
-        // Shrink 145px down proportionally to targetSize
         const baseWidth = sprite.naturalWidth || 145;
         const baseHeight = sprite.naturalHeight || 145;
         const scale = targetSize / baseWidth;
@@ -839,7 +1168,6 @@
         const drawWidth = Math.max(4, Math.round(baseWidth * scale));
         const drawHeight = Math.max(4, Math.round(baseHeight * scale));
 
-        // Smaller flakes fall slightly slower for a nicer depth effect
         const depthFactor = (drawWidth - TARGET_MIN_PX) / (TARGET_MAX_PX - TARGET_MIN_PX || 1);
         const speedY = 0.35 + depthFactor * 0.75;
 

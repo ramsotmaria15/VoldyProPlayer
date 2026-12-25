@@ -53,30 +53,16 @@
       text-align: right;
     }
 
-    .photo-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding-top: 16px;
-      border-top: 2px dashed #444;
-    }
-
-    .photo-box img {
+    .photo-img {
+      display: block;
+      margin: 18px auto 0;
       max-width: 240px;
       width: 100%;
       height: auto;
-      border: 3px solid #ffe28a;
-      border-radius: 6px;
-      background: #000;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       image-rendering: pixelated;
-      box-shadow: 0 4px 0 #000;
-    }
-
-    .photo-caption {
-      font-size: 9px;
-      color: #ccc;
-      text-align: center;
     }
 
     @media (max-width: 520px) {
@@ -105,10 +91,7 @@
 
     <div class="signature">-Voldy el elfo.</div>
 
-    <div class="photo-box">
-      <img src="FotoVoldy.png" alt="Foto de Voldy el elfo" />
-      <span class="photo-caption">Voldy</span>
-    </div>
+    <img class="photo-img" src="images/foto-voldy-navideño.png" alt="Foto de Voldy el elfo" />
   </article>
 </body>
 </html>

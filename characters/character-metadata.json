@@ -74,7 +74,44 @@
       "chapter": 4,
       "name": "Paetr",
       "job": "Pro Hunter",
-      "image": "character-image/PaetrSanta.png"
+      "images": [
+        {
+          "src": "character-image/PaetrSanta.png",
+          "chapter": 4
+        },
+        {
+          "src": "character-image/Paetr.png",
+          "chapter": 7
+        }
+      ]
+    },
+    {
+      "id": "suro-tumeq",
+      "chapter": 5,
+      "name": "Suro Tumeq",
+      "job": "Pro Hunter - Ministro de Magia",
+      "image": "character-image/SuroTumeq.png"
+    },
+    {
+      "id": "delta-mataroni",
+      "chapter": 5,
+      "name": "Delta Mataroní",
+      "job": "Pro Hunter - Maestro de Maestros",
+      "image": "character-image/DeltaMataroni.png"
+    },
+    {
+      "id": "yotza",
+      "chapter": 5,
+      "name": "Yotza 'La Inmortal'",
+      "job": "Pro Hunter - Healer",
+      "image": "character-image/Yotza.png"
+    },
+    {
+      "id": "makabusu",
+      "chapter": 5,
+      "name": "Makabusu",
+      "job": "Pro Hunter - Especialista en combate cuerpo a cuerpo",
+      "image": "character-image/Makabusu.png"
     },
     {
       "id": "dominique-forfex",
@@ -89,5 +126,43 @@
       "name": "Olimpia Bastet",
       "job": "Pro Hunter - Ministra de Dungeons",
       "image": "character-image/OlimpiaBastet.png"
+    },
+    {
+      "id": "agata",
+      "chapter": 6,
+      "name": "Agatha",
+      "job": "Ayudante de pocionista",
+      "image": "character-image/Agatha.png"
+    },
+    {
+      "id": "alethea",
+      "chapter": 6,
+      "name": "Alethea",
+      "job": "Ayudante de pocionista",
+      "image": "character-image/Alethea.png"
+    },
+    {
+      "id": "nebula",
+      "chapter": 6,
+      "name": "Nebula",
+      "job": "Pocionista",
+      "image": "character-image/Nebula.png"
+    },
+    {
+      "id": "louvius-plutof",
+      "chapter": 6,
+      "name": "Louvius Plutof",
+      "job": "Empresario - Dungeon Harvester",
+      "image": "character-image/LouviusPlutof.png"
+    },
+    {
+      "id": "sphyrok",
+      "chapter": 6,
+      "name": "Sphyrok",
+      "job": "Pro Hunter - Hechicero ",
+      "images": [
+        "character-image/Sphyrok.png",
+        "character-image/SphyrokOctopus.png"
+      ]
     }
-  ]
+]

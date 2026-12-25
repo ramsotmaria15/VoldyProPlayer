@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta de Santa - Voldy Pro Player</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b0b0b;
+      color: #fff6d6;
+      font-family: "Press Start 2P", monospace;
+      min-height: 100vh;
+      padding: 24px 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      line-height: 1.9;
+      font-size: 11px;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 620px;
+      background: #141414;
+      border: 3px solid #ffe28a;
+      border-radius: 8px;
+      padding: 24px 22px;
+      box-shadow: 0 6px 0 #4d1600, 0 0 24px rgba(255, 157, 46, 0.2);
+    }
+
+    .greeting {
+      color: #ff9d2e;
+      margin-bottom: 18px;
+      font-size: 12px;
+    }
+
+    p {
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .signature {
+      margin-top: 20px;
+      margin-bottom: 24px;
+      color: #ffe28a;
+      text-align: right;
+    }
+
+    .photo-img {
+      display: block;
+      margin: 18px auto 0;
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      image-rendering: pixelated;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        font-size: 10px;
+        padding: 16px 12px;
+      }
+
+      .letter-card {
+        padding: 18px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <article class="letter-card">
+    <h1 class="greeting">Querido Voldy:</h1>
+
+    <p>Aunque no quieres regalos, no podrás negarte</p>
+    <p>a una torta de Selva Negra, hecha con la receta</p>
+    <p>secreta de los elfos en el Polo y la señora Claus.</p>
+    <p>Me llevo la foto, pero también seré sincero:</p>
+    <p>tu rastro mágico tiene la sacralidad prunesa.</p>
+    <p>Creo que tu hogar está a casi una bocanada de ti.</p>
+    <p>¡Feliz navidad, Voldy! ¡Y próspero año nuevo!</p>
+
+    <div class="signature">-Santa.</div>
+
+    <img class="photo-img" src="images/christmas-cake.png" alt="Imagen de torta" />
+  </article>
+</body>
+</html>
