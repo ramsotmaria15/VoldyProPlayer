@@ -45,7 +45,7 @@
       "id": "phaestria-spectra",
       "chapter": 3,
       "name": "Phaestria y su gata Spectra",
-      "job": "Orientadora - Maestra - ???",
+      "job": "Orientadora - Maestra - Pro Hunter",
       "image": "character-image/PhaestriaSpectra.png"
     },
     {
@@ -95,7 +95,7 @@
     {
       "id": "delta-mataroni",
       "chapter": 5,
-      "name": "Delta Mataroní",
+      "name": "Delta Mataroni",
       "job": "Pro Hunter - Maestro de Maestros",
       "image": "character-image/DeltaMataroni.png"
     },
@@ -124,21 +124,21 @@
       "id": "olimpia-bastet",
       "chapter": 5,
       "name": "Olimpia Bastet",
-      "job": "Pro Hunter - Ministra de Dungeons",
+      "job": "Pro Hunter - Ministra de Administración y Seguridad de Dungeons",
       "image": "character-image/OlimpiaBastet.png"
     },
     {
       "id": "agata",
       "chapter": 6,
       "name": "Agatha",
-      "job": "Ayudante de pocionista",
+      "job": "Ayudante de botiquería",
       "image": "character-image/Agatha.png"
     },
     {
       "id": "alethea",
       "chapter": 6,
       "name": "Alethea",
-      "job": "Ayudante de pocionista",
+      "job": "Ayudante de botiquería",
       "image": "character-image/Alethea.png"
     },
     {
@@ -149,17 +149,17 @@
       "image": "character-image/Nebula.png"
     },
     {
-      "id": "louvius-plutof",
+      "id": "basil-plutof",
       "chapter": 6,
-      "name": "Louvius Plutof",
-      "job": "Empresario - Dungeon Harvester",
-      "image": "character-image/LouviusPlutof.png"
+      "name": "Basil Plutof",
+      "job": "Empresario - Dungeon Harvester - Pocionista",
+      "image": "character-image/BasilPlutof.png"
     },
     {
       "id": "sphyrok",
       "chapter": 6,
       "name": "Sphyrok",
-      "job": "Pro Hunter - Hechicero ",
+      "job": "Pro Hunter - Hechicero - Científico",
       "images": [
         "character-image/Sphyrok.png",
         "character-image/SphyrokOctopus.png"

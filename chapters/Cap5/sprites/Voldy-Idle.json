@@ -1,0 +1,253 @@
+{
+  "character": {
+    "id": "594c9be5-b7a2-42d2-8b8a-aa934a9f396f",
+    "name": "Idle",
+    "prompt": "Small male elf, completely bald head, bare smooth scalp, shaved head, prominent pointed ears, wearing a snug green knit beanie, plain black t-shirt, blue jeans, black shoes.",
+    "size": {
+      "width": 48,
+      "height": 48
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "Voldy-Idle.png",
+    "cell_size": {
+      "width": 80,
+      "height": 80
+    },
+    "sheet_size": {
+      "width": 720,
+      "height": 2160
+    },
+    "columns": 9,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 7,
+        "animation": "High Kick",
+        "animation_group_id": "057814bb-baf3-4dbd-9ef6-2db31207d4bd",
+        "direction": "east"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 7,
+        "animation": "High Kick",
+        "animation_group_id": "057814bb-baf3-4dbd-9ef6-2db31207d4bd",
+        "direction": "west"
+      },
+      {
+        "row": 3,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Taking Punch",
+        "animation_group_id": "0af6f4ae-a444-41cb-a0e1-be9286a289a4",
+        "direction": "east"
+      },
+      {
+        "row": 4,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Taking Punch",
+        "animation_group_id": "0af6f4ae-a444-41cb-a0e1-be9286a289a4",
+        "direction": "west"
+      },
+      {
+        "row": 5,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Crouching",
+        "animation_group_id": "1940f840-a653-4c9b-8ae6-0312ba173f54",
+        "direction": "east"
+      },
+      {
+        "row": 6,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Crouching",
+        "animation_group_id": "1940f840-a653-4c9b-8ae6-0312ba173f54",
+        "direction": "west"
+      },
+      {
+        "row": 7,
+        "type": "animation",
+        "frame_count": 7,
+        "animation": "Roundhouse Kick",
+        "animation_group_id": "3946d78d-77ae-4206-8dd4-a48a02d69445",
+        "direction": "east"
+      },
+      {
+        "row": 8,
+        "type": "animation",
+        "frame_count": 7,
+        "animation": "Roundhouse Kick",
+        "animation_group_id": "3946d78d-77ae-4206-8dd4-a48a02d69445",
+        "direction": "west"
+      },
+      {
+        "row": 9,
+        "type": "animation",
+        "frame_count": 3,
+        "animation": "Lead Jab",
+        "animation_group_id": "66b52fb7-0869-4b08-9bf0-24a8d8e074d4",
+        "direction": "east"
+      },
+      {
+        "row": 10,
+        "type": "animation",
+        "frame_count": 3,
+        "animation": "Lead Jab",
+        "animation_group_id": "66b52fb7-0869-4b08-9bf0-24a8d8e074d4",
+        "direction": "west"
+      },
+      {
+        "row": 11,
+        "type": "animation",
+        "frame_count": 7,
+        "animation": "Falling Back Death",
+        "animation_group_id": "7a2321aa-39f0-4fed-b30a-8b5f4e8fb2c9",
+        "direction": "east"
+      },
+      {
+        "row": 12,
+        "type": "animation",
+        "frame_count": 7,
+        "animation": "Falling Back Death",
+        "animation_group_id": "7a2321aa-39f0-4fed-b30a-8b5f4e8fb2c9",
+        "direction": "west"
+      },
+      {
+        "row": 13,
+        "type": "animation",
+        "frame_count": 5,
+        "animation": "Getting Up",
+        "animation_group_id": "7cfb2dcc-890c-4752-86b2-74209122a57d",
+        "direction": "east"
+      },
+      {
+        "row": 14,
+        "type": "animation",
+        "frame_count": 5,
+        "animation": "Getting Up",
+        "animation_group_id": "7cfb2dcc-890c-4752-86b2-74209122a57d",
+        "direction": "west"
+      },
+      {
+        "row": 15,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Cross Punch",
+        "animation_group_id": "8c2861c2-d7ec-4edf-82dd-11412ef55b9a",
+        "direction": "east"
+      },
+      {
+        "row": 16,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Cross Punch",
+        "animation_group_id": "8c2861c2-d7ec-4edf-82dd-11412ef55b9a",
+        "direction": "west"
+      },
+      {
+        "row": 17,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "Breathing Idle",
+        "animation_group_id": "c31290ab-0bec-4dd4-9a66-ff3aa980ec13",
+        "direction": "east"
+      },
+      {
+        "row": 18,
+        "type": "animation",
+        "frame_count": 4,
+        "animation": "Breathing Idle",
+        "animation_group_id": "c31290ab-0bec-4dd4-9a66-ff3aa980ec13",
+        "direction": "west"
+      },
+      {
+        "row": 19,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Jumping",
+        "animation_group_id": "c7bd49e3-4207-4c20-a5ff-4976ec072c37",
+        "direction": "east"
+      },
+      {
+        "row": 20,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Jumping",
+        "animation_group_id": "c7bd49e3-4207-4c20-a5ff-4976ec072c37",
+        "direction": "west"
+      },
+      {
+        "row": 21,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Guard",
+        "animation_group_id": "f4f501ac-bbb2-4a0f-ac64-25785e299786",
+        "direction": "east"
+      },
+      {
+        "row": 22,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Guard",
+        "animation_group_id": "f4f501ac-bbb2-4a0f-ac64-25785e299786",
+        "direction": "west"
+      },
+      {
+        "row": 23,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "f71c791a-4427-41dc-a4f9-5b6df48cded8",
+        "direction": "south"
+      },
+      {
+        "row": 24,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "f71c791a-4427-41dc-a4f9-5b6df48cded8",
+        "direction": "east"
+      },
+      {
+        "row": 25,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "f71c791a-4427-41dc-a4f9-5b6df48cded8",
+        "direction": "north"
+      },
+      {
+        "row": 26,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "f71c791a-4427-41dc-a4f9-5b6df48cded8",
+        "direction": "west"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-12-22T06:20:41.679132+00:00"
+}

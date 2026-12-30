@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Observatorio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cols: 23;
+      --rows: 21;
+      --tile-size: 52px;
+      --map-width: calc(var(--cols) * var(--tile-size) + 6px);
+      --bg-void: #000000;
+      --bg-page: #0c0f17;
+      --wall-border: #3a325c;
+      --powerup-color: #6df0ff;
+      --player-color: #ffd84d;
+      --player-outline: #7a4b00;
+      --enemy-color: #ff5964;
+      --enemy-frightened: #3b82f6;
+      --panel-dark: #0d0d0d;
+      --panel-surface: #0b0b0b;
+      --modal-bg: #111111;
+      --ink-cream: #fff6d6;
+      --ink-muted: #d6c9a3;
+      --gold-border: #ffe28a;
+      --subtle-border: #2b2b2b;
+      --accent-orange: #ff9d2e;
+      --accent-rust: #c9510c;
+      --accent-deep: #8a2c04;
+      --accent-shadow: #4d1600;
+      --text-shadow-arcade: 2px 2px 0 #3d1200;
+      --card-glow: rgba(255, 157, 46, 0.28);
+      --pill-bg: #17140e;
+      --fail-red: #ff4d4d;
+      --match-green: #4ade80;
+      --power-blue: #7dd3fc;
+      --font-arcade: "Press Start 2P", monospace;
+      --font-readable: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      overscroll-behavior: none;
+      touch-action: none;
+      overflow: hidden;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      position: relative;
+      background-color: var(--bg-void);
+      color: var(--ink-cream);
+      font-family: var(--font-arcade);
+    }
+
+    .readable-text {
+      font-family: var(--font-readable);
+      color: var(--ink-cream);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    button {
+      font-family: var(--font-arcade);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease, background-color 150ms ease, opacity 150ms ease, box-shadow 150ms ease, filter 140ms ease, border-color 140ms ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--gold-border);
+      outline-offset: 2px;
+    }
+
+    /* Viewport & Banner Styling */
+    .viewport {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      gap: 6px;
+    }
+
+    .hud-banner {
+      width: calc(var(--cols) * var(--tile-size));
+      max-width: 100%;
+      background: linear-gradient(180deg, #141414 0%, var(--panel-surface) 100%);
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      min-height: clamp(46px, 6.8vh, 62px);
+      padding: clamp(5px, 0.8vh, 8px) clamp(10px, 1.4vw, 16px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow:
+        0 0 16px var(--card-glow),
+        0 4px 14px rgba(0, 0, 0, 0.75);
+      flex-shrink: 0;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .hud-map-label {
+      font-family: var(--font-arcade);
+      font-size: clamp(8.5px, 1.15vh, 11px);
+      line-height: 1.25;
+      color: var(--accent-orange);
+      text-shadow: var(--text-shadow-arcade);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-status-text {
+      font-family: var(--font-readable);
+      font-size: clamp(11px, 1.4vh, 13px);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink-cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-status-text.power-active {
+      color: var(--power-blue);
+      text-shadow: 0 0 10px rgba(125, 211, 252, 0.45);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .hud-stat-pill {
+      background: var(--modal-bg);
+      border: 2px solid var(--gold-border);
+      border-radius: 7px;
+      padding: clamp(4px, 0.65vh, 7px) clamp(8px, 1.1vw, 12px);
+      min-width: clamp(76px, 9vw, 98px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 3px 0 var(--bg-void);
+    }
+
+    .hud-stat-pill.power-active {
+      background: var(--modal-bg);
+      border-color: var(--power-blue);
+      box-shadow:
+        0 3px 0 var(--bg-void),
+        0 0 12px rgba(125, 211, 252, 0.35);
+    }
+
+    .hud-stat-label {
+      font-family: var(--font-arcade);
+      font-size: clamp(6.5px, 0.78vh, 7.5px);
+      text-transform: uppercase;
+      color: var(--gold-border);
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .hud-stat-value {
+      font-family: var(--font-arcade);
+      font-size: clamp(11px, 1.5vh, 14px);
+      line-height: 1.15;
+      color: var(--ink-cream);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hud-stat-value .hud-total {
+      font-size: 0.72em;
+      color: var(--accent-orange);
+    }
+
+    .hud-stat-pill.power-active .hud-stat-label,
+    .hud-stat-pill.power-active .hud-stat-value,
+    .hud-stat-pill.power-active .hud-stat-value .hud-total {
+      color: var(--power-blue);
+    }
+
+    /* Map Grid & Tiles */
+    .map-frame {
+      box-sizing: content-box;
+      position: relative;
+      width: calc(var(--cols) * var(--tile-size));
+      height: calc(var(--rows) * var(--tile-size));
+      display: grid;
+      grid-template-columns: repeat(var(--cols), var(--tile-size));
+      grid-template-rows: repeat(var(--rows), var(--tile-size));
+      border: 3px solid var(--gold-border);
+      border-radius: 12px;
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 50px rgba(0, 0, 0, 0.85);
+      background-color: #111822;
+      flex: 0 0 auto;
+      margin: auto;
+      overflow: hidden;
+    }
+
+    .tile {
+      position: relative;
+      width: var(--tile-size);
+      height: var(--tile-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .tile.has-floor {
+      background-size: cover;
+      background-position: center;
+      image-rendering: pixelated;
+      border: 0.5px solid rgba(0, 0, 0, 0.45);
+    }
+
+    /* Recessed / darkened footprint for non-walkable obstacle blocks */
+    .obstacle-footprint {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(var(--tile-size) * var(--span-cols, 1));
+      height: calc(var(--tile-size) * var(--span-rows, 1));
+      background: rgba(5, 7, 12, 0.42);
+      border: 1.5px solid rgba(0, 0, 0, 0.82);
+      box-shadow:
+        inset 0 0 0 1px rgba(154, 168, 204, 0.14),
+        inset 0 4px 14px rgba(0, 0, 0, 0.52);
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .tile.obstacle.single-obstacle::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.36);
+      border: 1px solid rgba(0, 0, 0, 0.78);
+      box-shadow:
+        inset 0 0 0 1px rgba(154, 168, 204, 0.12),
+        inset 0 2px 8px rgba(0, 0, 0, 0.45);
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .tile.obstacle.single-obstacle img {
+      position: relative;
+      z-index: 2;
+    }
+
+    .tile .multi-sprite {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(var(--tile-size) * var(--span-cols, 1));
+      height: calc(var(--tile-size) * var(--span-rows, 1));
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .tile.wall {
+      border: 0.5px solid rgba(0, 0, 0, 0.45);
+    }
+
+    .tile.wall img {
+      position: relative;
+      z-index: 1;
+      background-color: #26233b;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .tile.empty-space {
+      background: transparent;
+    }
+
+    /* Power-ups (glowing triangles) */
+    .powerup {
+      filter: drop-shadow(0 0 6px var(--powerup-color));
+      z-index: 2;
+    }
+
+    .powerup::after {
+      content: "";
+      width: calc(var(--tile-size) * 0.56);
+      height: calc(var(--tile-size) * 0.52);
+      background-color: var(--powerup-color);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      animation: triangle-pulse 1.1s infinite ease-in-out;
+    }
+
+    @keyframes triangle-pulse {
+      0%, 100% {
+        transform: scale(0.84);
+        opacity: 0.85;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+    }
+
+    /* Player */
+    .player {
+      --player-move-ms: 120ms;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--tile-size);
+      height: var(--tile-size);
+      z-index: 5;
+      pointer-events: none;
+      transform: translate(
+        calc(var(--player-col, 0) * var(--tile-size)),
+        calc(var(--player-row, 0) * var(--tile-size))
+      );
+      transition: transform var(--player-move-ms) ease-out;
+      filter:
+        drop-shadow(0 0 1.5px rgba(255, 215, 79, 0.95))
+        drop-shadow(0 0 5px rgba(255, 193, 37, 0.55));
+    }
+
+    .player-frame {
+      --cell-w: 80;
+      --cell-h: 80;
+      --sheet-w: 640;
+      --sheet-h: 400;
+      --frame-col: 0;
+      --frame-row: 1;
+      --sprite-scale: 1.75;
+
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: calc(var(--tile-size) * var(--sprite-scale));
+      height: calc(var(--tile-size) * var(--sprite-scale));
+      transform: translate(-50%, -56%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .player-frame img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: none;
+      width: calc(100% * var(--sheet-w) / var(--cell-w));
+      height: calc(100% * var(--sheet-h) / var(--cell-h));
+      transform: translate(
+        calc(var(--frame-col) * -100% / (var(--sheet-w) / var(--cell-w))),
+        calc(var(--frame-row) * -100% / (var(--sheet-h) / var(--cell-h)))
+      );
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      mix-blend-mode: multiply;
+    }
+
+    .player.fallback::after {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff29c, var(--player-color) 65%, #e09f00);
+      border: 2px solid var(--player-outline);
+      box-shadow: 0 0 10px rgba(255, 216, 77, 0.55);
+    }
+
+    /* Enemies */
+    .enemy {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--tile-size);
+      height: var(--tile-size);
+      z-index: 4;
+      pointer-events: none;
+      transform: translate(
+        calc(var(--enemy-col, 0) * var(--tile-size)),
+        calc(var(--enemy-row, 0) * var(--tile-size))
+      );
+      transition: transform 125ms linear;
+    }
+
+    .enemy-frame {
+      --cell-w: 64;
+      --cell-h: 64;
+      --sheet-w: 512;
+      --sheet-h: 320;
+      --frame-col: 0;
+      --frame-row: 1;
+      --sprite-scale: 1.65;
+
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: calc(var(--tile-size) * var(--sprite-scale));
+      height: calc(var(--tile-size) * var(--sprite-scale));
+      transform: translate(-50%, -54%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .enemy-frame img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: none;
+      width: calc(100% * var(--sheet-w) / var(--cell-w));
+      height: calc(100% * var(--sheet-h) / var(--cell-h));
+      transform: translate(
+        calc(var(--frame-col) * -100% / (var(--sheet-w) / var(--cell-w))),
+        calc(var(--frame-row) * -100% / (var(--sheet-h) / var(--cell-h)))
+      );
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      mix-blend-mode: multiply;
+      transition: filter 150ms ease;
+    }
+
+    .enemy.frightened .enemy-frame img {
+      filter: hue-rotate(185deg) saturate(1.4) brightness(1.15);
+    }
+
+    .enemy.fallback::after {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 45% 45% 22% 22%;
+      background: var(--enemy-color);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 10px rgba(255, 89, 100, 0.5);
+      transition: background-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .enemy.fallback.frightened::after {
+      background: var(--enemy-frightened);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.75);
+    }
+
+    .enemy.defeated {
+      display: none;
+    }
+
+    /* Banish triangle effect when defeating a frightened enemy */
+    .banish-triangle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--tile-size);
+      height: var(--tile-size);
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px var(--powerup-color));
+      transform:
+        translate(
+          calc(var(--banish-col, 0) * var(--tile-size)),
+          calc(var(--banish-row, 0) * var(--tile-size))
+        )
+        scale(0);
+      transform-origin: center center;
+      animation: banish-grow-shrink 420ms ease-in-out forwards;
+    }
+
+    .banish-triangle::after {
+      content: "";
+      position: absolute;
+      inset: 6%;
+      background-color: var(--powerup-color);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    @keyframes banish-grow-shrink {
+      0% {
+        transform:
+          translate(
+            calc(var(--banish-col, 0) * var(--tile-size)),
+            calc(var(--banish-row, 0) * var(--tile-size))
+          )
+          scale(0);
+        opacity: 0.9;
+      }
+      50% {
+        transform:
+          translate(
+            calc(var(--banish-col, 0) * var(--tile-size)),
+            calc(var(--banish-row, 0) * var(--tile-size))
+          )
+          scale(1.08);
+        opacity: 1;
+      }
+      100% {
+        transform:
+          translate(
+            calc(var(--banish-col, 0) * var(--tile-size)),
+            calc(var(--banish-row, 0) * var(--tile-size))
+          )
+          scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Start / Intro Modal Window */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vw, 24px);
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(3px);
+      overflow-y: auto;
+      touch-action: auto;
+    }
+
+    .start-screen.hidden {
+      display: none !important;
+    }
+
+    .intro-card,
+    .result-card {
+      position: relative;
+      width: min(500px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      color: var(--ink-cream);
+      border: 3px solid var(--gold-border);
+      border-radius: 10px;
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 45px rgba(0, 0, 0, 0.85);
+      padding: clamp(18px, 3.2vw, 28px) clamp(18px, 3.6vw, 26px) 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: clamp(12px, 2vh, 16px);
+      animation: appear 0.2s ease-out;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .intro-card::-webkit-scrollbar,
+    .result-card::-webkit-scrollbar {
+      display: none;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .intro-media {
+      width: clamp(86px, 18vh, 132px);
+      height: clamp(86px, 18vh, 132px);
+      object-fit: contain;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      align-self: center;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+    }
+
+    .move-demo-stage {
+      align-self: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(20px, 4vw, 32px);
+      padding: 4px 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    #introVoldyCanvas {
+      width: clamp(88px, 15vh, 108px);
+      height: clamp(88px, 15vh, 108px);
+      display: block;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
+      flex-shrink: 0;
+    }
+
+    .arrow-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 38px);
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .demo-key-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 6px;
+      border: 2px solid #574a2c;
+      background: #191713;
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1;
+      box-shadow: 0 3px 0 #090806;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arrow-glyph {
+      display: inline-block;
+      line-height: 1;
+    }
+
+    .arrow-glyph.rot-left {
+      transform: rotate(-90deg);
+    }
+
+    .arrow-glyph.rot-down {
+      transform: rotate(180deg);
+    }
+
+    .arrow-glyph.rot-right {
+      transform: rotate(90deg);
+    }
+
+    .demo-key-btn[data-dir="north"] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .demo-key-btn[data-dir="west"] {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .demo-key-btn[data-dir="south"] {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .demo-key-btn[data-dir="east"] {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .demo-key-btn.is-active,
+    .demo-key-btn:active {
+      border-color: #ffe28a;
+      color: #fff6d6;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 65%, #8a2c04 100%);
+      box-shadow:
+        0 3px 0 #4d1600,
+        0 0 12px rgba(255, 157, 46, 0.55);
+    }
+
+    .demo-key-btn.is-active.is-pressed,
+    .demo-key-btn:active {
+      transform: translateY(2px) scale(0.95);
+      box-shadow:
+        0 1px 0 #4d1600,
+        0 0 16px rgba(255, 226, 138, 0.75);
+      filter: brightness(1.15);
+    }
+
+    #introChaseCanvas {
+      width: min(300px, 100%);
+      height: 104px;
+      align-self: center;
+      display: block;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
+    }
+
+    .scared-demo-stage {
+      position: relative;
+      align-self: center;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
+    #introScaredCanvas {
+      width: 96px;
+      height: 96px;
+      display: block;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
+      transform: translateY(10px);
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #introScaredCanvas.octopus-hidden {
+      opacity: 0;
+    }
+
+    .intro-banish-overlay {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 96px;
+      height: 96px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 3;
+      filter: drop-shadow(0 0 10px var(--powerup-color));
+    }
+
+    .intro-banish-overlay.active {
+      display: flex;
+    }
+
+    .intro-banish-overlay .banish-triangle {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      width: 72px;
+      height: 72px;
+      transform: none !important;
+      animation: intro-triangle-pop 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes intro-triangle-pop {
+      0% {
+        transform: scale(0.25);
+        opacity: 0;
+      }
+      45% {
+        transform: scale(1.06);
+        opacity: 0.98;
+      }
+      100% {
+        transform: scale(0.35);
+        opacity: 0;
+      }
+    }
+
+    .intro-title,
+    .result-title {
+      font-family: var(--font-arcade);
+      color: var(--accent-orange);
+      font-size: clamp(14px, 2.4vh, 18px);
+      line-height: 1.45;
+      text-shadow: var(--text-shadow-arcade);
+      text-align: center;
+    }
+
+    .intro-title {
+      width: 100%;
+    }
+
+    .result-title.fail-title {
+      color: var(--fail-red);
+      text-shadow: 2px 2px 0 #3b0808;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .result-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fail-red);
+      text-shadow: 2px 2px 0 #3b0808;
+      font-size: clamp(16px, 2.6vh, 20px);
+      line-height: 1;
+    }
+
+    .result-icon.win {
+      color: var(--gold-border);
+      text-shadow: var(--text-shadow-arcade);
+    }
+
+    .intro-text,
+    .result-message {
+      font-family: var(--font-readable);
+      color: var(--ink-cream);
+      font-size: clamp(14px, 2.1vh, 16px);
+      line-height: 1.6;
+      font-weight: 400;
+      text-align: left;
+      width: 100%;
+    }
+
+    .intro-controls,
+    .result-actions {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      width: 60px;
+      height: 44px;
+      padding: 0;
+      border: 2px solid #ffe28a !important;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%) !important;
+      color: #fff6d6 !important;
+      font-size: 16px;
+      line-height: 1;
+      text-shadow: 2px 2px 0 #3d1200 !important;
+      box-shadow:
+        0 4px 0 #4d1600,
+        inset 0 2px 0 rgba(255, 255, 255, 0.35) !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%) !important;
+      border-color: #ffe28a !important;
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #4d1600 !important;
+    }
+
+    .nav-btn:disabled {
+      background: #242424 !important;
+      border-color: #555555 !important;
+      color: #777777 !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .start-cta-btn,
+    .restart-btn,
+    .secondary-btn {
+      min-height: 44px;
+      padding: 10px 20px;
+      border: 2px solid #ffe28a !important;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%) !important;
+      color: #fff6d6 !important;
+      font-size: clamp(11px, 1.8vh, 12.5px);
+      line-height: 1.3;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #3d1200 !important;
+      box-shadow:
+        0 4px 0 #4d1600,
+        inset 0 2px 0 rgba(255, 255, 255, 0.35) !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .start-cta-btn:hover,
+    .restart-btn:hover,
+    .secondary-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .start-cta-btn:active,
+    .restart-btn:active,
+    .secondary-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #4d1600 !important;
+    }
+
+    .step-indicator {
+      color: var(--gold-border);
+      font-size: 10px;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    /* End-of-round overlay */
+    .status-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 28px);
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(3px);
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    /* Mobile Portrait Mode Adjustments */
+    @media (orientation: portrait) and (max-width: 900px) {
+      .viewport {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 14px;
+        width: 100vw;
+        height: 100dvh;
+        padding:
+          max(12px, env(safe-area-inset-top))
+          max(8px, env(safe-area-inset-right))
+          max(28px, env(safe-area-inset-bottom))
+          max(8px, env(safe-area-inset-left));
+        box-sizing: border-box;
+      }
+
+      .hud-banner {
+        width: var(--map-width);
+        max-width: 100%;
+        min-height: 68px;
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .hud-left {
+        gap: 5px;
+      }
+
+      .hud-map-label {
+        font-size: 10.5px;
+      }
+
+      .hud-status-text {
+        font-size: 13px;
+      }
+
+      .hud-stat-pill {
+        min-width: 72px;
+        padding: 6px 9px;
+        gap: 3px;
+      }
+
+      .hud-stat-label {
+        font-size: 7px;
+      }
+
+      .hud-stat-value {
+        font-size: 13px;
+      }
+
+      .map-frame {
+        flex: 0 0 auto;
+        margin: auto 0 12px 0;
+      }
+
+      .intro-card,
+      .result-card {
+        max-height: 92dvh;
+        padding: 16px 16px;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Start Screen Mini-Window Flow -->
+  <section id="start-screen" class="start-screen" aria-label="Pantalla de inicio y ayuda">
+    <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <img id="intro-media" class="intro-media" src="./icons/phoenix.png" alt="Fénix" />
+
+      <div id="move-demo-stage" class="move-demo-stage" hidden>
+        <canvas id="introVoldyCanvas" width="108" height="108" aria-hidden="true"></canvas>
+
+        <div class="arrow-dpad" role="group" aria-label="Demostración de teclas de flecha">
+          <button type="button" class="demo-key-btn" data-dir="north" aria-label="Arriba">
+            <span class="arrow-glyph">↑</span>
+          </button>
+          <button type="button" class="demo-key-btn" data-dir="west" aria-label="Izquierda">
+            <span class="arrow-glyph rot-left">↑</span>
+          </button>
+          <button type="button" class="demo-key-btn" data-dir="south" aria-label="Abajo">
+            <span class="arrow-glyph rot-down">↑</span>
+          </button>
+          <button type="button" class="demo-key-btn" data-dir="east" aria-label="Derecha">
+            <span class="arrow-glyph rot-right">↑</span>
+          </button>
+        </div>
+      </div>
+
+      <canvas id="introChaseCanvas" width="300" height="104" aria-hidden="true" hidden></canvas>
+
+      <div id="scared-demo-stage" class="scared-demo-stage" hidden>
+        <canvas id="introScaredCanvas" width="96" height="96" aria-hidden="true"></canvas>
+        <div id="intro-banish-overlay" class="intro-banish-overlay" aria-hidden="true"></div>
+      </div>
+
+      <h1 id="intro-title" class="intro-title">¡Hola, amigo!</h1>
+      <p id="intro-text" class="intro-text"></p>
+
+      <div class="intro-controls">
+        <button id="prev-slide-btn" class="nav-btn" type="button" aria-label="Anterior">←</button>
+        <button id="next-slide-btn" class="nav-btn" type="button" aria-label="Siguiente">→</button>
+        <button id="start-game-btn" class="start-cta-btn" type="button" style="display: none;">Comenzar juego</button>
+      </div>
+
+      <span id="step-indicator" class="step-indicator">1 / 6</span>
+    </div>
+  </section>
+
+  <main class="viewport">
+    <header class="hud-banner" aria-label="Estado del juego">
+      <div class="hud-left">
+        <span id="map-title" class="hud-map-label">Observatorio</span>
+        <span id="hud-mode-text" class="hud-status-text">¡A correr, Voldy!</span>
+      </div>
+      <div class="hud-stats">
+        <div id="enemies-pill" class="hud-stat-pill">
+          <span class="hud-stat-label">Pulpos</span>
+          <span id="enemies-stat" class="hud-stat-value">0 <span class="hud-total">/ 0</span></span>
+        </div>
+        <div id="orbs-pill" class="hud-stat-pill">
+          <span class="hud-stat-label">Triángulos</span>
+          <span id="orbs-stat" class="hud-stat-value">0 <span class="hud-total">/ 0</span></span>
+        </div>
+      </div>
+    </header>
+    <section id="map" class="map-frame" aria-label="Game Map"></section>
+  </main>
+
+  <div id="status-banner" class="status-banner" role="dialog" aria-modal="true" aria-labelledby="banner-title">
+    <div class="result-card">
+      <div class="result-header">
+        <span id="banner-icon" class="result-icon" aria-hidden="true">✕</span>
+        <h2 id="banner-title" class="result-title fail-title">¡Fallaste!</h2>
+      </div>
+      <p id="banner-message" class="result-message">
+        Debes detener a todos los pulpos cultistas para ganar ¡No te dejes atrapar, recoge todos los fragmentos y derrótalos!<br />¡Inténtalo de nuevo!
+      </p>
+      <div class="result-actions">
+        <button id="continue-btn" class="restart-btn" type="button" style="display: none;">Continuar leyendo</button>
+        <button id="restart-btn" class="restart-btn" type="button">Intentar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Audio setup
+    const AUDIO = {
+      bg: new Audio("music/dancing-dead.mp3"),
+      evilLaugh: new Audio("music/evil-laugh.mp3"),
+      triangle: new Audio("music/triangle.mp3"),
+      deathOctopus: new Audio("music/death-octopus.mp3"),
+      win: new Audio("music/win.mp3")
+    };
+    AUDIO.bg.loop = true;
+
+    function playSound(audio) {
+      if (!audio) return;
+      try {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      } catch {}
+    }
+
+    function stopBgMusic() {
+      AUDIO.bg.pause();
+      AUDIO.bg.currentTime = 0;
+    }
+
+    function startBgMusic() {
+      AUDIO.bg.currentTime = 0;
+      AUDIO.bg.play().catch(() => {});
+    }
+
+    function decodeBase64Utf8(value) {
+      if (!value) return "";
+      try {
+        const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(normalized);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder("utf-8").decode(bytes).trim();
+      } catch {
+        return "";
+      }
+    }
+
+    const rawU = new URLSearchParams(window.location.search).get("u");
+    const decodedU = decodeBase64Utf8(rawU);
+    const introGreetingName = decodedU || "amigo";
+    const winTitleText = decodedU ? `¡Ganamos, ${decodedU}!` : "¡Ganamos, amigo!";
+    const failTitleText = "¡Fallaste!";
+
+    const START_SLIDES = [
+      {
+        media: "./icons/phoenix.png",
+        mediaAlt: "Fénix",
+        title: `¡Hola, ${introGreetingName}!`,
+        text: "Voldy no puede escucharnos, ni tampoco vernos ¡Pero somos una presencia que lucha contra el mal!"
+      },
+      {
+        mode: "voldy-buttons",
+        title: "Cómo moverte",
+        text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en tu pantalla para guiar a Voldy."
+      },
+      {
+        mode: "octopus-follow",
+        title: "¡Corre!",
+        text: "Huye de los pulpos agresivos ¡son malvados! Intentan invocar una entidad cósmica maligna y saben que tú intentas detenerlos."
+      },
+      {
+        mode: "scared-south",
+        title: "Fragmentos de estrella triangulares",
+        text: "Recoge los triángulos en el mapa para derrotar a los pulpos antes de que se acabe su efecto.",
+        banishDemo: true
+      },
+      {
+        media: "./icons/phoenix.png",
+        mediaAlt: "Reglas de derrota",
+        title: "¡Cuidado!",
+        text: "Si te atrapan o se acaban los fragmentos de estrella y quedan enemigos vivos, tendrás que empezar de nuevo."
+      },
+      {
+        media: "./icons/phoenix.png",
+        mediaAlt: "Fénix",
+        title: "¿Listo para el desafío?",
+        text: "¡Juntos podemos ayudar a Voldy a derrotar a los malvados pulpos ocultistas! ¡Adelante!"
+      }
+    ];
+
+    const startScreenEl = document.getElementById("start-screen");
+    const introMediaEl = document.getElementById("intro-media");
+    const moveDemoStageEl = document.getElementById("move-demo-stage");
+    const introVoldyCanvas = document.getElementById("introVoldyCanvas");
+    const introVoldyCtx = introVoldyCanvas.getContext("2d");
+    const demoKeyButtons = Array.from(document.querySelectorAll(".demo-key-btn"));
+    const introChaseCanvas = document.getElementById("introChaseCanvas");
+    const introChaseCtx = introChaseCanvas.getContext("2d");
+    const scaredDemoStageEl = document.getElementById("scared-demo-stage");
+    const introScaredCanvas = document.getElementById("introScaredCanvas");
+    const introScaredCtx = introScaredCanvas.getContext("2d");
+    const introBanishOverlayEl = document.getElementById("intro-banish-overlay");
+    const introTitleEl = document.getElementById("intro-title");
+    const introTextEl = document.getElementById("intro-text");
+    const prevSlideBtn = document.getElementById("prev-slide-btn");
+    const nextSlideBtn = document.getElementById("next-slide-btn");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const stepIndicatorEl = document.getElementById("step-indicator");
+
+    let currentSlideIndex = 0;
+    let gameStarted = false;
+
+    const mapEl = document.getElementById("map");
+    const titleEl = document.getElementById("map-title");
+    const hudModeTextEl = document.getElementById("hud-mode-text");
+    const enemiesPillEl = document.getElementById("enemies-pill");
+    const enemiesStatEl = document.getElementById("enemies-stat");
+    const orbsPillEl = document.getElementById("orbs-pill");
+    const orbsStatEl = document.getElementById("orbs-stat");
+    const bannerEl = document.getElementById("status-banner");
+    const bannerIconEl = document.getElementById("banner-icon");
+    const bannerTitleEl = document.getElementById("banner-title");
+    const bannerMessageEl = document.getElementById("banner-message");
+    const continueBtn = document.getElementById("continue-btn");
+    const restartBtn = document.getElementById("restart-btn");
+
+    const DIRS = {
+      up:    { dr: -1, dc: 0,  spriteDir: "north" },
+      down:  { dr: 1,  dc: 0,  spriteDir: "south" },
+      left:  { dr: 0,  dc: -1, spriteDir: "west" },
+      right: { dr: 0,  dc: 1,  spriteDir: "east" }
+    };
+    const DIR_NAMES = Object.keys(DIRS);
+    const OPPOSITE_DIR = {
+      up: "down",
+      down: "up",
+      left: "right",
+      right: "left"
+    };
+
+    let currentMapData = null;
+    let activeMapPath = "maps/map.json";
+    let gridRows = 0;
+    let gridCols = 0;
+    let walkGrid = [];
+    let powerupCoords = new Set();
+    let collectedCount = 0;
+    let totalPowerups = 0;
+
+    let playerEl = null;
+    let playerFrameEl = null;
+    let player = {
+      row: 0,
+      col: 0,
+      dir: null,
+      queuedDir: null,
+      facingSpriteDir: "south",
+      animFrame: 0,
+      cornerBoostRemaining: 0
+    };
+
+    const DEFAULT_PLAYER_SHEET = {
+      cellW: 80,
+      cellH: 80,
+      sheetW: 640,
+      sheetH: 400,
+      columns: 8,
+      dirRows: {
+        south: { row: 1, frames: 8 },
+        east:  { row: 2, frames: 8 },
+        north: { row: 3, frames: 8 },
+        west:  { row: 4, frames: 8 }
+      }
+    };
+
+    const DEFAULT_ENEMY_SHEET = {
+      cellW: 64,
+      cellH: 64,
+      sheetW: 512,
+      sheetH: 320,
+      columns: 8,
+      dirRows: {
+        south: { row: 1, frames: 6 },
+        east:  { row: 2, frames: 6 },
+        north: { row: 3, frames: 6 },
+        west:  { row: 4, frames: 6 }
+      }
+    };
+
+    let playerSheetConfig = structuredClone(DEFAULT_PLAYER_SHEET);
+    let enemySheetConfig = structuredClone(DEFAULT_ENEMY_SHEET);
+    let scaredSheetConfig = structuredClone(DEFAULT_ENEMY_SHEET);
+
+    const demoSpriteImages = {
+      player: new Image(),
+      enemy: new Image(),
+      scared: new Image()
+    };
+
+    const DEMO_DIRECTIONS = ["north", "west", "south", "east"];
+    const voldyBtnDemo = {
+      dirIndex: 0,
+      cycleTimer: 0,
+      cycleDuration: 0.95,
+      pressDuration: 0.34,
+      frameTimer: 0,
+      frame: 0
+    };
+
+    const chaseDemo = {
+      voldyX: 215,
+      octopusX: 75,
+      speed: 78,
+      frameTimer: 0,
+      frame: 0
+    };
+
+    const scaredSouthDemo = {
+      frameTimer: 0,
+      frame: 0,
+      timers: new Set()
+    };
+
+    const INTRO_TRIANGLE_DURATION_MS = 900;
+
+    let introRafId = null;
+    let introLastTs = 0;
+
+    let enemies = [];
+    let banishTimeouts = new Set();
+    let frightenedTimer = null;
+    let frightenedUntil = 0;
+    const FRIGHTENED_DURATION_MS = 6000;
+
+    let gameOver = false;
+    let playerTimer = null;
+    let currentPlayerIntervalMs = null;
+    let lastPlayerStepAt = 0;
+    let animTimer = null;
+    let enemyTimer = null;
+
+    const PLAYER_STEP_MS = 145;
+    const CORNER_TURN_STEP_MS = 92;
+    const CORNER_BOOST_STEPS = 2;
+    const TURN_INSTANT_STEP_MIN_MS = 45;
+    const ANIM_FRAME_MS = 95;
+    const ENEMY_STEP_MS = 165;
+    const FRIGHTENED_STEP_MS = 235;
+    const MOBILE_ENEMY_STEP_MS = 225;
+    const MOBILE_FRIGHTENED_STEP_MS = 295;
+    const BANISH_DURATION_MS = 420;
+
+    function isMobilePortraitDevice() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      return vh >= vw && vw <= 900;
+    }
+
+    function getDesiredMapPath() {
+      return isMobilePortraitDevice() ? "maps/map-mobile.json" : "maps/map.json";
+    }
+
+    function isMobileMode() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isMobilePortrait = vh >= vw && vw <= 900;
+      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const hasTouch = navigator.maxTouchPoints && navigator.maxTouchPoints > 0;
+      return Boolean(isMobilePortrait || isCoarsePointer || hasTouch || vw < 600);
+    }
+
+    function getPlayerStepIntervalMs() {
+      return player.cornerBoostRemaining > 0 ? CORNER_TURN_STEP_MS : PLAYER_STEP_MS;
+    }
+
+    function syncPlayerTransitionDuration(intervalMs) {
+      if (!playerEl) return;
+      const visualMs = Math.max(52, intervalMs - 24);
+      playerEl.style.setProperty("--player-move-ms", `${visualMs}ms`);
+    }
+
+    function schedulePlayerLoop(force = false) {
+      if (!gameStarted || gameOver) return;
+      const nextInterval = getPlayerStepIntervalMs();
+      syncPlayerTransitionDuration(nextInterval);
+      if (!force && playerTimer && currentPlayerIntervalMs === nextInterval) return;
+      if (playerTimer) clearInterval(playerTimer);
+      currentPlayerIntervalMs = nextInterval;
+      playerTimer = setInterval(stepPlayer, nextInterval);
+    }
+
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    function clearScaredSouthDemoTimers() {
+      for (const id of scaredSouthDemo.timers) {
+        clearTimeout(id);
+      }
+      scaredSouthDemo.timers.clear();
+      introBanishOverlayEl.innerHTML = "";
+      introBanishOverlayEl.classList.remove("active");
+      introScaredCanvas.classList.remove("octopus-hidden");
+    }
+
+    function scheduleScaredDemoTimer(fn, delayMs) {
+      const id = setTimeout(() => {
+        scaredSouthDemo.timers.delete(id);
+        fn();
+      }, delayMs);
+      scaredSouthDemo.timers.add(id);
+      return id;
+    }
+
+    function triggerIntroBanishTriangle() {
+      const slide = START_SLIDES[currentSlideIndex];
+      if (gameStarted || !slide?.banishDemo || slide?.mode !== "scared-south") return;
+
+      const tri = document.createElement("div");
+      tri.className = "banish-triangle";
+      introBanishOverlayEl.innerHTML = "";
+      introBanishOverlayEl.appendChild(tri);
+      introBanishOverlayEl.classList.add("active");
+
+      const finishTriangle = () => {
+        tri.removeEventListener("animationend", finishTriangle);
+        introBanishOverlayEl.innerHTML = "";
+        introBanishOverlayEl.classList.remove("active");
+        introScaredCanvas.classList.remove("octopus-hidden");
+      };
+
+      tri.addEventListener("animationend", finishTriangle, { once: true });
+
+      scheduleScaredDemoTimer(() => {
+        if (gameStarted || START_SLIDES[currentSlideIndex]?.mode !== "scared-south") return;
+        introScaredCanvas.classList.add("octopus-hidden");
+      }, Math.round(INTRO_TRIANGLE_DURATION_MS * 0.45));
+
+      scheduleScaredDemoTimer(() => {
+        if (gameStarted || START_SLIDES[currentSlideIndex]?.mode !== "scared-south") return;
+        finishTriangle();
+      }, INTRO_TRIANGLE_DURATION_MS + 120);
+    }
+
+    function runScaredSouthBanishCycle() {
+      clearScaredSouthDemoTimers();
+      const slide = START_SLIDES[currentSlideIndex];
+      if (gameStarted || !slide?.banishDemo || slide?.mode !== "scared-south") return;
+
+      introScaredCanvas.classList.remove("octopus-hidden");
+
+      scheduleScaredDemoTimer(() => {
+        if (gameStarted || START_SLIDES[currentSlideIndex]?.mode !== "scared-south") return;
+        triggerIntroBanishTriangle();
+
+        scheduleScaredDemoTimer(() => {
+          if (gameStarted || START_SLIDES[currentSlideIndex]?.mode !== "scared-south") return;
+          runScaredSouthBanishCycle();
+        }, INTRO_TRIANGLE_DURATION_MS + 1100);
+      }, 650);
+    }
+
+    function syncDemoKeyVisuals(forcePressed = false) {
+      const currentDir = DEMO_DIRECTIONS[voldyBtnDemo.dirIndex];
+      const isPressed = forcePressed || voldyBtnDemo.cycleTimer <= voldyBtnDemo.pressDuration;
+
+      demoKeyButtons.forEach((btn) => {
+        const matchesDir = btn.dataset.dir === currentDir;
+        btn.classList.toggle("is-active", matchesDir);
+        btn.classList.toggle("is-pressed", matchesDir && isPressed);
+      });
+    }
+
+    function triggerVoldyDemoDirection(dir, restartCycle = true) {
+      const idx = DEMO_DIRECTIONS.indexOf(dir);
+      if (idx === -1) return;
+      voldyBtnDemo.dirIndex = idx;
+      if (restartCycle) {
+        voldyBtnDemo.cycleTimer = 0;
+        voldyBtnDemo.frame = 0;
+        voldyBtnDemo.frameTimer = 0;
+      }
+      syncDemoKeyVisuals(true);
+    }
+
+    function drawSheetSpriteOnCanvas(ctx, canvas, img, config, spriteDir, frameIndex, drawX, drawY, drawW, drawH, flipX = false) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const info = (config && config.dirRows && config.dirRows[spriteDir]) || { row: 1, frames: 6 };
+      const cellW = (config && config.cellW) || 64;
+      const cellH = (config && config.cellH) || 64;
+      const col = frameIndex % Math.max(1, info.frames || 6);
+      const row = info.row;
+
+      ctx.save();
+      if (flipX) {
+        ctx.translate(drawX + drawW / 2, drawY + drawH / 2);
+        ctx.scale(-1, 1);
+        ctx.translate(-(drawX + drawW / 2), -(drawY + drawH / 2));
+      }
+
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(
+          img,
+          col * cellW,
+          row * cellH,
+          cellW,
+          cellH,
+          drawX,
+          drawY,
+          drawW,
+          drawH
+        );
+      } else {
+        ctx.beginPath();
+        ctx.arc(drawX + drawW / 2, drawY + drawH / 2, Math.min(drawW, drawH) * 0.32, 0, Math.PI * 2);
+        ctx.fillStyle = spriteDir === "south" ? "#38bdf8" : "#4ade80";
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawVoldyButtonsDemo(isPressed) {
+      const dir = DEMO_DIRECTIONS[voldyBtnDemo.dirIndex];
+      const drawSize = 90;
+      const hopOffset = isPressed
+        ? -Math.sin(Math.min(1, voldyBtnDemo.cycleTimer / voldyBtnDemo.pressDuration) * Math.PI) * 5
+        : 0;
+      const drawX = (introVoldyCanvas.width - drawSize) / 2;
+      const drawY = (introVoldyCanvas.height - drawSize) / 2 + hopOffset;
+
+      drawSheetSpriteOnCanvas(
+        introVoldyCtx,
+        introVoldyCanvas,
+        demoSpriteImages.player,
+        playerSheetConfig,
+        dir,
+        isPressed ? voldyBtnDemo.frame : 0,
+        drawX,
+        drawY,
+        drawSize,
+        drawSize,
+        false
+      );
+    }
+
+    function drawOctopusFollowDemo() {
+      introChaseCtx.clearRect(0, 0, introChaseCanvas.width, introChaseCanvas.height);
+      const w = introChaseCanvas.width;
+      const h = introChaseCanvas.height;
+      const centerY = h / 2;
+
+      const voldySize = 72;
+      const octopusSize = 76;
+
+      const octInfo = (enemySheetConfig.dirRows && enemySheetConfig.dirRows.east) || { row: 2, frames: 6 };
+      const octCol = chaseDemo.frame % Math.max(1, octInfo.frames || 6);
+      const octDrawX = chaseDemo.octopusX - octopusSize / 2;
+      const octDrawY = centerY - octopusSize / 2 + Math.sin(chaseDemo.frame * 0.9) * 2;
+
+      if (demoSpriteImages.enemy.complete && demoSpriteImages.enemy.naturalWidth > 0) {
+        introChaseCtx.drawImage(
+          demoSpriteImages.enemy,
+          octCol * enemySheetConfig.cellW,
+          octInfo.row * enemySheetConfig.cellH,
+          enemySheetConfig.cellW,
+          enemySheetConfig.cellH,
+          octDrawX,
+          octDrawY,
+          octopusSize,
+          octopusSize
+        );
+      } else {
+        introChaseCtx.beginPath();
+        introChaseCtx.arc(chaseDemo.octopusX, centerY, 22, 0, Math.PI * 2);
+        introChaseCtx.fillStyle = "#c084fc";
+        introChaseCtx.fill();
+      }
+
+      const voldyInfo = (playerSheetConfig.dirRows && playerSheetConfig.dirRows.east) || { row: 2, frames: 8 };
+      const voldyCol = chaseDemo.frame % Math.max(1, voldyInfo.frames || 8);
+      const voldyDrawX = chaseDemo.voldyX - voldySize / 2;
+      const voldyDrawY = centerY - voldySize / 2 - Math.abs(Math.sin(chaseDemo.frame * 0.8)) * 4;
+
+      if (demoSpriteImages.player.complete && demoSpriteImages.player.naturalWidth > 0) {
+        introChaseCtx.drawImage(
+          demoSpriteImages.player,
+          voldyCol * playerSheetConfig.cellW,
+          voldyInfo.row * playerSheetConfig.cellH,
+          playerSheetConfig.cellW,
+          playerSheetConfig.cellH,
+          voldyDrawX,
+          voldyDrawY,
+          voldySize,
+          voldySize
+        );
+      } else {
+        introChaseCtx.beginPath();
+        introChaseCtx.arc(chaseDemo.voldyX, centerY, 20, 0, Math.PI * 2);
+        introChaseCtx.fillStyle = "#4ade80";
+        introChaseCtx.fill();
+      }
+
+      if (chaseDemo.octopusX - octopusSize * 0.5 > w) {
+        chaseDemo.octopusX = -octopusSize * 0.5;
+        chaseDemo.voldyX = chaseDemo.octopusX + 95;
+      }
+      if (chaseDemo.voldyX - voldySize * 0.5 > w) {
+        chaseDemo.voldyX = -voldySize * 0.5;
+      }
+    }
+
+    function drawScaredSouthDemo() {
+      const drawSize = 84;
+      const drawX = (introScaredCanvas.width - drawSize) / 2;
+      const drawY = (introScaredCanvas.height - drawSize) / 2 + Math.sin(scaredSouthDemo.frame * 0.8) * 3;
+      const scaredImg = (demoSpriteImages.scared.complete && demoSpriteImages.scared.naturalWidth > 0)
+        ? demoSpriteImages.scared
+        : demoSpriteImages.enemy;
+
+      drawSheetSpriteOnCanvas(
+        introScaredCtx,
+        introScaredCanvas,
+        scaredImg,
+        scaredSheetConfig,
+        "south",
+        scaredSouthDemo.frame,
+        drawX,
+        drawY,
+        drawSize,
+        drawSize,
+        false
+      );
+    }
+
+    function stepIntroDemo(dt) {
+      if (gameStarted || startScreenEl.classList.contains("hidden")) return;
+      const slide = START_SLIDES[currentSlideIndex];
+      if (!slide) return;
+
+      if (slide.mode === "voldy-buttons") {
+        voldyBtnDemo.cycleTimer += dt;
+        if (voldyBtnDemo.cycleTimer >= voldyBtnDemo.cycleDuration) {
+          voldyBtnDemo.cycleTimer %= voldyBtnDemo.cycleDuration;
+          voldyBtnDemo.dirIndex = (voldyBtnDemo.dirIndex + 1) % DEMO_DIRECTIONS.length;
+        }
+        const isPressed = voldyBtnDemo.cycleTimer <= voldyBtnDemo.pressDuration;
+        if (isPressed) {
+          voldyBtnDemo.frameTimer += dt;
+          if (voldyBtnDemo.frameTimer >= 0.065) {
+            voldyBtnDemo.frameTimer = 0;
+            voldyBtnDemo.frame = (voldyBtnDemo.frame + 1) % 8;
+          }
+        } else {
+          voldyBtnDemo.frame = 0;
+          voldyBtnDemo.frameTimer = 0;
+        }
+        syncDemoKeyVisuals(false);
+        drawVoldyButtonsDemo(isPressed);
+      } else if (slide.mode === "octopus-follow") {
+        chaseDemo.voldyX += chaseDemo.speed * dt;
+        chaseDemo.octopusX += chaseDemo.speed * dt;
+        chaseDemo.frameTimer += dt;
+        if (chaseDemo.frameTimer >= 0.085) {
+          chaseDemo.frameTimer = 0;
+          chaseDemo.frame += 1;
+        }
+        drawOctopusFollowDemo();
+      } else if (slide.mode === "scared-south") {
+        scaredSouthDemo.frameTimer += dt;
+        if (scaredSouthDemo.frameTimer >= 0.095) {
+          scaredSouthDemo.frameTimer = 0;
+          scaredSouthDemo.frame += 1;
+        }
+        drawScaredSouthDemo();
+      }
+    }
+
+    function introLoop(ts) {
+      if (!introLastTs) introLastTs = ts;
+      const dt = Math.min((ts - introLastTs) / 1000, 0.1);
+      introLastTs = ts;
+      stepIntroDemo(dt);
+      if (!gameStarted) {
+        introRafId = requestAnimationFrame(introLoop);
+      }
+    }
+
+    function ensureIntroLoopRunning() {
+      if (!gameStarted && !introRafId) {
+        introLastTs = 0;
+        introRafId = requestAnimationFrame(introLoop);
+      }
+    }
+
+    function renderStartSlide(index) {
+      clearScaredSouthDemoTimers();
+
+      const total = START_SLIDES.length;
+      currentSlideIndex = Math.max(0, Math.min(index, total - 1));
+      const slide = START_SLIDES[currentSlideIndex];
+      const isLast = currentSlideIndex === total - 1;
+      const mode = slide.mode || null;
+
+      introMediaEl.hidden = Boolean(mode);
+      moveDemoStageEl.hidden = mode !== "voldy-buttons";
+      introChaseCanvas.hidden = mode !== "octopus-follow";
+      scaredDemoStageEl.hidden = mode !== "scared-south";
+
+      if (mode === "voldy-buttons") {
+        triggerVoldyDemoDirection("north", true);
+        drawVoldyButtonsDemo(true);
+      } else if (mode === "octopus-follow") {
+        chaseDemo.octopusX = 75;
+        chaseDemo.voldyX = 170;
+        chaseDemo.frame = 0;
+        chaseDemo.frameTimer = 0;
+        drawOctopusFollowDemo();
+      } else if (mode === "scared-south") {
+        scaredSouthDemo.frame = 0;
+        scaredSouthDemo.frameTimer = 0;
+        drawScaredSouthDemo();
+        runScaredSouthBanishCycle();
+      } else {
+        introMediaEl.src = slide.media || "./icons/phoenix.png";
+        introMediaEl.alt = slide.mediaAlt || slide.title;
+      }
+
+      introTitleEl.innerHTML = slide.title;
+      introTextEl.innerHTML = slide.text;
+
+      prevSlideBtn.disabled = currentSlideIndex === 0;
+      nextSlideBtn.style.display = isLast ? "none" : "inline-flex";
+      startGameBtn.style.display = isLast ? "inline-flex" : "none";
+      stepIndicatorEl.textContent = `${currentSlideIndex + 1} / ${total}`;
+      ensureIntroLoopRunning();
+    }
+
+    function startGameplayLoop() {
+      if (!currentMapData) return;
+      if (animTimer) clearInterval(animTimer);
+      player.cornerBoostRemaining = 0;
+      lastPlayerStepAt = 0;
+      schedulePlayerLoop(true);
+      animTimer = setInterval(tickAnimations, ANIM_FRAME_MS);
+      scheduleEnemyLoop();
+      checkOutOfPowerups();
+    }
+
+    demoKeyButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        triggerVoldyDemoDirection(btn.dataset.dir, true);
+        drawVoldyButtonsDemo(true);
+      });
+    });
+
+    scaredDemoStageEl.addEventListener("click", () => {
+      triggerIntroBanishTriangle();
+    });
+
+    prevSlideBtn.addEventListener("click", () => {
+      renderStartSlide(currentSlideIndex - 1);
+    });
+
+    nextSlideBtn.addEventListener("click", () => {
+      renderStartSlide(currentSlideIndex + 1);
+    });
+
+    startGameBtn.addEventListener("click", () => {
+      gameStarted = true;
+      clearScaredSouthDemoTimers();
+      if (introRafId) {
+        cancelAnimationFrame(introRafId);
+        introRafId = null;
+      }
+      startScreenEl.classList.add("hidden");
+      startBgMusic();
+      startGameplayLoop();
+    });
+
+    continueBtn.addEventListener("click", () => {
+      playerWins();
+    });
+
+    function updateResponsiveTileSize(rows, cols) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isMobilePortrait = vh >= vw && vw <= 900;
+
+      if (isMobilePortrait) {
+        // Fit width comfortably: 16px side padding + 6px map border
+        const horizontalPadding = 22;
+        // Reserve space for taller top banner (~82px), gap, and bottom breathing room (~48px)
+        const verticalPadding = 148;
+
+        const availableWidth = Math.max(180, vw - horizontalPadding);
+        const availableHeight = Math.max(180, vh - verticalPadding);
+
+        const tileByWidth = Math.floor(availableWidth / cols);
+        const tileByHeight = Math.floor(availableHeight / rows);
+        const tileSize = Math.max(12, Math.min(tileByWidth, tileByHeight, 96));
+
+        document.documentElement.style.setProperty("--cols", cols);
+        document.documentElement.style.setProperty("--rows", rows);
+        document.documentElement.style.setProperty("--tile-size", `${tileSize}px`);
+        return;
+      }
+
+      const horizontalPadding = (vw < 600 ? 12 : 28) + 6;
+      const verticalPadding = (vh < 600 ? 74 : 96) + 6;
+
+      const availableWidth = Math.max(180, vw - horizontalPadding);
+      const availableHeight = Math.max(180, vh - verticalPadding);
+
+      const tileByWidth = Math.floor(availableWidth / cols);
+      const tileByHeight = Math.floor(availableHeight / rows);
+      const tileSize = Math.max(14, Math.min(tileByWidth, tileByHeight, 96));
+
+      document.documentElement.style.setProperty("--cols", cols);
+      document.documentElement.style.setProperty("--rows", rows);
+      document.documentElement.style.setProperty("--tile-size", `${tileSize}px`);
+    }
+
+    function isFrightened() {
+      return Date.now() < frightenedUntil;
+    }
+
+    function updateHud() {
+      const defeatedEnemies = enemies.filter((e) => e.defeated).length;
+      const totalEnemies = enemies.length;
+      const activePower = isFrightened();
+
+      hudModeTextEl.textContent = activePower ? "¡Poder activado!" : "¡Corre, Voldy!";
+      hudModeTextEl.classList.toggle("power-active", activePower);
+
+      enemiesStatEl.innerHTML = `${defeatedEnemies} <span class="hud-total">/ ${totalEnemies}</span>`;
+      orbsStatEl.innerHTML = `${collectedCount} <span class="hud-total">/ ${totalPowerups}</span>`;
+
+      enemiesPillEl.classList.toggle("power-active", activePower);
+      orbsPillEl.classList.toggle("power-active", activePower);
+    }
+
+    function canMoveTo(row, col) {
+      if (row < 0 || row >= gridRows || col < 0 || col >= gridCols) {
+        return false;
+      }
+      return Boolean(walkGrid[row]?.[col]);
+    }
+
+    function clearPendingTimers() {
+      if (frightenedTimer) {
+        clearTimeout(frightenedTimer);
+        frightenedTimer = null;
+      }
+      for (const t of banishTimeouts) {
+        clearTimeout(t);
+      }
+      banishTimeouts.clear();
+    }
+
+    function showBanner({ isWin = false, title, message, buttonText } = {}) {
+      gameOver = true;
+      player.dir = null;
+      player.queuedDir = null;
+      player.cornerBoostRemaining = 0;
+      player.animFrame = 0;
+      syncPlayerTransitionDuration(120);
+      syncPlayerVisual();
+      stopBgMusic();
+
+      if (isWin) {
+        playSound(AUDIO.win);
+        bannerIconEl.textContent = "🎉";
+        bannerIconEl.classList.add("win");
+        bannerTitleEl.classList.remove("fail-title");
+        bannerTitleEl.textContent = title || winTitleText;
+        bannerMessageEl.innerHTML = message || "¡Voldy, con ayuda de nuestro espíritu que vence a las tinieblas, derrotó a todos los pulpos antes de que fuese demasiado tarde!";
+        continueBtn.style.display = "inline-flex";
+        restartBtn.className = "secondary-btn";
+        restartBtn.textContent = buttonText || "Jugar de nuevo";
+      } else {
+        playSound(AUDIO.evilLaugh);
+        bannerIconEl.textContent = "✕";
+        bannerIconEl.classList.remove("win");
+        bannerTitleEl.classList.add("fail-title");
+        bannerTitleEl.textContent = title || failTitleText;
+        bannerMessageEl.innerHTML = message || "Debes detener a todos los pulpos cultistas para ganar ¡No te dejes atrapar, recoge todos los fragmentos y derrótalos!<br />¡Inténtalo de nuevo!";
+        continueBtn.style.display = "none";
+        restartBtn.className = "restart-btn";
+        restartBtn.textContent = buttonText || "Intentar de nuevo";
+      }
+
+      bannerEl.classList.add("visible");
+    }
+
+    function hideBanner() {
+      gameOver = false;
+      bannerEl.classList.remove("visible");
+    }
+
+    function checkOutOfPowerups() {
+      if (!gameStarted || gameOver) return;
+      if (isFrightened()) return;
+      if (powerupCoords.size > 0) return;
+
+      const anyEnemyAlive = enemies.some((e) => !e.defeated);
+      if (anyEnemyAlive) {
+        showBanner({
+          isWin: false,
+          title: failTitleText,
+          message: "Debes detener a todos los pulpos cultistas para ganar ¡No te dejes atrapar, recoge todos los fragmentos y derrótalos!<br />¡Inténtalo de nuevo!",
+          buttonText: "Intentar de nuevo"
+        });
+      }
+    }
+
+    function applySheetConfig(frameEl, config) {
+      if (!frameEl || !config) return;
+      frameEl.style.setProperty("--cell-w", config.cellW);
+      frameEl.style.setProperty("--cell-h", config.cellH);
+      frameEl.style.setProperty("--sheet-w", config.sheetW);
+      frameEl.style.setProperty("--sheet-h", config.sheetH);
+    }
+
+    function applySheetFrame(frameEl, config, spriteDir, animFrame, isMoving) {
+      if (!frameEl || !config) return;
+      const info = config.dirRows[spriteDir] || config.dirRows.south;
+      const frameCount = Math.max(1, info.frames || config.columns || 1);
+      const colIndex = isMoving ? (animFrame % frameCount) : 0;
+      frameEl.style.setProperty("--frame-row", info.row);
+      frameEl.style.setProperty("--frame-col", colIndex);
+    }
+
+    function syncPlayerVisual() {
+      if (!playerEl) return;
+      playerEl.style.setProperty("--player-row", player.row);
+      playerEl.style.setProperty("--player-col", player.col);
+      applySheetFrame(
+        playerFrameEl,
+        playerSheetConfig,
+        player.facingSpriteDir,
+        player.animFrame,
+        Boolean(player.dir)
+      );
+    }
+
+    function syncEnemyVisual(enemy) {
+      if (!enemy.el) return;
+      const frightenedActive = isFrightened() && !enemy.defeated && !enemy.banishing;
+      const useScaredSprite = frightenedActive && Boolean(enemy.scaredSheetSrc) && !enemy.scaredLoadFailed;
+
+      enemy.el.style.setProperty("--enemy-row", enemy.row);
+      enemy.el.style.setProperty("--enemy-col", enemy.col);
+      enemy.el.classList.toggle("frightened", frightenedActive && !useScaredSprite);
+      enemy.el.classList.toggle("scared", useScaredSprite);
+      enemy.el.classList.toggle("defeated", enemy.defeated);
+
+      if (enemy.frameEl) {
+        const activeConfig = useScaredSprite ? scaredSheetConfig : enemySheetConfig;
+        const targetSrc = useScaredSprite ? enemy.scaredSheetSrc : enemy.normalSheetSrc;
+
+        if (enemy.imgEl && targetSrc && enemy.currentSheetSrc !== targetSrc) {
+          enemy.currentSheetSrc = targetSrc;
+          enemy.imgEl.src = targetSrc;
+          applySheetConfig(enemy.frameEl, activeConfig);
+        }
+
+        applySheetFrame(
+          enemy.frameEl,
+          activeConfig,
+          enemy.facingSpriteDir,
+          enemy.animFrame,
+          !enemy.defeated && !enemy.banishing
+        );
+      }
+    }
+
+    function syncAllEnemiesVisual() {
+      for (const enemy of enemies) {
+        syncEnemyVisual(enemy);
+      }
+    }
+
+    function tickAnimations() {
+      if (!gameStarted || gameOver) return;
+
+      if (player.dir) {
+        player.animFrame += 1;
+        syncPlayerVisual();
+      }
+
+      for (const enemy of enemies) {
+        if (!enemy.defeated && !enemy.banishing) {
+          enemy.animFrame += 1;
+          syncEnemyVisual(enemy);
+        }
+      }
+    }
+
+    async function loadSpriteConfig(metaUrl, fallbackConfig) {
+      const defaults = structuredClone(fallbackConfig);
+      if (!metaUrl) return defaults;
+
+      try {
+        const res = await fetch(metaUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const meta = await res.json();
+        const sheet = meta.spritesheet || {};
+        const dirRows = structuredClone(defaults.dirRows);
+
+        if (Array.isArray(sheet.rows)) {
+          for (const r of sheet.rows) {
+            if (r.type === "animation" && r.direction && typeof r.row === "number") {
+              dirRows[r.direction] = {
+                row: r.row,
+                frames: r.frame_count || sheet.columns || 1
+              };
+            }
+          }
+        }
+
+        return {
+          cellW: sheet.cell_size?.width || defaults.cellW,
+          cellH: sheet.cell_size?.height || defaults.cellH,
+          sheetW: sheet.sheet_size?.width || defaults.sheetW,
+          sheetH: sheet.sheet_size?.height || defaults.sheetH,
+          columns: sheet.columns || defaults.columns,
+          dirRows
+        };
+      } catch {
+        return defaults;
+      }
+    }
+
+    function preloadDemosprites(assets) {
+      if (assets?.playerSheet) demoSpriteImages.player.src = assets.playerSheet;
+      if (assets?.enemySheet) demoSpriteImages.enemy.src = assets.enemySheet;
+      if (assets?.scaredSheet) demoSpriteImages.scared.src = assets.scaredSheet;
+    }
+
+    function createSheetEntityElement({ className, frameClassName, sheetSrc, config, altText, onFallback, onImageError }) {
+      const el = document.createElement("div");
+      el.className = className;
+
+      if (!sheetSrc) {
+        el.classList.add("fallback");
+        return { el, frameEl: null, imgEl: null };
+      }
+
+      const frameEl = document.createElement("div");
+      frameEl.className = frameClassName;
+      applySheetConfig(frameEl, config);
+
+      const img = document.createElement("img");
+      img.src = sheetSrc;
+      img.alt = altText;
+      img.loading = "eager";
+      img.addEventListener("error", () => {
+        if (onImageError && onImageError(img)) {
+          return;
+        }
+        frameEl.remove();
+        el.classList.add("fallback");
+        if (onFallback) onFallback();
+      });
+
+      frameEl.appendChild(img);
+      el.appendChild(frameEl);
+      return { el, frameEl, imgEl: img };
+    }
+
+    function scheduleEnemyLoop() {
+      if (enemyTimer) clearInterval(enemyTimer);
+      if (!gameStarted || gameOver) return;
+      const mobile = isMobileMode();
+      const interval = isFrightened()
+        ? (mobile ? MOBILE_FRIGHTENED_STEP_MS : FRIGHTENED_STEP_MS)
+        : (mobile ? MOBILE_ENEMY_STEP_MS : ENEMY_STEP_MS);
+      enemyTimer = setInterval(stepEnemies, interval);
+    }
+
+    function activateFrightenedMode() {
+      frightenedUntil = Date.now() + FRIGHTENED_DURATION_MS;
+      for (const enemy of enemies) {
+        if (enemy.defeated || enemy.banishing) continue;
+        if (enemy.dir && OPPOSITE_DIR[enemy.dir]) {
+          const opp = OPPOSITE_DIR[enemy.dir];
+          const d = DIRS[opp];
+          if (canMoveTo(enemy.row + d.dr, enemy.col + d.dc)) {
+            enemy.dir = opp;
+            enemy.facingSpriteDir = DIRS[opp].spriteDir;
+          }
+        }
+      }
+      syncAllEnemiesVisual();
+      scheduleEnemyLoop();
+      updateHud();
+
+      if (frightenedTimer) clearTimeout(frightenedTimer);
+      frightenedTimer = setTimeout(() => {
+        frightenedUntil = 0;
+        syncAllEnemiesVisual();
+        scheduleEnemyLoop();
+        updateHud();
+        checkOutOfPowerups();
+      }, FRIGHTENED_DURATION_MS);
+    }
+
+    function collectPowerupIfPresent(row, col) {
+      const key = `${row},${col}`;
+      if (!powerupCoords.has(key)) return;
+
+      powerupCoords.delete(key);
+      collectedCount += 1;
+
+      const tileEl = mapEl.querySelector(`.tile[data-row="${row}"][data-col="${col}"]`);
+      if (tileEl) {
+        tileEl.classList.remove("powerup");
+      }
+
+      playSound(AUDIO.triangle);
+      activateFrightenedMode();
+    }
+
+    function spawnBanishTriangle(enemy) {
+      const tri = document.createElement("div");
+      tri.className = "banish-triangle";
+      tri.style.setProperty("--banish-row", enemy.row);
+      tri.style.setProperty("--banish-col", enemy.col);
+      mapEl.appendChild(tri);
+
+      const halfDuration = Math.round(BANISH_DURATION_MS / 2);
+      const midTimer = setTimeout(() => {
+        banishTimeouts.delete(midTimer);
+        enemy.banishing = false;
+        enemy.defeated = true;
+        enemy.dir = null;
+        syncEnemyVisual(enemy);
+        updateHud();
+
+        const anyLeft = enemies.some((e) => !e.defeated);
+        if (!anyLeft && !gameOver) {
+          clearPendingTimers();
+          showBanner({
+            isWin: true,
+            title: winTitleText,
+            message: "¡Voldy, con ayuda de nuestro espíritu que vence a las tinieblas, derrotó a todos los pulpos antes de que fuese demasiado tarde!",
+            buttonText: "Jugar de nuevo"
+          });
+        }
+      }, halfDuration);
+      banishTimeouts.add(midTimer);
+
+      const removeTriangle = () => {
+        tri.remove();
+      };
+      tri.addEventListener("animationend", removeTriangle, { once: true });
+
+      const cleanupTimer = setTimeout(() => {
+        banishTimeouts.delete(cleanupTimer);
+        removeTriangle();
+      }, BANISH_DURATION_MS + 80);
+      banishTimeouts.add(cleanupTimer);
+    }
+
+    function resolveEnemyCollisions() {
+      if (!gameStarted || gameOver) return;
+
+      for (const enemy of enemies) {
+        if (enemy.defeated || enemy.banishing) continue;
+
+        if (enemy.row === player.row && enemy.col === player.col) {
+          if (isFrightened()) {
+            enemy.banishing = true;
+            enemy.dir = null;
+            playSound(AUDIO.deathOctopus);
+            spawnBanishTriangle(enemy);
+          } else {
+            showBanner({
+              isWin: false,
+              title: failTitleText,
+              message: "Debes detener a todos los pulpos cultistas para ganar ¡No te dejes atrapar, recoge todos los fragmentos y derrótalos!",
+              buttonText: "Intentar de nuevo"
+            });
+            return;
+          }
+        }
+      }
+    }
+
+    function stepPlayer() {
+      if (!gameStarted || gameOver) return;
+      lastPlayerStepAt = performance.now();
+
+      if (player.cornerBoostRemaining > 0) {
+        player.cornerBoostRemaining = Math.max(0, player.cornerBoostRemaining - 1);
+      }
+
+      if (player.queuedDir && DIRS[player.queuedDir]) {
+        const q = DIRS[player.queuedDir];
+        if (canMoveTo(player.row + q.dr, player.col + q.dc)) {
+          const isTurn = Boolean(player.dir) && player.dir !== player.queuedDir;
+          player.dir = player.queuedDir;
+          player.facingSpriteDir = DIRS[player.dir].spriteDir;
+          player.queuedDir = null;
+          if (isTurn) {
+            player.cornerBoostRemaining = CORNER_BOOST_STEPS;
+          }
+        }
+      }
+
+      if (!player.dir || !DIRS[player.dir]) {
+        player.cornerBoostRemaining = 0;
+        player.animFrame = 0;
+        syncPlayerVisual();
+        schedulePlayerLoop();
+        return;
+      }
+
+      const { dr, dc, spriteDir } = DIRS[player.dir];
+      const nextRow = player.row + dr;
+      const nextCol = player.col + dc;
+
+      if (canMoveTo(nextRow, nextCol)) {
+        player.facingSpriteDir = spriteDir;
+        player.row = nextRow;
+        player.col = nextCol;
+        syncPlayerVisual();
+        collectPowerupIfPresent(player.row, player.col);
+        resolveEnemyCollisions();
+      } else {
+        player.dir = null;
+        player.cornerBoostRemaining = 0;
+        player.animFrame = 0;
+        syncPlayerVisual();
+      }
+
+      schedulePlayerLoop();
+    }
+
+    function clampCoord(val, maxVal) {
+      return Math.max(0, Math.min(maxVal - 1, val));
+    }
+
+    function getRoleTargetForEnemy(enemy) {
+      const pDir = player.dir && DIRS[player.dir] ? DIRS[player.dir] : null;
+      const roleSlot = enemy.id % 4;
+
+      if (roleSlot === 0) {
+        // Direct chaser
+        return {
+          row: clampCoord(player.row, gridRows),
+          col: clampCoord(player.col, gridCols)
+        };
+      }
+
+      if (roleSlot === 1) {
+        // Interceptor ahead of Voldy's movement vector
+        const lead = 3;
+        const targetRow = player.row + (pDir ? pDir.dr * lead : 0);
+        const targetCol = player.col + (pDir ? pDir.dc * lead : 0);
+        return {
+          row: clampCoord(targetRow, gridRows),
+          col: clampCoord(targetCol, gridCols)
+        };
+      }
+
+      if (roleSlot === 2) {
+        // Lateral flanker perpendicular to Voldy's movement direction
+        const perpDr = pDir ? pDir.dc : 0;
+        const perpDc = pDir ? -pDir.dr : 1;
+        return {
+          row: clampCoord(player.row + perpDr * 3, gridRows),
+          col: clampCoord(player.col + perpDc * 3, gridCols)
+        };
+      }
+
+      // Wide flanker toward the opposite/angled side
+      const backDr = pDir ? -pDir.dr : -1;
+      const backDc = pDir ? -pDir.dc : 0;
+      const sideDr = pDir ? -pDir.dc : 1;
+      const sideDc = pDir ? pDir.dr : 0;
+      return {
+        row: clampCoord(player.row + backDr * 2 + sideDr * 2, gridRows),
+        col: clampCoord(player.col + backDc * 2 + sideDc * 2, gridCols)
+      };
+    }
+
+    function getCrowdingPenalty(enemy, nr, nc, frightened) {
+      let penalty = 0;
+      for (const other of enemies) {
+        if (other.id === enemy.id || other.defeated || other.banishing) continue;
+        const dist = Math.abs(other.row - nr) + Math.abs(other.col - nc);
+
+        if (frightened) {
+          if (dist <= 1) penalty += 1.5;
+        } else {
+          // Moderate penalty so brief pairs of 2 are allowed, while 3+ stacked octopi spread out
+          if (dist === 0) {
+            penalty += 3.2;
+          } else if (dist === 1) {
+            penalty += 1.75;
+          } else if (dist === 2) {
+            penalty += 0.75;
+          }
+        }
+      }
+      return penalty;
+    }
+
+    function chooseEnemyDirection(enemy) {
+      const options = [];
+
+      for (const name of DIR_NAMES) {
+        const { dr, dc } = DIRS[name];
+        const nr = enemy.row + dr;
+        const nc = enemy.col + dc;
+        if (canMoveTo(nr, nc)) {
+          options.push({ name, nr, nc });
+        }
+      }
+
+      if (options.length === 0) return null;
+
+      const nonReverse = options.filter((opt) => opt.name !== OPPOSITE_DIR[enemy.dir]);
+      const candidates = nonReverse.length > 0 ? nonReverse : options;
+
+      const frightened = isFrightened();
+      const target = getRoleTargetForEnemy(enemy);
+
+      const scored = candidates.map((opt) => {
+        const distToTarget = Math.abs(opt.nr - target.row) + Math.abs(opt.nc - target.col);
+        const crowdPenalty = getCrowdingPenalty(enemy, opt.nr, opt.nc, frightened);
+        const score = frightened
+          ? -distToTarget + crowdPenalty
+          : distToTarget + crowdPenalty;
+        return { ...opt, score };
+      });
+
+      scored.sort((a, b) => a.score - b.score);
+
+      if (Math.random() < 0.25 && scored.length > 1) {
+        return scored[Math.floor(Math.random() * scored.length)].name;
+      }
+
+      return scored[0].name;
+    }
+
+    function stepEnemies() {
+      if (!gameStarted || gameOver) return;
+
+      for (const enemy of enemies) {
+        if (enemy.defeated || enemy.banishing) continue;
+
+        const chosenDir = chooseEnemyDirection(enemy);
+        if (!chosenDir) continue;
+
+        const { dr, dc, spriteDir } = DIRS[chosenDir];
+        enemy.dir = chosenDir;
+        enemy.facingSpriteDir = spriteDir;
+        enemy.row += dr;
+        enemy.col += dc;
+        syncEnemyVisual(enemy);
+      }
+
+      resolveEnemyCollisions();
+    }
+
+    function setDirection(dirName) {
+      if (!gameStarted || !DIRS[dirName] || !playerEl || gameOver) return;
+
+      const { dr, dc, spriteDir } = DIRS[dirName];
+      const canEnterNow = canMoveTo(player.row + dr, player.col + dc);
+
+      if (!player.dir || canEnterNow) {
+        const isTurn = Boolean(player.dir) && player.dir !== dirName;
+        const isReversal = Boolean(player.dir) && OPPOSITE_DIR[player.dir] === dirName;
+        player.dir = dirName;
+        player.facingSpriteDir = spriteDir;
+        player.queuedDir = null;
+
+        if (isTurn) {
+          player.cornerBoostRemaining = CORNER_BOOST_STEPS;
+        }
+
+        syncPlayerVisual();
+
+        const now = performance.now();
+        const canStepImmediately = canEnterNow && (isReversal || isTurn) && (now - lastPlayerStepAt >= TURN_INSTANT_STEP_MIN_MS);
+
+        if (canStepImmediately) {
+          stepPlayer();
+          schedulePlayerLoop(true);
+        } else {
+          schedulePlayerLoop();
+        }
+      } else {
+        player.queuedDir = dirName;
+      }
+    }
+
+    async function renderMap(mapData) {
+      playerSheetConfig = await loadSpriteConfig(mapData.assets?.playerMeta, DEFAULT_PLAYER_SHEET);
+      enemySheetConfig = await loadSpriteConfig(mapData.assets?.enemyMeta, DEFAULT_ENEMY_SHEET);
+      scaredSheetConfig = await loadSpriteConfig(mapData.assets?.scaredMeta, enemySheetConfig);
+
+      const { name, grid, legend, assets } = mapData;
+      preloadDemosprites(assets);
+      gridRows = grid.length;
+      gridCols = Math.max(...grid.map((row) => row.length));
+
+      walkGrid = Array.from({ length: gridRows }, () => Array(gridCols).fill(false));
+      powerupCoords.clear();
+      collectedCount = 0;
+      totalPowerups = 0;
+      enemies = [];
+      frightenedUntil = 0;
+      clearPendingTimers();
+      hideBanner();
+
+      let spawnFound = false;
+      const enemySpawns = [];
+      player = {
+        row: 0,
+        col: 0,
+        dir: null,
+        queuedDir: null,
+        facingSpriteDir: "south",
+        animFrame: 0,
+        cornerBoostRemaining: 0
+      };
+
+      titleEl.textContent = name || "Observatorio";
+      updateResponsiveTileSize(gridRows, gridCols);
+
+      mapEl.querySelectorAll(".player, .enemy, .banish-triangle").forEach((el) => el.remove());
+      mapEl.querySelectorAll(".tile").forEach((el) => el.remove());
+
+      const fragment = document.createDocumentFragment();
+
+      for (let r = 0; r < gridRows; r++) {
+        const rowStr = grid[r];
+        for (let c = 0; c < gridCols; c++) {
+          const ch = rowStr[c] || " ";
+          const cell = document.createElement("div");
+          cell.className = "tile";
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+          cell.dataset.char = ch;
+
+          if (ch === " ") {
+            cell.classList.add("empty-space");
+            fragment.appendChild(cell);
+            continue;
+          }
+
+          const def = legend[ch];
+          if (!def) {
+            fragment.appendChild(cell);
+            continue;
+          }
+
+          const isWalkable = Boolean(def.walkable);
+          walkGrid[r][c] = isWalkable;
+
+          const spanCols = def.cols || 1;
+          const spanRows = def.rows || 1;
+
+          cell.classList.add(def.type);
+          cell.dataset.walkable = String(isWalkable);
+
+          if (isWalkable || def.type === "obstacle" || def.type === "prop-fill") {
+            cell.classList.add("has-floor");
+            cell.style.backgroundImage = `url("${assets.floor}")`;
+          }
+
+          if (def.type === "wall") {
+            const spritesrc = assets[def.sprite];
+            if (spritesrc) {
+              const img = document.createElement("img");
+              img.src = spritesrc;
+              img.alt = def.type;
+              img.loading = "eager";
+              cell.appendChild(img);
+            }
+          } else if (def.type === "obstacle") {
+            if (spanCols > 1 || spanRows > 1) {
+              const footprint = document.createElement("div");
+              footprint.className = "obstacle-footprint";
+              footprint.style.setProperty("--span-cols", spanCols);
+              footprint.style.setProperty("--span-rows", spanRows);
+              footprint.setAttribute("aria-hidden", "true");
+              cell.appendChild(footprint);
+            } else {
+              cell.classList.add("single-obstacle");
+            }
+
+            const spritesrc = assets[def.sprite];
+            if (spritesrc) {
+              const img = document.createElement("img");
+              img.src = spritesrc;
+              img.alt = def.type;
+              img.loading = "eager";
+              if (spanCols > 1 || spanRows > 1) {
+                img.classList.add("multi-sprite");
+                img.style.setProperty("--span-cols", spanCols);
+                img.style.setProperty("--span-rows", spanRows);
+              }
+              cell.appendChild(img);
+            }
+          }
+
+          if (def.collectible === "powerup") {
+            cell.classList.add("powerup");
+            powerupCoords.add(`${r},${c}`);
+            totalPowerups += 1;
+          }
+
+          if (def.type === "spawn" && !spawnFound) {
+            player.row = r;
+            player.col = c;
+            spawnFound = true;
+          }
+
+          if (def.type === "enemy-spawn") {
+            enemySpawns.push({ row: r, col: c });
+          }
+
+          fragment.appendChild(cell);
+        }
+      }
+
+      const createdPlayer = createSheetEntityElement({
+        className: "player",
+        frameClassName: "player-frame",
+        sheetSrc: assets?.playerSheet,
+        config: playerSheetConfig,
+        altText: "Player running spritesheet",
+        onFallback: () => { playerFrameEl = null; }
+      });
+      playerEl = createdPlayer.el;
+      playerFrameEl = createdPlayer.frameEl;
+      playerEl.setAttribute("aria-label", "Player");
+      fragment.appendChild(playerEl);
+
+      enemySpawns.forEach((sp, idx) => {
+        const enemyObj = {
+          id: idx,
+          row: sp.row,
+          col: sp.col,
+          spawnRow: sp.row,
+          spawnCol: sp.col,
+          dir: null,
+          facingSpriteDir: "south",
+          animFrame: idx * 2,
+          defeated: false,
+          banishing: false,
+          normalSheetSrc: assets?.enemySheet || null,
+          scaredSheetSrc: assets?.scaredSheet || null,
+          currentSheetSrc: assets?.enemySheet || null,
+          scaredLoadFailed: false,
+          el: null,
+          frameEl: null,
+          imgEl: null
+        };
+
+        const createdEnemy = createSheetEntityElement({
+          className: "enemy",
+          frameClassName: "enemy-frame",
+          sheetSrc: enemyObj.normalSheetSrc,
+          config: enemySheetConfig,
+          altText: `Enemy ${idx + 1} spritesheet`,
+          onImageError: () => {
+            if (enemyObj.currentSheetSrc === enemyObj.scaredSheetSrc && enemyObj.normalSheetSrc) {
+              enemyObj.scaredLoadFailed = true;
+              enemyObj.currentSheetSrc = enemyObj.normalSheetSrc;
+              enemyObj.imgEl.src = enemyObj.normalSheetSrc;
+              applySheetConfig(enemyObj.frameEl, enemySheetConfig);
+              syncEnemyVisual(enemyObj);
+              return true;
+            }
+            return false;
+          },
+          onFallback: () => {
+            enemyObj.frameEl = null;
+            enemyObj.imgEl = null;
+          }
+        });
+
+        enemyObj.el = createdEnemy.el;
+        enemyObj.frameEl = createdEnemy.frameEl;
+        enemyObj.imgEl = createdEnemy.imgEl;
+        enemyObj.el.setAttribute("aria-label", `Enemy ${idx + 1}`);
+        fragment.appendChild(enemyObj.el);
+        enemies.push(enemyObj);
+      });
+
+      mapEl.appendChild(fragment);
+      syncPlayerVisual();
+      syncAllEnemiesVisual();
+      updateHud();
+
+      if (gameStarted) {
+        startBgMusic();
+        startGameplayLoop();
+      }
+    }
+
+    restartBtn.addEventListener("click", () => {
+      if (currentMapData) {
+        renderMap(currentMapData);
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!gameStarted) return;
+      const key = e.key.toLowerCase();
+      if (key === "arrowup" || key === "w") {
+        e.preventDefault();
+        setDirection("up");
+      } else if (key === "arrowdown" || key === "s") {
+        e.preventDefault();
+        setDirection("down");
+      } else if (key === "arrowleft" || key === "a") {
+        e.preventDefault();
+        setDirection("left");
+      } else if (key === "arrowright" || key === "d") {
+        e.preventDefault();
+        setDirection("right");
+      }
+    });
+
+    // Direct touch swipe controls across the entire game screen
+    let touchAnchorX = 0;
+    let touchAnchorY = 0;
+    let activeTouchId = null;
+    const SWIPE_THRESHOLD = 11;
+    const REVERSE_SWIPE_THRESHOLD = 8;
+
+    window.addEventListener("touchstart", (e) => {
+      if (!gameStarted || gameOver || !e.touches || e.touches.length === 0) return;
+      if (e.target && e.target.closest("button")) return;
+
+      const touch = e.touches[0];
+      activeTouchId = touch.identifier;
+      touchAnchorX = touch.clientX;
+      touchAnchorY = touch.clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchmove", (e) => {
+      if (!gameStarted || gameOver || activeTouchId === null) return;
+      if (e.cancelable) e.preventDefault();
+
+      const touch = Array.from(e.touches).find((t) => t.identifier === activeTouchId);
+      if (!touch) return;
+
+      const dx = touch.clientX - touchAnchorX;
+      const dy = touch.clientY - touchAnchorY;
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
+
+      const candidateDir = absDx > absDy
+        ? (dx > 0 ? "right" : "left")
+        : (dy > 0 ? "down" : "up");
+
+      const isReversal = Boolean(player.dir) && OPPOSITE_DIR[player.dir] === candidateDir;
+      const neededThreshold = isReversal ? REVERSE_SWIPE_THRESHOLD : SWIPE_THRESHOLD;
+
+      if (Math.max(absDx, absDy) < neededThreshold) return;
+
+      setDirection(candidateDir);
+
+      touchAnchorX = touch.clientX;
+      touchAnchorY = touch.clientY;
+    }, { passive: false });
+
+    function clearActiveTouch(e) {
+      if (activeTouchId === null) return;
+      const ended = Array.from(e.changedTouches || []).some((t) => t.identifier === activeTouchId);
+      if (ended) {
+        activeTouchId = null;
+      }
+    }
+
+    window.addEventListener("touchend", clearActiveTouch, { passive: true });
+    window.addEventListener("touchcancel", clearActiveTouch, { passive: true });
+
+    async function loadMapFromPath(mapPath) {
+      try {
+        const response = await fetch(mapPath, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        activeMapPath = mapPath;
+        currentMapData = await response.json();
+        await renderMap(currentMapData);
+      } catch (err) {
+        titleEl.textContent = `Failed to load ${mapPath}`;
+        hudModeTextEl.textContent = "Use a local web server";
+        console.error("Map load error:", err);
+      }
+    }
+
+    async function initMap() {
+      renderStartSlide(0);
+      await loadMapFromPath(getDesiredMapPath());
+    }
+
+    async function handleViewportChange() {
+      const desiredPath = getDesiredMapPath();
+      if (desiredPath !== activeMapPath) {
+        await loadMapFromPath(desiredPath);
+        return;
+      }
+      if (!currentMapData) return;
+      updateResponsiveTileSize(gridRows, gridCols);
+      scheduleEnemyLoop();
+    }
+
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("orientationchange", handleViewportChange);
+
+    initMap();
+  </script>
+</body>
+</html>

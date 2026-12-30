@@ -1,0 +1,77 @@
+{
+  "character": {
+    "id": "97d07d7b-65e4-4b98-bde0-cd85bc51bba7",
+    "name": "Idle",
+    "prompt": "Evil Cthulhu creator without wings. It has tentacles like an octopus, with legs and feet. Color orange.",
+    "size": {
+      "width": 48,
+      "height": 48
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "Evil_Cthulhu_creator_wit-Idle.png",
+    "cell_size": {
+      "width": 64,
+      "height": 64
+    },
+    "sheet_size": {
+      "width": 512,
+      "height": 320
+    },
+    "columns": 8,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "1d887e34-0b94-4b44-8287-093a6f1f5d6a",
+        "direction": "south"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "1d887e34-0b94-4b44-8287-093a6f1f5d6a",
+        "direction": "east"
+      },
+      {
+        "row": 3,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "1d887e34-0b94-4b44-8287-093a6f1f5d6a",
+        "direction": "north"
+      },
+      {
+        "row": 4,
+        "type": "animation",
+        "frame_count": 6,
+        "animation": "Running",
+        "animation_group_id": "1d887e34-0b94-4b44-8287-093a6f1f5d6a",
+        "direction": "west"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-11-27T12:13:08.801999+00:00"
+}

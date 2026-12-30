@@ -46,5 +46,21 @@
     "orientation": "landscape",
     "game": "./chapters/Cap4/Cleanergame.html?videoSkipped=true",
     "image": "game-image/dungeon-cleaner.png"
+  },
+  {
+    "id": "robot",
+    "chapter": 5,
+    "name": "Pelea contra el robot",
+    "orientation": "landscape",
+    "game": "./chapters/Cap5/Peleagame.html",
+    "image": "game-image/pelea-robot.png"
+  },
+  {
+    "id": "limpieza",
+    "chapter": 6,
+    "name": "Limpia el dungeon",
+    "orientation": "portrait",
+    "game": "./chapters/Cap6/Pulposgame.html",
+    "image": "game-image/pulpos.png"
   }
 ]
