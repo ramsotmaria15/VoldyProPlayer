@@ -56,9 +56,9 @@
     "image": "game-image/pelea-robot.png"
   },
   {
-    "id": "limpieza",
+    "id": "pulpos",
     "chapter": 6,
-    "name": "Limpia el dungeon",
+    "name": "Vence a los pulpos",
     "orientation": "portrait",
     "game": "./chapters/Cap6/Pulposgame.html",
     "image": "game-image/pulpos.png"
