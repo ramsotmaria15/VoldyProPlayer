@@ -74,7 +74,7 @@
       "chapter": 4,
       "name": "Paetr",
       "job": "Pro Hunter",
-      "images": "character-image/PaetrSanta.png"
+      "image": "character-image/PaetrSanta.png"
     },
     {
       "id": "suro-tumeq",
